@@ -55,6 +55,13 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
   // rather than an error (see _scheduleAutoRefresh / _toggleAlarm).
   Timer? _autoRefreshTimer;
 
+  // Bug fix (Sarim's 30 Nov retest): Ali had no way to choose how long
+  // the alarm rings — this button always sent no body at all, so the
+  // server fell back to its own 60s default (alarm_contract.md: 10-300s
+  // accepted). Defaults to that same 60s so existing behavior doesn't
+  // silently change for anyone who never touches the slider.
+  double _alarmDurationSeconds = 60;
+
   Map<String, dynamic>? _contact; // null once loaded + no contact set
   bool _contactDenied = false;
   String? _contactLoadError;
@@ -144,8 +151,10 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
         await apiClient.post('/dependents/${widget.summary.dependentId}/alarm/stop');
         _autoRefreshTimer?.cancel();
       } else {
-        final response =
-            await apiClient.post<Map<String, dynamic>>('/dependents/${widget.summary.dependentId}/alarm');
+        final response = await apiClient.post<Map<String, dynamic>>(
+          '/dependents/${widget.summary.dependentId}/alarm',
+          data: {'duration_s': _alarmDurationSeconds.round()},
+        );
         if (response.data?['already_active'] == true && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.alarmAlreadyActiveMessage)));
         }
@@ -258,6 +267,26 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
                 // (F-04 fix) see DependentSummary.displayName.
                 Text(l10n.remoteAlarmDescription(widget.summary.displayName)),
                 const SizedBox(height: 16),
+                // (Sarim's 30 Nov retest) only meaningful before the alarm
+                // starts — once it's ringing the duration was already
+                // sent to the server, so hide this rather than imply
+                // dragging it now does anything.
+                if (isPrimary && !_alarmActive) ...[
+                  Text(l10n.alarmDurationLabel(_alarmDurationSeconds.round()), style: const TextStyle(color: HumsafarColors.muted)),
+                  Slider(
+                    // alarm_contract.md: 10 to 300 s accepted, 422 outside
+                    // that range. Divisions of 29 → 10s steps, matching
+                    // the range evenly (290 / 29 = 10) with no leftover
+                    // fractional step at either end.
+                    min: 10,
+                    max: 300,
+                    divisions: 29,
+                    value: _alarmDurationSeconds,
+                    label: l10n.alarmDurationLabel(_alarmDurationSeconds.round()),
+                    onChanged: _isAlarmActing ? null : (value) => setState(() => _alarmDurationSeconds = value),
+                  ),
+                  const SizedBox(height: 4),
+                ],
                 if (isPrimary)
                   ElevatedButton(
                     onPressed: _isAlarmActing ? null : _toggleAlarm,

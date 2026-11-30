@@ -33,7 +33,12 @@ List<GoRoute> _routes(DependentSummary summary) => [
     ];
 
 void main() {
-  testWidgets('TC-3.14-20: Primary with no active alarm sees "Ring alarm (60 s)"', (tester) async {
+  // Bug fix (Sarim's 30 Nov retest, alarm duration picker): the button's
+  // own label used to hardcode "(60 s)" because that was the only
+  // duration the server ever got (no body sent at all). Now the
+  // duration is a slider (alarmDurationLabel) and the button text no
+  // longer claims a fixed number, since it isn't one any more.
+  testWidgets('TC-3.14-20: Primary with no active alarm sees "Ring alarm" and the duration slider', (tester) async {
     final fakeClient = FakeApiClient(getHandler: (path) {
       if (path == '/dependents/dep-9/alarm') return {'active': false, 'alarm': null};
       throw const ApiException(code: 'EMERGENCY_CONTACT_NOT_FOUND', message: '');
@@ -45,11 +50,15 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ring alarm (60 s)'), findsOneWidget);
+    expect(find.text('Ring alarm'), findsOneWidget);
     expect(find.text('Stop alarm'), findsNothing);
+    // Defaults to 60s (alarm_contract.md's own server-side default)
+    // until the Guardian actually drags the slider.
+    expect(find.text('Duration: 60 s'), findsOneWidget);
   });
 
-  testWidgets('TC-3.14-21: tapping Ring alarm posts /alarm and flips to Stop alarm', (tester) async {
+  testWidgets('TC-3.14-21: tapping Ring alarm posts /alarm with the chosen duration and flips to Stop alarm',
+      (tester) async {
     final fakeClient = FakeApiClient(
       getHandler: (path) {
         if (path == '/dependents/dep-9/alarm') return {'active': false, 'alarm': null};
@@ -64,10 +73,13 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Ring alarm (60 s)'));
+    await tester.tap(find.text('Ring alarm'));
     await tester.pumpAndSettle();
 
     expect(fakeClient.lastPostPath, '/dependents/dep-9/alarm');
+    // Confirms the slider's default (never dragged in this test) actually
+    // reaches the server, not just that *a* POST happened.
+    expect(fakeClient.lastPostData, {'duration_s': 60});
     expect(find.text('Stop alarm'), findsOneWidget);
   });
 
@@ -86,7 +98,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Only the Primary Guardian can use the remote alarm and set the emergency contact.'), findsOneWidget);
-    expect(find.text('Ring alarm (60 s)'), findsNothing);
+    expect(find.text('Ring alarm'), findsNothing);
   });
 
   testWidgets('TC-3.14-23: Primary sees an existing emergency contact with Save/Remove', (tester) async {
@@ -106,6 +118,22 @@ void main() {
 
     expect(find.widgetWithText(TextField, 'Name'), findsOneWidget);
     expect(find.text('Uncle Bilal'), findsOneWidget);
+    // Bug fix (alarm duration picker regression): the new slider added
+    // enough height above that "Remove contact" no longer falls inside
+    // the test harness's default viewport, and a ListView's Sliver only
+    // builds children near the viewport — so it isn't in the widget
+    // tree at all yet, not just "there but not visible". Scroll it into
+    // view first, same as a real person scrolling this screen would.
+    // find.byType(Scrollable) is ambiguous on this screen: the Name/Phone
+    // TextFields each carry their own internal Scrollable (EditableText's
+    // own text-scrolling), so it matches more than one widget and
+    // scrollUntilVisible's cast to Scrollable needs exactly one. ListView
+    // itself isn't a Scrollable (it builds one internally), so
+    // find.byType(ListView) fails the cast. .first is the fix: the outer
+    // list's Scrollable is an ancestor of the TextFields' own, so the
+    // tree walk visits it first.
+    await tester.scrollUntilVisible(find.text('Remove contact'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     expect(find.text('Remove contact'), findsOneWidget);
   });
 
@@ -180,6 +208,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    // Same off-screen reason as TC-3.14-23, and the same reason for
+    // .first — see its comment.
+    await tester.scrollUntilVisible(find.text('Remove contact'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Remove contact'));
     await tester.pumpAndSettle();
 

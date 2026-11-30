@@ -130,7 +130,26 @@ class ApiClient {
     }
   }
 
-  Future<bool> _tryRefresh() async {
+  // Bug fix (token refresh lock, for Abdullah's SEC-06/07 logout fix):
+  // several in-flight requests can each hit TOKEN_EXPIRED at the same
+  // moment (any screen that fires more than one call on load), and
+  // without this guard every one of them independently called
+  // /auth/refresh with the SAME refresh token, still valid at that
+  // instant. If the backend invalidates/rotates a refresh token the
+  // moment it's used once — which is exactly what SEC-06/07 needs —
+  // every refresh call after the genuine first one would fail on an
+  // already-consumed token, spuriously logging the person out even
+  // though the session was actually fine. Sharing one in-flight Future
+  // (rather than a boolean flag, which can't hand later callers the
+  // first call's actual result) means every concurrent 401 awaits and
+  // reuses that one real refresh instead of racing its own.
+  Future<bool>? _refreshInFlight;
+
+  Future<bool> _tryRefresh() {
+    return _refreshInFlight ??= _performRefresh().whenComplete(() => _refreshInFlight = null);
+  }
+
+  Future<bool> _performRefresh() async {
     final refreshToken = await _readRefreshToken();
     if (refreshToken == null) return false;
     try {

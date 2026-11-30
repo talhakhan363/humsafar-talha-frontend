@@ -517,7 +517,15 @@
       }
     }
   },
-  "ringAlarmButton": "Ring alarm (60 s)",
+  "ringAlarmButton": "Ring alarm",
+  "alarmDurationLabel": "Duration: {seconds} s",
+  "@alarmDurationLabel": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "stopAlarmButton": "Stop alarm",
   "alarmAlreadyActiveMessage": "Alarm is already sounding.",
   "alarmStartFailedSnackbar": "Couldn't start the alarm. Try again.",
@@ -933,7 +941,7 @@
   "privacyNotMedicalAdviceTitle": "Not medical advice",
   "privacyNotMedicalAdviceBody": "Humsafar shows numbers and reminders. It does not diagnose or say whether a reading is good or bad. Ask a doctor what a reading means.",
   "privacyContactTitle": "Contact",
-  "privacyContactBody": "Humsafar project team: [email to add].",
+  "privacyContactBody": "Humsafar project team: humsafar.app.pk@gmail.com.",
 
   "termsAPrototypeTitle": "A prototype",
   "termsAPrototypeBody": "Humsafar is a student project. It can change, stop working or lose test data. It is provided as it is, with no promise that it will always work.",

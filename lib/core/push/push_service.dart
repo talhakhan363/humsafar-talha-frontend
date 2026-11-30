@@ -249,6 +249,15 @@ class PushService {
       // `notification_id` for everything else.
       (message.data['event_id'] as String?)?.hashCode ??
           (message.data['notification_id'] as String?)?.hashCode ??
+          // Bug fix (Sarim's 30 Nov retest: "old alarm and stop
+          // notifications pile up"): remote_alarm/remote_alarm_stop
+          // (alarm_contract.md) carry neither event_id nor
+          // notification_id — only their own alarm_id, shared by a
+          // remote_alarm and its matching remote_alarm_stop — so both
+          // fell through to the generic notification.hashCode below,
+          // identity-hashed fresh on every delivery, same root cause as
+          // the event_id/notification_id fix just above it.
+          (message.data['alarm_id'] as String?)?.hashCode ??
           notification.hashCode,
       notification.title,
       notification.body,
@@ -373,6 +382,16 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     (message.data['event_id'] as String?)?.hashCode ??
         (message.data['notification_id'] as String?)?.hashCode ??
         (message.data['call_id'] as String?)?.hashCode ??
+        // Bug fix (Sarim's 30 Nov retest: "old alarm and stop
+        // notifications pile up"): this function only ever runs for
+        // remote_alarm/incoming_call (see the type check above), and
+        // remote_alarm/remote_alarm_stop (alarm_contract.md) have no
+        // event_id/notification_id/call_id at all — only alarm_id,
+        // which a remote_alarm and its matching remote_alarm_stop
+        // share, so this is the key that actually collapses them onto
+        // one tray entry instead of message.hashCode's fresh identity
+        // hash on every redelivery.
+        (message.data['alarm_id'] as String?)?.hashCode ??
         message.hashCode,
     title,
     body,
