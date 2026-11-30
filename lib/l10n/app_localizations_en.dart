@@ -959,6 +959,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTypeExternalContact => 'Emergency contact alert';
 
   @override
+  String get alertTypeAlarmStopped => 'Alarm stopped';
+
+  @override
   String get externalContactSentTitle => 'Emergency contact messaged';
 
   @override

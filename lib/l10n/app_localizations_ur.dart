@@ -968,6 +968,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get alertTypeExternalContact => 'ایمرجنسی رابطہ الرٹ';
 
   @override
+  String get alertTypeAlarmStopped => 'الارم بند ہوگیا';
+
+  @override
   String get externalContactSentTitle => 'ایمرجنسی رابطے کو پیغام بھیج دیا گیا';
 
   @override

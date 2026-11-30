@@ -281,6 +281,7 @@
   "alertTypeLowBattery": "بیٹری کم ہے",
   "alertTypeDeviceOffline": "فون آف لائن ہے",
   "alertTypeExternalContact": "ایمرجنسی رابطہ الرٹ",
+  "alertTypeAlarmStopped": "الارم بند ہوگیا",
   "externalContactSentTitle": "ایمرجنسی رابطے کو پیغام بھیج دیا گیا",
   "externalContactNoContactTitle": "کوئی ایمرجنسی رابطہ محفوظ نہیں ہے",
   "externalContactFailedTitle": "ایمرجنسی رابطے تک نہیں پہنچا جا سکا",

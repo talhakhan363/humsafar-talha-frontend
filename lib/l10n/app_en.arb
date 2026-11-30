@@ -405,6 +405,7 @@
   "alertTypeLowBattery": "Low battery",
   "alertTypeDeviceOffline": "Phone offline",
   "alertTypeExternalContact": "Emergency contact alert",
+  "alertTypeAlarmStopped": "Alarm stopped",
   "externalContactSentTitle": "Emergency contact messaged",
   "externalContactNoContactTitle": "No emergency contact set",
   "externalContactFailedTitle": "Emergency contact could not be reached",

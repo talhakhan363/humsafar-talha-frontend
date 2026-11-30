@@ -1784,6 +1784,12 @@ abstract class AppLocalizations {
   /// **'Emergency contact alert'**
   String get alertTypeExternalContact;
 
+  /// No description provided for @alertTypeAlarmStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm stopped'**
+  String get alertTypeAlarmStopped;
+
   /// No description provided for @externalContactSentTitle.
   ///
   /// In en, this message translates to:

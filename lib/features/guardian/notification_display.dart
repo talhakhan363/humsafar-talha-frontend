@@ -12,8 +12,10 @@ import '../../core/theme/humsafar_colors.dart';
 /// Only the alert `type`s a Guardian can receive are mapped here (per
 /// notification_contract.md's "Who is told" table): `panic`,
 /// `missed_dose`, `wellness_check`, `geofence_breach`, `low_battery`,
-/// `device_offline`, `external_contact`. Anything else falls back to the
-/// server's own `title`/`body` text untranslated — this screen never
+/// `device_offline`, `external_contact`, `remote_alarm_ended` (N-18,
+/// standard priority — Alerts screen's Notices tab only, never Open/Seen).
+/// Anything else falls back to [l10n.alertTypeGeneric] and a plain grey
+/// icon, not to the server's own `title`/`body` text — this screen never
 /// receives the Dependent-facing or Phase-4/5 types (`medication_due`,
 /// `message`, `incoming_call`, ...), so a fallback is enough, not a gap.
 
@@ -64,6 +66,14 @@ String alertTypeLabel(AppLocalizations l10n, String type) {
       return l10n.alertTypeDeviceOffline;
     case 'external_contact':
       return l10n.alertTypeExternalContact;
+    // Bug fix (N-18, Sarim 30 Nov retest on debug-apk-1.9.6): Abdullah's
+    // remote_alarm_ended notice (Ali gets this when Ammi stops a remote
+    // alarm) fell through to the generic alertTypeGeneric label, i.e. a
+    // plain "Alert" with no indication of what happened. Title is fixed
+    // ("Alarm stopped") per N-18's contract, no per-outcome variants like
+    // external_contact's, so one switch case is enough here.
+    case 'remote_alarm_ended':
+      return l10n.alertTypeAlarmStopped;
     default:
       return l10n.alertTypeGeneric;
   }
@@ -92,6 +102,11 @@ String alertTypeLabel(AppLocalizations l10n, String type) {
       return (icon: Icons.phonelink_erase_outlined, color: HumsafarColors.warning);
     case 'external_contact':
       return (icon: Icons.sms_outlined, color: HumsafarColors.warning);
+    // Bug fix (N-18): an all-clear ("the alarm you started has now been
+    // stopped"), not a warning — success green, matching the handoff's
+    // "Verified / inside safe zone / dose taken" use of this token.
+    case 'remote_alarm_ended':
+      return (icon: Icons.alarm_off, color: HumsafarColors.success);
     default:
       return (icon: Icons.notifications_outlined, color: HumsafarColors.muted);
   }
