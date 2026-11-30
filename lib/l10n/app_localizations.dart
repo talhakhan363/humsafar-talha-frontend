@@ -194,12 +194,6 @@ abstract class AppLocalizations {
   /// **'Guardian home screen placeholder.\nReal dashboard content lands from Phase 2 onward.'**
   String get guardianHomePlaceholder;
 
-  /// No description provided for @dependentHomePlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Dependent home screen placeholder.\nThe 3 safety actions (Panic Mode, Wellness Check, Medication) land here from Task 3.10 onward.'**
-  String get dependentHomePlaceholder;
-
   /// No description provided for @switchModeTooltip.
   ///
   /// In en, this message translates to:

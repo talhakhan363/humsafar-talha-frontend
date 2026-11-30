@@ -59,10 +59,6 @@ class AppLocalizationsUr extends AppLocalizations {
       'سرپرست ہوم اسکرین کی جگہ نما۔\nاصل ڈیش بورڈ مواد فیز 2 سے شامل ہوگا۔';
 
   @override
-  String get dependentHomePlaceholder =>
-      'زیرِ نگہداشت فرد ہوم اسکرین کی جگہ نما۔\nتین حفاظتی اقدامات (پینک موڈ، ویلنیس چیک، دوا) ٹاسک 3.10 سے یہاں شامل ہوں گے۔';
-
-  @override
   String get switchModeTooltip => 'موڈ تبدیل کریں (صرف ڈیو)';
 
   @override

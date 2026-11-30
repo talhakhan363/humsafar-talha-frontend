@@ -19,7 +19,6 @@
   "welcomeDependentCardSubtitle": "Someone looks after me",
   "welcomeAlreadyHaveAccountPrompt": "Already have an account?",
   "guardianHomePlaceholder": "Guardian home screen placeholder.\nReal dashboard content lands from Phase 2 onward.",
-  "dependentHomePlaceholder": "Dependent home screen placeholder.\nThe 3 safety actions (Panic Mode, Wellness Check, Medication) land here from Task 3.10 onward.",
   "switchModeTooltip": "Switch mode (dev only)",
   "switchToStandardView": "Switch to standard view",
   "switchToAccessibleView": "Switch to large-text, high-contrast view",

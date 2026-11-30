@@ -59,10 +59,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Guardian home screen placeholder.\nReal dashboard content lands from Phase 2 onward.';
 
   @override
-  String get dependentHomePlaceholder =>
-      'Dependent home screen placeholder.\nThe 3 safety actions (Panic Mode, Wellness Check, Medication) land here from Task 3.10 onward.';
-
-  @override
   String get switchModeTooltip => 'Switch mode (dev only)';
 
   @override
