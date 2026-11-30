@@ -1119,7 +1119,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get ringAlarmButton => 'Ring alarm (60 s)';
+  String get ringAlarmButton => 'Ring alarm';
+
+  @override
+  String alarmDurationLabel(int seconds) {
+    return 'Duration: $seconds s';
+  }
 
   @override
   String get stopAlarmButton => 'Stop alarm';
@@ -2236,7 +2241,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyContactTitle => 'Contact';
 
   @override
-  String get privacyContactBody => 'Humsafar project team: [email to add].';
+  String get privacyContactBody =>
+      'Humsafar project team: humsafar.app.pk@gmail.com.';
 
   @override
   String get termsAPrototypeTitle => 'A prototype';

@@ -2069,8 +2069,14 @@ abstract class AppLocalizations {
   /// No description provided for @ringAlarmButton.
   ///
   /// In en, this message translates to:
-  /// **'Ring alarm (60 s)'**
+  /// **'Ring alarm'**
   String get ringAlarmButton;
+
+  /// No description provided for @alarmDurationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration: {seconds} s'**
+  String alarmDurationLabel(int seconds);
 
   /// No description provided for @stopAlarmButton.
   ///
@@ -4127,7 +4133,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyContactBody.
   ///
   /// In en, this message translates to:
-  /// **'Humsafar project team: [email to add].'**
+  /// **'Humsafar project team: humsafar.app.pk@gmail.com.'**
   String get privacyContactBody;
 
   /// No description provided for @termsAPrototypeTitle.

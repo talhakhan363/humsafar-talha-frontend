@@ -1134,7 +1134,12 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get ringAlarmButton => 'الارم بجائیں (60 سیکنڈ)';
+  String get ringAlarmButton => 'الارم بجائیں';
+
+  @override
+  String alarmDurationLabel(int seconds) {
+    return 'دورانیہ: $seconds سیکنڈ';
+  }
 
   @override
   String get stopAlarmButton => 'الارم بند کریں';
@@ -2245,7 +2250,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get privacyContactTitle => 'رابطہ';
 
   @override
-  String get privacyContactBody => 'ہمسفر پروجیکٹ ٹیم: [ای میل شامل کریں]۔';
+  String get privacyContactBody =>
+      'ہمسفر پروجیکٹ ٹیم: humsafar.app.pk@gmail.com۔';
 
   @override
   String get termsAPrototypeTitle => 'ایک تجرباتی ایپ';
