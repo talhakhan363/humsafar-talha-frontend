@@ -9,15 +9,18 @@ import '../../core/theme/humsafar_colors.dart';
 /// attention" preview and AlertsScreen's full list so the two don't grow
 /// two slightly-different copies of the same type→label mapping.
 ///
-/// Only the alert `type`s a Guardian can receive are mapped here (per
-/// notification_contract.md's "Who is told" table): `panic`,
-/// `missed_dose`, `wellness_check`, `geofence_breach`, `low_battery`,
-/// `device_offline`, `external_contact`, `remote_alarm_ended` (N-18,
-/// standard priority — Alerts screen's Notices tab only, never Open/Seen).
-/// Anything else falls back to [l10n.alertTypeGeneric] and a plain grey
-/// icon, not to the server's own `title`/`body` text — this screen never
-/// receives the Dependent-facing or Phase-4/5 types (`medication_due`,
-/// `message`, `incoming_call`, ...), so a fallback is enough, not a gap.
+/// Covers the Guardian-facing alert `type`s (per notification_contract.md's
+/// "Who is told" table): `panic`, `missed_dose`, `wellness_check`,
+/// `geofence_breach`, `low_battery`, `device_offline`, `external_contact`,
+/// `remote_alarm_ended` (N-18, standard priority — Alerts screen's Notices
+/// tab only, never Open/Seen); and, since N-21 (Sarim's 28 Nov retest),
+/// also the Dependent-facing standard/informational types
+/// `dependent_notices_screen.dart` lists: `appointment_update`,
+/// `appointment_reminder`, `booking_update`, `camera_view`, `missed_call`.
+/// Anything else (`medication_due`, `message`, `incoming_call`, ... — types
+/// that open their own dedicated screen straight from a push tap instead
+/// of ever appearing as a card here) falls back to [l10n.alertTypeGeneric]
+/// and a plain grey icon, not to the server's own `title`/`body` text.
 
 /// Title for a notification card (F-10 fix, QA ICP-3 Results v1.1): every
 /// `external_contact` notice used to show the same generic
@@ -74,6 +77,25 @@ String alertTypeLabel(AppLocalizations l10n, String type) {
     // external_contact's, so one switch case is enough here.
     case 'remote_alarm_ended':
       return l10n.alertTypeAlarmStopped;
+    // Bug fix (N-21, Sarim's 28 Nov retest on 1.9.6: "every entry reads
+    // 'Alert' with a time... no title or text says what happened"). These
+    // five were dependent_notices_screen.dart's own named, deliberate
+    // scope cut (see that file's doc comment) — the only types that
+    // screen ever lists, and every one of them fell through to the
+    // generic default below, exactly matching Sarim's screenshots (shots
+    // 24, 28, 29). Giving them real labels here is the whole fix; nothing
+    // in dependent_notices_screen.dart itself needed to change, since it
+    // already calls notificationTitle/alertVisualsFor for every card.
+    case 'appointment_update':
+      return l10n.alertTypeAppointmentUpdate;
+    case 'appointment_reminder':
+      return l10n.alertTypeAppointmentReminder;
+    case 'booking_update':
+      return l10n.alertTypeBookingUpdate;
+    case 'camera_view':
+      return l10n.alertTypeCameraView;
+    case 'missed_call':
+      return l10n.alertTypeMissedCall;
     default:
       return l10n.alertTypeGeneric;
   }
@@ -107,6 +129,22 @@ String alertTypeLabel(AppLocalizations l10n, String type) {
     // "Verified / inside safe zone / dose taken" use of this token.
     case 'remote_alarm_ended':
       return (icon: Icons.alarm_off, color: HumsafarColors.success);
+    // Bug fix (N-21): same five types as alertTypeLabel's new cases above
+    // — purely informational for a Dependent (not a warning/critical
+    // state the way missed_dose/geofence are), so these use the primary
+    // brand color rather than the warning token; missed_call keeps
+    // warning since it's the one type here that could actually need
+    // following up on.
+    case 'appointment_update':
+      return (icon: Icons.event_outlined, color: HumsafarColors.primary);
+    case 'appointment_reminder':
+      return (icon: Icons.event_available_outlined, color: HumsafarColors.primary);
+    case 'booking_update':
+      return (icon: Icons.assignment_turned_in_outlined, color: HumsafarColors.primary);
+    case 'camera_view':
+      return (icon: Icons.videocam_outlined, color: HumsafarColors.primary);
+    case 'missed_call':
+      return (icon: Icons.call_missed_outlined, color: HumsafarColors.warning);
     default:
       return (icon: Icons.notifications_outlined, color: HumsafarColors.muted);
   }

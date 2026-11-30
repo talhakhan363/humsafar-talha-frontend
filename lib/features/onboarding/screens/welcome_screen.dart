@@ -25,14 +25,19 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// "same pair as the launch screen" instruction is the more recent,
 /// more specific source.
 ///
-/// **English tagline not yet team-confirmed** — assets/brand/README.md
-/// says the Urdu slogan is final but marks the English line "[to confirm
-/// with the team]"; the text below is the older v0.2 mockup's own
-/// placeholder copy, not a confirmed final. The new Urdu copy on this
-/// screen generally (everything except the tagline itself, which is the
-/// already-approved brand slogan) is a first draft and has not been
-/// through Sarim's usual Urdu review pass (see the S7 UI-text process) —
-/// flag both of these before this ships past the demo video.
+/// Bug fix (UI-16, Sarim's 28 Nov retest decision): the tagline line
+/// under the logo is removed, in both languages — the Urdu slogan was
+/// showing twice (once baked into the logo artwork itself, once again as
+/// this text line) and the English tagline sat oddly next to it since it
+/// was never actually a translation of the same line. Welcome design
+/// v0.3 (without the tagline) is Sarim's own reference for this. The
+/// `welcomeTagline` l10n key is left in both `.arb` files, unused, rather
+/// than deleted — same reasoning as `dependentHomePlaceholder`'s own
+/// removal earlier: no other screen reads it, deleting the string in a
+/// later batch is lower-risk than deleting it under this fix's own
+/// pressure. The new Urdu copy on this screen generally is still a first
+/// draft and has not been through Sarim's usual Urdu review pass (see the
+/// S7 UI-text process) — flag this before it ships past the demo video.
 ///
 /// Tapping a role card sets [appModeProvider] and pushes straight to
 /// Create Account (register_screen.dart) pre-selected to that role, since
@@ -113,12 +118,6 @@ class WelcomeScreen extends ConsumerWidget {
                     SvgPicture.asset(
                       'assets/brand/logo/exports/wordmark/Humsafar_Wordmark_v2.0_white.svg',
                       width: 200,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.welcomeTagline,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 15),
                     ),
                   ],
                 ),

@@ -971,6 +971,21 @@ class AppLocalizationsUr extends AppLocalizations {
   String get alertTypeAlarmStopped => 'الارم بند ہوگیا';
 
   @override
+  String get alertTypeAppointmentUpdate => 'اپوائنٹمنٹ اپ ڈیٹ';
+
+  @override
+  String get alertTypeAppointmentReminder => 'اپوائنٹمنٹ کی یاد دہانی';
+
+  @override
+  String get alertTypeBookingUpdate => 'بکنگ اپ ڈیٹ';
+
+  @override
+  String get alertTypeCameraView => 'کوئی کیمرہ دیکھ رہا ہے';
+
+  @override
+  String get alertTypeMissedCall => 'چھوٹی ہوئی کال';
+
+  @override
   String get externalContactSentTitle => 'ایمرجنسی رابطے کو پیغام بھیج دیا گیا';
 
   @override

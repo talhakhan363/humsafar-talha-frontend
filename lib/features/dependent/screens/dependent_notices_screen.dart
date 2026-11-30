@@ -46,19 +46,16 @@ import '../../guardian/notification_display.dart';
 /// acknowledgment on a `standard` notification (that's an Open/Seen,
 /// critical-only concept), so there's nothing here to confirm.
 ///
-/// **Named limitation, flagged rather than silently accepted:**
-/// `notification_display.dart`'s `alertTypeLabel`/`alertVisualsFor` are
-/// documented there as covering only the Guardian-facing types this
-/// screen deliberately does NOT show — every type this screen actually
-/// lists falls through to their generic defaults (a plain bell icon,
-/// `l10n.alertTypeGeneric` title). The server's own `title`/`body` text
-/// (English only, per the contract's own note) is shown underneath, so
-/// nothing is unreadable, just not yet localized/iconified per type —
-/// the same kind of named, deliberate scope cut `AlertsScreen`'s own
-/// doc comment already makes for its own gaps (e.g. "no deeper screen
-/// for geofence/battery/..."). A follow-up task can give these five
-/// types their own labels/icons in notification_display.dart the same
-/// way the Guardian-facing ones already have them.
+/// **Bug fix (N-21, Sarim's 28 Nov retest on 1.9.6): "every entry reads
+/// Alert" — closed.** This screen's own 5 types (`appointment_update`,
+/// `appointment_reminder`, `booking_update`, `camera_view`, `missed_call`)
+/// previously had no case in `notification_display.dart`'s
+/// `alertTypeLabel`/`alertVisualsFor`, so every card here fell through to
+/// their shared generic default (plain bell icon, `l10n.alertTypeGeneric`
+/// — literally "Alert", matching the retest's screenshots exactly). Now
+/// mapped there, the same way the Guardian-facing types already were —
+/// nothing in this file needed to change, since it already calls
+/// [notificationTitle]/[alertVisualsFor] per card, same as `AlertsScreen`.
 class DependentNoticesScreen extends ConsumerStatefulWidget {
   const DependentNoticesScreen({super.key});
 

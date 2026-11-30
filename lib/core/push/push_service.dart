@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 
 import '../network/api_exception.dart';
 import '../network/providers.dart';
+import '../router/app_router.dart';
 
 /// Task 3.14 — the Firebase Cloud Messaging client, grounded in
 /// `notification_contract.md`'s "What the push looks like" section.
@@ -225,6 +226,43 @@ class PushService {
   }
 
   Future<void> _showForegroundNotification(RemoteMessage message) async {
+    // Bug fix (F-13/F-29, Sarim's 28 Nov retest on 1.9.6: "App open on
+    // Home: notification and about 1 second of sound, no full-screen
+    // alarm" / "App open... no ringing screen and nothing to accept").
+    // The previous fix (F-13/F-24/F-29, 24 Nov) only ever wired a TAP
+    // handler — the notification posts and plays its sound, but nothing
+    // opens the real alarm/call screen until the person actually taps the
+    // tray entry. That's backwards for these two types specifically: a
+    // real alarm clock or an incoming call interrupts straight away, it
+    // doesn't sit in the tray hoping to be noticed and tapped. Since the
+    // app is, by definition, in the foreground right here (this only runs
+    // via FirebaseMessaging.onMessage), there's a live Navigator to use —
+    // so navigate immediately, the same way a tap on this exact
+    // notification already would (shares navigateForNotificationTap with
+    // the tap path below and in main.dart, so the routing decision isn't
+    // duplicated). The notification itself is still shown further down —
+    // it's still the record in the tray, still makes the sound, and still
+    // works as a way back in if this miss-fires for any reason — it's
+    // just no longer the ONLY way in.
+    //
+    // Deliberately guarded against double-navigating if a retried/resent
+    // push arrives while the person is already looking at that exact
+    // screen (a redelivered remote_alarm while the alarm screen is
+    // already open, say) — GoRouter.push would otherwise stack a second,
+    // identical screen on top of the first one every time.
+    final type = message.data['type'] as String?;
+    if (type == 'remote_alarm' || type == 'incoming_call') {
+      final context = rootNavigatorKey.currentContext;
+      if (context != null && context.mounted) {
+        final alreadyThere = type == 'remote_alarm'
+            ? GoRouterState.of(context).uri.toString().startsWith('/dependent/alarm')
+            : GoRouterState.of(context).uri.toString().startsWith('/calls/incoming');
+        if (!alreadyThere) {
+          navigateForNotificationTap(context, message.data);
+        }
+      }
+    }
+
     final notification = message.notification;
     if (notification == null) return;
     final isCritical = message.data['priority'] == 'critical';

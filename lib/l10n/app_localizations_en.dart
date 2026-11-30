@@ -962,6 +962,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTypeAlarmStopped => 'Alarm stopped';
 
   @override
+  String get alertTypeAppointmentUpdate => 'Appointment update';
+
+  @override
+  String get alertTypeAppointmentReminder => 'Appointment reminder';
+
+  @override
+  String get alertTypeBookingUpdate => 'Booking update';
+
+  @override
+  String get alertTypeCameraView => 'Someone is watching the camera';
+
+  @override
+  String get alertTypeMissedCall => 'Missed call';
+
+  @override
   String get externalContactSentTitle => 'Emergency contact messaged';
 
   @override

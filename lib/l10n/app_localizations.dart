@@ -1790,6 +1790,36 @@ abstract class AppLocalizations {
   /// **'Alarm stopped'**
   String get alertTypeAlarmStopped;
 
+  /// No description provided for @alertTypeAppointmentUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment update'**
+  String get alertTypeAppointmentUpdate;
+
+  /// No description provided for @alertTypeAppointmentReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Appointment reminder'**
+  String get alertTypeAppointmentReminder;
+
+  /// No description provided for @alertTypeBookingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking update'**
+  String get alertTypeBookingUpdate;
+
+  /// No description provided for @alertTypeCameraView.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone is watching the camera'**
+  String get alertTypeCameraView;
+
+  /// No description provided for @alertTypeMissedCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed call'**
+  String get alertTypeMissedCall;
+
   /// No description provided for @externalContactSentTitle.
   ///
   /// In en, this message translates to:

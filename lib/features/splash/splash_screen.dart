@@ -59,7 +59,14 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
   // Spec: "symbol moves up and shrinks (128 -> 112 px) ... 0.6s ease
   // in-out", triggered one frame in via the post-frame callback below so
   // it's actually visible instead of starting mid-build.
-  double _symbolSize = 128;
+  //
+  // Bug fix (UI-14, Sarim's 28 Nov retest on 1.9.6: "the symbol is still
+  // small"): the original handoff spec's 128/112 sizing reads as small on
+  // a real phone (shot 42) even once the centering (see this class's own
+  // earlier UI-14 fix below) was right — scaled both values up by the
+  // same ~37% (keeping the original 112/128 = 0.875 shrink ratio exactly)
+  // rather than guessing a brand-new ratio.
+  double _symbolSize = 176;
   bool _showWordmark = false;
   // Spec: "white loader 28 px ... shown only if the check takes longer
   // than about 300ms" — starts false, flips true only if _checkSession()
@@ -113,7 +120,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       FlutterNativeSplash.remove();
       if (!mounted) return;
       setState(() {
-        _symbolSize = 112;
+        // Bug fix (UI-14): scaled up alongside the 128->176 starting
+        // size above, same 0.875 ratio.
+        _symbolSize = 154;
         _showWordmark = true;
       });
     });
@@ -270,7 +279,18 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       width: double.infinity,
       child: Column(
       children: [
-        const Spacer(flex: 3),
+        // Bug fix (UI-14, Sarim's 28 Nov retest: "the symbol ... sits
+        // high above the wordmark" — meaning the whole symbol+wordmark
+        // lockup sits in the screen's upper third, not that the gap
+        // between the two is itself too big; that 24px gap right below
+        // is unchanged). The old 3:4:2 (top:middle:bottom) split gave
+        // only 3 of the 9 total flex units to the space ABOVE the
+        // lockup, so it rendered noticeably closer to the top of the
+        // screen than to its center. Raised to 5 so top:rest is close to
+        // even (5 vs middle+bottom's 6), without moving the loader much
+        // relative to the bottom edge (middle:bottom keeps its old 4:2
+        // ratio unchanged).
+        const Spacer(flex: 5),
         AnimatedContainer(
           duration: const Duration(milliseconds: 600),
           curve: Curves.easeInOut,
