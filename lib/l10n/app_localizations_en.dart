@@ -837,6 +837,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wellnessScheduleScreenTitle => 'Wellness check schedule';
 
   @override
+  String get careSchedulesButton => 'Care schedules';
+
+  @override
+  String get careSchedulesScreenTitle => 'Care schedules';
+
+  @override
+  String get medicinesTabLabel => 'Medicines';
+
+  @override
+  String get wellnessChecksTabLabel => 'Wellness checks';
+
+  @override
   String get noMedicationSchedulesMessage => 'No medicines scheduled yet.';
 
   @override
@@ -960,6 +972,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertTypeAlarmStopped => 'Alarm stopped';
+
+  @override
+  String get alertTypeRemoteAlarm => 'Remote alarm rang';
 
   @override
   String get alertTypeAppointmentUpdate => 'Appointment update';

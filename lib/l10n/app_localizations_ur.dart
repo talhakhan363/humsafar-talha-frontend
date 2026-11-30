@@ -843,6 +843,18 @@ class AppLocalizationsUr extends AppLocalizations {
   String get wellnessScheduleScreenTitle => 'ویلنیس چیک شیڈول';
 
   @override
+  String get careSchedulesButton => 'نگہداشت کا شیڈول';
+
+  @override
+  String get careSchedulesScreenTitle => 'نگہداشت کا شیڈول';
+
+  @override
+  String get medicinesTabLabel => 'ادویات';
+
+  @override
+  String get wellnessChecksTabLabel => 'ویلنیس چیکس';
+
+  @override
   String get noMedicationSchedulesMessage =>
       'ابھی تک کوئی دوا شیڈول نہیں کی گئی۔';
 
@@ -969,6 +981,9 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get alertTypeAlarmStopped => 'الارم بند ہوگیا';
+
+  @override
+  String get alertTypeRemoteAlarm => 'ریموٹ الارم بجا';
 
   @override
   String get alertTypeAppointmentUpdate => 'اپوائنٹمنٹ اپ ڈیٹ';

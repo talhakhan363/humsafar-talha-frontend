@@ -1556,6 +1556,30 @@ abstract class AppLocalizations {
   /// **'Wellness check schedule'**
   String get wellnessScheduleScreenTitle;
 
+  /// No description provided for @careSchedulesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Care schedules'**
+  String get careSchedulesButton;
+
+  /// No description provided for @careSchedulesScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Care schedules'**
+  String get careSchedulesScreenTitle;
+
+  /// No description provided for @medicinesTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicines'**
+  String get medicinesTabLabel;
+
+  /// No description provided for @wellnessChecksTabLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Wellness checks'**
+  String get wellnessChecksTabLabel;
+
   /// No description provided for @noMedicationSchedulesMessage.
   ///
   /// In en, this message translates to:
@@ -1789,6 +1813,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Alarm stopped'**
   String get alertTypeAlarmStopped;
+
+  /// No description provided for @alertTypeRemoteAlarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote alarm rang'**
+  String get alertTypeRemoteAlarm;
 
   /// No description provided for @alertTypeAppointmentUpdate.
   ///

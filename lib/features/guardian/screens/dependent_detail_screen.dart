@@ -15,12 +15,14 @@ import '../../calls/widgets/call_type_picker.dart';
 /// role-gated next actions: a Primary can invite a Secondary or manage
 /// permissions; a Secondary can view their own access.
 ///
-/// Task 3.15 (2026-10-21): added the "Medication schedule" and
-/// "Wellness check schedule" buttons. Both sit outside the
-/// Primary/Secondary branch below (unlike Invite/Permissions, which are
-/// Primary-only) because both contracts say "any Guardian can read" —
-/// a Secondary can always open these screens to see the schedule; the
-/// screens themselves gate whether that Secondary can also edit it.
+/// Task 3.15 (2026-10-21): added the "Care schedules" button (originally
+/// two separate "Medication schedule" / "Wellness check schedule"
+/// buttons, merged into one per UI-21 — see
+/// care_schedules_screen.dart). It sits outside the Primary/Secondary
+/// branch below (unlike Invite/Permissions, which are Primary-only)
+/// because both contracts say "any Guardian can read" — a Secondary can
+/// always open it to see either schedule; the screen itself gates
+/// whether that Secondary can also edit it.
 ///
 /// Task 3.14 (2026-10-21): added "Emergency settings" (mockup 14), same
 /// placement reasoning as the two buttons above — `emergency_contact_
@@ -211,18 +213,17 @@ class _DependentDetailScreenState extends ConsumerState<DependentDetailScreen> {
             ),
             const SizedBox(height: 12),
             // Task 3.15 — same "any Guardian can read, permission only
-            // gates editing" shape as Live Map above, so these two also
-            // sit outside the Primary/Secondary branch.
+            // gates editing" shape as Live Map above, so this also sits
+            // outside the Primary/Secondary branch.
+            // Bug fix (UI-21): was two separate buttons here
+            // (Medication schedule, Wellness check schedule), each
+            // opening its own screen — merged into one button opening
+            // one tabbed "Care schedules" screen, see
+            // care_schedules_screen.dart's doc comment.
             ElevatedButton.icon(
-              onPressed: () => context.push('/guardian/medication-schedule', extra: summary),
+              onPressed: () => context.push('/guardian/care-schedules', extra: summary),
               icon: const Icon(Icons.medication_outlined),
-              label: Text(l10n.medicationScheduleButton),
-            ),
-            const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: () => context.push('/guardian/wellness-schedule', extra: summary),
-              icon: const Icon(Icons.health_and_safety_outlined),
-              label: Text(l10n.wellnessScheduleButton),
+              label: Text(l10n.careSchedulesButton),
             ),
             const SizedBox(height: 12),
             ElevatedButton.icon(

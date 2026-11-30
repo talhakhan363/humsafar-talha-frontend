@@ -14,8 +14,8 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// `appointment_contract.md`. Upcoming/History tabs (`when=upcoming`/
 /// `when=past`), add/edit/cancel/delete, each gated server-side the
 /// same "any health-records reader" way as the Medical Vault — no
-/// client-side permission pre-check here either, same reasoning as
-/// `medication_schedule_screen.dart`.
+/// client-side permission pre-check here either, same reasoning as the
+/// Medicines tab in `care_schedules_screen.dart`.
 class AppointmentsScreen extends ConsumerStatefulWidget {
   const AppointmentsScreen({super.key, required this.dependentId});
 

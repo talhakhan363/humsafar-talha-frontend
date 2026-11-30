@@ -13,8 +13,7 @@ import '../../features/guardian/screens/invite_secondary_screen.dart';
 import '../../features/guardian/screens/permissions_dashboard_screen.dart';
 import '../../features/guardian/screens/my_access_screen.dart';
 import '../../features/guardian/screens/live_map_screen.dart';
-import '../../features/guardian/screens/medication_schedule_screen.dart';
-import '../../features/guardian/screens/wellness_schedule_screen.dart';
+import '../../features/guardian/screens/care_schedules_screen.dart';
 import '../../features/guardian/screens/alerts_screen.dart';
 import '../../features/guardian/screens/missed_dose_screen.dart';
 import '../../features/guardian/screens/emergency_settings_screen.dart';
@@ -245,19 +244,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         },
       ),
       GoRoute(
-        path: '/guardian/medication-schedule',
-        name: 'medication-schedule',
+        // Bug fix (UI-21): was two separate routes/screens
+        // (medication-schedule, wellness-schedule), merged into one
+        // tabbed screen — see care_schedules_screen.dart's doc comment.
+        path: '/guardian/care-schedules',
+        name: 'care-schedules',
         pageBuilder: (context, state) => NoTransitionPage(
           key: state.pageKey,
-          child: MedicationScheduleScreen(summary: state.extra as DependentSummary),
-        ),
-      ),
-      GoRoute(
-        path: '/guardian/wellness-schedule',
-        name: 'wellness-schedule',
-        pageBuilder: (context, state) => NoTransitionPage(
-          key: state.pageKey,
-          child: WellnessScheduleScreen(summary: state.extra as DependentSummary),
+          child: CareSchedulesScreen(summary: state.extra as DependentSummary),
         ),
       ),
       GoRoute(

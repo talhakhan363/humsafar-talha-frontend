@@ -22,6 +22,7 @@ import '../../../shared/widgets/language_switch_button.dart';
 import '../widgets/camera_viewing_banner.dart';
 import '../widgets/location_status_banner.dart';
 import '../widgets/safety_action_buttons.dart';
+import 'dependent_notices_screen.dart' show fetchDependentNotices, readDependentNoticesLastViewedAt, countUnseenDependentNotices;
 
 /// Task 3.10 — the real Dependent Mode home screen (mockup screen 20:
 /// greeting, Panic, "I am OK", "My medicine"), replacing the Task 1.11
@@ -105,6 +106,8 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen> with 
   // (N-10 fix) see _loadUpcoming's doc comment below.
   bool _hasDuePendingWellnessCheck = false;
   int _unreadMessages = 0;
+  // (N-21 fix) see _loadUnseenNotices's doc comment below.
+  int _unseenNotices = 0;
 
   @override
   void initState() {
@@ -113,6 +116,7 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen> with 
     _startLocationSharing();
     _loadUpcoming();
     _loadUnreadMessages();
+    _loadUnseenNotices();
   }
 
   @override
@@ -283,8 +287,36 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen> with 
     }
   }
 
+  /// Bug fix (N-21, Sarim's 28 Nov retest: "the bell has no number badge
+  /// when something arrives"). Best-effort, same "never blocks the rest
+  /// of Home" reasoning as [_loadUnreadMessages] right above — a count
+  /// here is a convenience, not something worth a loading state over.
+  /// Deliberately does NOT call `markDependentNoticesViewedNow()` — that
+  /// only happens once the person actually opens the Notices list itself
+  /// (see dependent_notices_screen.dart's `_load()`); doing it here would
+  /// mark everything "seen" on every Home-screen load, before the person
+  /// ever looked, which defeats the whole point of the badge.
+  Future<void> _loadUnseenNotices() async {
+    try {
+      final apiClient = ref.read(apiClientProvider);
+      // Bug fix (`flutter analyze`): Future.wait needs every Future in the
+      // list to share one type parameter — fetchDependentNotices and
+      // readDependentNoticesLastViewedAt don't, so these just run as two
+      // ordinary concurrent awaits (both already started before the first
+      // `await` below) instead.
+      final noticesFuture = fetchDependentNotices(apiClient);
+      final lastViewedFuture = readDependentNoticesLastViewedAt();
+      final notices = await noticesFuture;
+      final lastViewedAt = await lastViewedFuture;
+      if (!mounted) return;
+      setState(() => _unseenNotices = countUnseenDependentNotices(notices, lastViewedAt));
+    } on ApiException {
+      // best-effort, see doc comment above
+    }
+  }
+
   Future<void> _refreshAll() async {
-    await Future.wait([_loadUpcoming(), _loadUnreadMessages()]);
+    await Future.wait([_loadUpcoming(), _loadUnreadMessages(), _loadUnseenNotices()]);
   }
 
   @override
@@ -320,16 +352,42 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen> with 
         title: Text(l10n.dependentHomeTitle),
         actions: [
           // Bug fix (F-28 continuation, Sarim's 1.9.5 retest: "the
-          // Dependent side has no way in"). Plain IconButton, not the
-          // badged Stack GuardianHomeScreen's bell uses — that badge
-          // counts `unacknowledged_critical` (notification_contract.md),
-          // a Guardian-only concept this screen's notices deliberately
-          // don't surface (see dependent_notices_screen.dart's own doc
-          // comment for why `AlertsScreen` itself isn't reused here).
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            tooltip: l10n.dependentNoticesScreenTitle,
-            onPressed: () => context.push('/dependent/notices'),
+          // Dependent side has no way in"), now with the same badged
+          // Stack GuardianHomeScreen's bell uses (N-21, Sarim's 28 Nov
+          // retest: "the bell has no number badge"). Unlike the
+          // Guardian's badge, this one is NOT `unacknowledged_critical`
+          // (a Guardian-only acknowledge concept this screen's notices
+          // deliberately don't use — see dependent_notices_screen.dart's
+          // own doc comment for why `AlertsScreen` itself isn't reused
+          // here) — it's `_unseenNotices`, a plain client-side "new since
+          // I last opened this" count (see `_loadUnseenNotices`'s doc
+          // comment).
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_outlined),
+                tooltip: l10n.dependentNoticesScreenTitle,
+                onPressed: () {
+                  context.push('/dependent/notices').then((_) => _loadUnseenNotices());
+                },
+              ),
+              if (_unseenNotices > 0)
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+                    decoration: const BoxDecoration(color: HumsafarColors.danger, shape: BoxShape.circle),
+                    child: Text(
+                      '$_unseenNotices',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ),
+                ),
+            ],
           ),
           const LanguageSwitchButton(),
           const AccessibilityToggleButton(),

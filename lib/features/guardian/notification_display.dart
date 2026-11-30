@@ -96,6 +96,15 @@ String alertTypeLabel(AppLocalizations l10n, String type) {
       return l10n.alertTypeCameraView;
     case 'missed_call':
       return l10n.alertTypeMissedCall;
+    // Bug fix (N-21 continued): the Dependent's own alarm history (see
+    // dependent_notices_screen.dart's fetchDependentNotices) — distinct
+    // from remote_alarm_ended above, which is the Guardian-facing "the
+    // alarm you started has now stopped" notice (N-18). These two are the
+    // Dependent's own "an alarm rang for you" / "it was turned off".
+    case 'remote_alarm':
+      return l10n.alertTypeRemoteAlarm;
+    case 'remote_alarm_stop':
+      return l10n.alertTypeAlarmStopped;
     default:
       return l10n.alertTypeGeneric;
   }
@@ -145,6 +154,14 @@ String alertTypeLabel(AppLocalizations l10n, String type) {
       return (icon: Icons.videocam_outlined, color: HumsafarColors.primary);
     case 'missed_call':
       return (icon: Icons.call_missed_outlined, color: HumsafarColors.warning);
+    // Bug fix (N-21 continued): matches remote_alarm_ended's own tone
+    // convention — a live alarm is the one genuinely urgent event this
+    // screen ever shows (danger, same as panic), the all-clear afterwards
+    // is success green, same as remote_alarm_ended already is above.
+    case 'remote_alarm':
+      return (icon: Icons.alarm_on, color: HumsafarColors.danger);
+    case 'remote_alarm_stop':
+      return (icon: Icons.alarm_off, color: HumsafarColors.success);
     default:
       return (icon: Icons.notifications_outlined, color: HumsafarColors.muted);
   }
