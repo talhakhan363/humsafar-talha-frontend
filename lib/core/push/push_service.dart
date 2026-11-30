@@ -251,6 +251,38 @@ class PushService {
     // already open, say) — GoRouter.push would otherwise stack a second,
     // identical screen on top of the first one every time.
     final type = message.data['type'] as String?;
+    // Bug fix (N-22, Sarim's 1.9.6 retest: "Dependent's alarm ...
+    // notifications cannot be dismissed" / "force stop cleared them",
+    // cross-referenced from N-17's own "alarm notifications still stack
+    // up; see N-22"): the matching remote_alarm notification below (and
+    // in firebaseMessagingBackgroundHandler) is shown with `ongoing:
+    // true` on purpose, so a person can't accidentally swipe away a
+    // notification for an alarm that's still actually ringing — but
+    // nothing ever cancelled it once the alarm actually stopped (Ammi
+    // stopping it herself, Ali stopping it remotely, or it timing out
+    // server-side), so it just sat there forever, uncancellable by swipe
+    // or "Clear all", piling up across every alarm ever sent (Sarim's
+    // "still there 29 minutes later, group of 14"). This handles that
+    // case in the foreground; firebaseMessagingBackgroundHandler has the
+    // matching background-path fix. Deliberately cancels rather than
+    // showing a new "stopped" notification of its own — the in-app
+    // Notices list already surfaces remote_alarm_stop (see
+    // notification_display.dart), and showing yet another tray entry
+    // here would just reproduce the exact pile-up this is fixing.
+    //
+    // **Named limitation, not fixed by this:** if the alarm simply times
+    // out server-side (60s) rather than being explicitly stopped, no
+    // remote_alarm_stop is sent at all (documented backend-side as a
+    // known limitation when N-18 was verified, 30 Nov) — so this
+    // notification can still go uncancelled in that specific case. That
+    // gap needs a backend decision (send a stop push on timeout too, or
+    // don't mark the notification `ongoing` in the first place), not a
+    // client-side guess.
+    if (type == 'remote_alarm_stop') {
+      final alarmId = (message.data['alarm_id'] as String?)?.hashCode;
+      if (alarmId != null) await _localNotifications.cancel(alarmId);
+      return;
+    }
     if (type == 'remote_alarm' || type == 'incoming_call') {
       final context = rootNavigatorKey.currentContext;
       if (context != null && context.mounted) {
@@ -391,6 +423,17 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 
   final type = message.data['type'] as String?;
+  // Bug fix (N-22): see _showForegroundNotification's matching case for
+  // the full root-cause explanation — same fix, background/terminated
+  // path (remote_alarm_stop reaching the app while it's NOT in the
+  // foreground is, if anything, the more common case this needs to
+  // handle, since an alarm is most often stopped from the Guardian's
+  // side while the Dependent's phone sits backgrounded or locked).
+  if (type == 'remote_alarm_stop') {
+    final alarmId = (message.data['alarm_id'] as String?)?.hashCode;
+    if (alarmId != null) await FlutterLocalNotificationsPlugin().cancel(alarmId);
+    return;
+  }
   if (type != 'remote_alarm' && type != 'incoming_call') return;
   final isCall = type == 'incoming_call';
 
