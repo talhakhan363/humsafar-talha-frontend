@@ -15,7 +15,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get guardianAppTitle => 'ہوم';
 
   @override
-  String get dependentAppTitle => 'ڈیپینڈنٹ ایپ';
+  String get dependentAppTitle => 'زیرِ نگہداشت فرد ایپ';
 
   @override
   String get devRoleSwitcherTitle => 'ہمسفر — ڈیو رول سوئچر';
@@ -25,10 +25,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'عارضی اسکرین — اسے اصل لاگ ان (ٹاسک 1.11 / 2.5) سے تبدیل کیا جائے گا۔';
 
   @override
-  String get continueAsGuardian => 'بطور گارڈین جاری رکھیں';
+  String get continueAsGuardian => 'بطور سرپرست جاری رکھیں';
 
   @override
-  String get continueAsDependent => 'بطور ڈیپینڈنٹ جاری رکھیں';
+  String get continueAsDependent => 'بطور زیرِ نگہداشت فرد جاری رکھیں';
 
   @override
   String get welcomeScreenTitle => 'خوش آمدید';
@@ -56,11 +56,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get guardianHomePlaceholder =>
-      'گارڈین ہوم اسکرین کی جگہ نما۔\nاصل ڈیش بورڈ مواد فیز 2 سے شامل ہوگا۔';
+      'سرپرست ہوم اسکرین کی جگہ نما۔\nاصل ڈیش بورڈ مواد فیز 2 سے شامل ہوگا۔';
 
   @override
   String get dependentHomePlaceholder =>
-      'ڈیپینڈنٹ ہوم اسکرین کی جگہ نما۔\nتین حفاظتی اقدامات (پینک موڈ، ویلنیس چیک، دوا) ٹاسک 3.10 سے یہاں شامل ہوں گے۔';
+      'زیرِ نگہداشت فرد ہوم اسکرین کی جگہ نما۔\nتین حفاظتی اقدامات (پینک موڈ، ویلنیس چیک، دوا) ٹاسک 3.10 سے یہاں شامل ہوں گے۔';
 
   @override
   String get switchModeTooltip => 'موڈ تبدیل کریں (صرف ڈیو)';
@@ -84,10 +84,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get loginScreenTitle => 'لاگ ان';
 
   @override
-  String get guardianVerificationTitle => 'گارڈین کی تصدیق';
+  String get guardianVerificationTitle => 'سرپرست کی تصدیق';
 
   @override
-  String get dependentKycTitle => 'ڈیپینڈنٹ کی تصدیق';
+  String get dependentKycTitle => 'زیرِ نگہداشت فرد کی تصدیق';
 
   @override
   String get fullNameLabel => 'پورا نام';
@@ -108,10 +108,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get registeringAsLabel => 'بطور رجسٹر ہو رہے ہیں';
 
   @override
-  String get roleGuardianOption => 'گارڈین';
+  String get roleGuardianOption => 'سرپرست';
 
   @override
-  String get roleDependentOption => 'ڈیپینڈنٹ';
+  String get roleDependentOption => 'زیرِ نگہداشت فرد';
 
   @override
   String get registerButton => 'رجسٹر کریں';
@@ -150,7 +150,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'شناختی کارڈ نمبر اس فارمیٹ میں درج کریں: XXXXX-XXXXXXX-X';
 
   @override
-  String get cnicLabel => 'شناختی کارڈ نمبر (CNIC)';
+  String get cnicLabel => 'شناختی کارڈ نمبر';
 
   @override
   String get cnicHint => 'XXXXX-XXXXXXX-X';
@@ -170,7 +170,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noLivenessRequiredNote =>
-      'گارڈین کی تصدیق کے لیے لائیونیس تصویر درکار نہیں۔';
+      'سرپرست کی تصدیق کے لیے لائیونیس تصویر درکار نہیں۔';
 
   @override
   String get captureLivenessButton => 'لائیونیس تصویر لیں';
@@ -180,7 +180,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'لائیونیس تصویر لے لی گئی (نمائشی)';
 
   @override
-  String get submitForVerificationButton => 'تصدیق کے لیے جمع کروائیں';
+  String get submitForVerificationButton => 'تصدیق کے لیے بھیجیں';
 
   @override
   String get genericValidationError =>
@@ -227,10 +227,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get secondaryRoleLabel => 'سیکنڈری';
 
   @override
-  String get primaryGuardianFullLabel => 'پرائمری گارڈین';
+  String get primaryGuardianFullLabel => 'پرائمری سرپرست';
 
   @override
-  String get secondaryGuardianFullLabel => 'سیکنڈری گارڈین';
+  String get secondaryGuardianFullLabel => 'سیکنڈری سرپرست';
 
   @override
   String get verifiedLabel => 'تصدیق شدہ';
@@ -281,7 +281,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get kycAlreadyVerifiedError =>
-      'آپ کی تصدیق پہلے ہی ہو چکی ہے۔ گارڈین کے لنک کرنے کے بعد لاگ ان کرنے کی کوشش کریں۔';
+      'آپ کی تصدیق پہلے ہی ہو چکی ہے۔ سرپرست کے لنک کرنے کے بعد لاگ ان کرنے کی کوشش کریں۔';
 
   @override
   String get cnicAlreadyRegisteredError =>
@@ -293,11 +293,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get kycVerifiedWaitingDefaultMessage =>
-      'تصدیق ہوگئی۔ آپ کے پرائمری گارڈین کے لنک کرنے کا انتظار ہے۔';
+      'تصدیق ہوگئی۔ آپ کے پرائمری سرپرست کے لنک کرنے کا انتظار ہے۔';
 
   @override
   String get shareIdWithGuardianLabel =>
-      'یہ ID اپنے گارڈین کے ساتھ شیئر کریں تاکہ وہ آپ کو لنک کر سکیں:';
+      'یہ ID اپنے سرپرست کے ساتھ شیئر کریں تاکہ وہ آپ کو لنک کر سکیں:';
 
   @override
   String get kycVerifiedActiveDefaultMessage =>
@@ -329,11 +329,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get inviteCodeHelperText =>
-      'صرف اس صورت میں جب کسی پرائمری گارڈین نے آپ کو سیکنڈری گارڈین کے طور پر مدعو کیا ہو۔';
+      'صرف اس صورت میں جب کسی پرائمری سرپرست نے آپ کو سیکنڈری سرپرست کے طور پر مدعو کیا ہو۔';
 
   @override
   String get roleLockedToGuardianNote =>
-      'دعوتی کوڈ درج ہونے پر کردار گارڈین تک محدود ہے۔';
+      'دعوتی کوڈ درج ہونے پر کردار سرپرست تک محدود ہے۔';
 
   @override
   String get inviteInvalidError => 'یہ دعوتی کوڈ درست نہیں ہے۔';
@@ -348,7 +348,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get guardianCapReachedError =>
-      'اس ڈیپینڈنٹ کے پاس پہلے ہی زیادہ سے زیادہ 3 گارڈینز موجود ہیں۔';
+      'اس زیرِ نگہداشت فرد کے پاس پہلے ہی زیادہ سے زیادہ 3 سرپرست موجود ہیں۔';
 
   @override
   String get emailAlreadyRegisteredError =>
@@ -366,17 +366,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get accountNotActivatedError =>
-      'آپ کا اکاؤنٹ ابھی فعال نہیں ہوا — KYC مکمل کریں اور اپنے گارڈین کے لنک کرنے کا انتظار کریں۔';
+      'آپ کا اکاؤنٹ ابھی فعال نہیں ہوا — KYC مکمل کریں اور اپنے سرپرست کے لنک کرنے کا انتظار کریں۔';
 
   @override
   String get haveInviteCodeButton => 'دعوتی کوڈ ہے؟';
 
   @override
-  String get linkADependentLabel => 'ڈیپینڈنٹ لنک کریں';
+  String get linkADependentLabel => 'زیرِ نگہداشت فرد کو جوڑیں';
 
   @override
   String get noDependentsLinkedMessage =>
-      'آپ ابھی تک کسی ڈیپینڈنٹ سے لنک نہیں ہیں۔ شروع کرنے کے لیے نیچے \"ڈیپینڈنٹ لنک کریں\" کا استعمال کریں۔';
+      'آپ ابھی تک کسی زیرِ نگہداشت فرد سے لنک نہیں ہیں۔ شروع کرنے کے لیے نیچے \"زیرِ نگہداشت فرد لنک کریں\" کا استعمال کریں۔';
 
   @override
   String get kycStatusPrefixLabel => 'KYC';
@@ -398,36 +398,36 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get linkDependentInstructions =>
-      'ڈیپینڈنٹ سے ان کی تصدیقی اسکرین پر دکھائی گئی ID مانگیں، پھر اسے نیچے درج کریں۔';
+      'زیرِ نگہداشت فرد سے ان کی تصدیقی اسکرین پر دکھائی گئی ID مانگیں، پھر اسے نیچے درج کریں۔';
 
   @override
-  String get dependentIdLabel => 'ڈیپینڈنٹ کی ID';
+  String get dependentIdLabel => 'زیرِ نگہداشت فرد کی ID';
 
   @override
   String get linkButton => 'لنک کریں';
 
   @override
   String get linkedSuccessSnackbar =>
-      'لنک ہوگیا! اب آپ اپنی ہوم اسکرین پر یہ ڈیپینڈنٹ دیکھ سکتے ہیں۔';
+      'لنک ہوگیا! اب آپ اپنی ہوم اسکرین پر یہ زیرِ نگہداشت فرد دیکھ سکتے ہیں۔';
 
   @override
   String get guardianNotVerifiedLinkError =>
-      'ڈیپینڈنٹ لنک کرنے سے پہلے آپ کو اپنے اکاؤنٹ کی تصدیق کرنی ہوگی۔';
+      'زیرِ نگہداشت فرد لنک کرنے سے پہلے آپ کو اپنے اکاؤنٹ کی تصدیق کرنی ہوگی۔';
 
   @override
   String get secondaryCannotLinkError =>
-      'صرف پرائمری گارڈین ہی ڈیپینڈنٹ لنک کر سکتا ہے - آپ کا اکاؤنٹ سیکنڈری ہے۔';
+      'صرف پرائمری سرپرست ہی زیرِ نگہداشت فرد لنک کر سکتا ہے - آپ کا اکاؤنٹ سیکنڈری ہے۔';
 
   @override
   String get dependentNotFoundError =>
       'اس ID کے ساتھ کوئی اکاؤنٹ نہیں ملا - دوبارہ چیک کریں اور کوشش کریں۔';
 
   @override
-  String get alreadyLinkedError => 'آپ پہلے ہی اس ڈیپینڈنٹ سے لنک ہیں۔';
+  String get alreadyLinkedError => 'آپ پہلے ہی اس زیرِ نگہداشت فرد سے لنک ہیں۔';
 
   @override
   String get primaryAlreadyExistsError =>
-      'اس ڈیپینڈنٹ کا پہلے ہی ایک پرائمری گارڈین موجود ہے۔';
+      'اس زیرِ نگہداشت فرد کا پہلے ہی ایک پرائمری سرپرست موجود ہے۔';
 
   @override
   String get yourRoleLabel => 'آپ کا کردار:';
@@ -439,10 +439,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get accountActiveColonLabel => 'اکاؤنٹ فعال:';
 
   @override
-  String get linkedGuardiansHeader => 'لنک شدہ گارڈینز';
+  String get linkedGuardiansHeader => 'لنک شدہ سرپرست';
 
   @override
-  String get inviteASecondaryButton => 'سیکنڈری گارڈین کو مدعو کریں';
+  String get inviteASecondaryButton => 'سیکنڈری سرپرست کو مدعو کریں';
 
   @override
   String get managePermissionsButton => 'اجازتیں منظم کریں';
@@ -452,7 +452,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get invitePhoneInstructions =>
-      'سیکنڈری گارڈین کا فون نمبر درج کریں۔ انہیں اس سے بننے والا کوڈ درکار ہوگا۔';
+      'سیکنڈری سرپرست کا فون نمبر درج کریں۔ انہیں اس سے بننے والا کوڈ درکار ہوگا۔';
 
   @override
   String get sendInviteButton => 'دعوت بھیجیں';
@@ -463,11 +463,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get notPrimaryGuardianError =>
-      'آپ اس ڈیپینڈنٹ کے پرائمری گارڈین نہیں ہیں۔';
+      'آپ اس زیرِ نگہداشت فرد کے پرائمری سرپرست نہیں ہیں۔';
 
   @override
   String get inviteeNotEligibleError =>
-      'اس نمبر کو مدعو نہیں کیا جا سکتا (یہ پہلے سے کسی اکاؤنٹ سے منسلک ہو سکتا ہے، یا یہ خود ڈیپینڈنٹ کا نمبر ہو سکتا ہے)۔';
+      'اس نمبر کو مدعو نہیں کیا جا سکتا (یہ پہلے سے کسی اکاؤنٹ سے منسلک ہو سکتا ہے، یا یہ خود زیرِ نگہداشت فرد کا نمبر ہو سکتا ہے)۔';
 
   @override
   String get invitePhoneValidationError =>
@@ -490,17 +490,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get noSecondariesYetMessage =>
-      'ابھی تک کوئی سیکنڈری گارڈین نہیں ہے - پہلے ایک کو مدعو کریں۔';
+      'ابھی تک کوئی سیکنڈری سرپرست نہیں ہے - پہلے ایک کو مدعو کریں۔';
 
   @override
   String get secondaryNotFoundError =>
-      'وہ گارڈین اب اس ڈیپینڈنٹ سے لنک نہیں ہے۔';
+      'وہ سرپرست اب اس زیرِ نگہداشت فرد سے لنک نہیں ہے۔';
 
   @override
   String get moduleLiveLocation => 'لائیو لوکیشن';
 
   @override
-  String get moduleHealthRecords => 'صحت کے ریکارڈز';
+  String get moduleHealthRecords => 'صحت کا ریکارڈ';
 
   @override
   String get moduleCommunication => 'رابطہ';
@@ -509,7 +509,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get moduleEmergencyAlerts => 'ایمرجنسی الرٹس';
 
   @override
-  String get moduleCameraViewing => 'کیمرہ ویو';
+  String get moduleCameraViewing => 'کیمرہ دیکھنا';
 
   @override
   String get moduleMedicationManagement => 'دوا کا انتظام';
@@ -518,14 +518,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get roleColonLabel => 'کردار:';
 
   @override
-  String get notLinkedToDependentError => 'آپ اس ڈیپینڈنٹ سے لنک نہیں ہیں۔';
+  String get notLinkedToDependentError =>
+      'آپ اس زیرِ نگہداشت فرد سے لنک نہیں ہیں۔';
 
   @override
   String get acceptAnInviteTitle => 'دعوت قبول کریں';
 
   @override
   String get pasteInviteCodeInstructions =>
-      'وہ دعوتی کوڈ پیسٹ کریں جو پرائمری گارڈین نے آپ کے ساتھ شیئر کیا۔';
+      'وہ دعوتی کوڈ پیسٹ کریں جو پرائمری سرپرست نے آپ کے ساتھ شیئر کیا۔';
 
   @override
   String get inviteCodeLabel => 'دعوتی کوڈ';
@@ -535,11 +536,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get inviteAcceptedSnackbar =>
-      'قبول ہوگیا! یہ ڈیپینڈنٹ اب آپ کی ہوم اسکرین پر نظر آئے گا۔';
+      'قبول ہوگیا! یہ زیرِ نگہداشت فرد اب آپ کی ہوم اسکرین پر نظر آئے گا۔';
 
   @override
   String get primaryCannotAcceptInviteError =>
-      'پرائمری گارڈین اکاؤنٹ سیکنڈری دعوت قبول نہیں کر سکتا۔';
+      'پرائمری سرپرست اکاؤنٹ سیکنڈری دعوت قبول نہیں کر سکتا۔';
 
   @override
   String get inviteNotForYouAcceptError =>
@@ -576,14 +577,14 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get moduleAccessDeniedLiveMapError =>
-      'آپ کو اس ڈیپینڈنٹ کا مقام دیکھنے کی اجازت نہیں ہے۔';
+      'آپ کو اس زیرِ نگہداشت فرد کا مقام دیکھنے کی اجازت نہیں ہے۔';
 
   @override
   String get locationSharingActiveLabel => 'مقام کا اشتراک: فعال';
 
   @override
   String get locationPermissionNeededMessage =>
-      'آپ کے گارڈین کو آپ کا مقام دیکھنے کے لیے لوکیشن کی اجازت درکار ہے۔';
+      'آپ کے سرپرست کو آپ کا مقام دیکھنے کے لیے لوکیشن کی اجازت درکار ہے۔';
 
   @override
   String get grantLocationPermissionButton => 'اجازت دیں';
@@ -618,7 +619,7 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get panicButtonLabel => 'ایمرجنسی';
+  String get panicButtonLabel => 'مدد';
 
   @override
   String get panicButtonSubtitle => 'مدد کے لیے دبائیں';
@@ -631,7 +632,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String nextWellnessCheckMessage(String time) {
-    return 'اگلا چیک: $time';
+    return 'اگلی جانچ: $time';
   }
 
   @override
@@ -643,7 +644,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String nextMedicationMessage(String drug, String time) {
-    return 'اگلی خوراک: $drug, $time پر';
+    return 'اگلی دوا: $drug، $time بجے';
   }
 
   @override
@@ -655,7 +656,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noMedicationScheduledMessage => 'کوئی دوا شیڈول نہیں ہے';
 
   @override
-  String get panicScreenTitle => 'ایمرجنسی';
+  String get panicScreenTitle => 'مدد';
 
   @override
   String get panicNeedHelpTitle => 'مدد چاہیے؟';
@@ -671,39 +672,39 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get panicHoldButtonSemanticsLabel =>
-      'اپنے گارڈینز کو مدد بھیجنے کے لیے 2 سیکنڈ تک دبائے رکھیں';
+      'اپنے سرپرستوں کو مدد بھیجنے کے لیے 2 سیکنڈ تک دبائے رکھیں';
 
   @override
   String get panicSendingLabel => 'الرٹ بھیجا جا رہا ہے...';
 
   @override
   String get panicAllGuardiansToldNote =>
-      'آپ کے تمام گارڈینز کو ایک ساتھ بتایا جائے گا۔';
+      'آپ کے تمام سرپرستوں کو فوراً بتا دیا جائے گا۔';
 
   @override
   String get panicHoldStopsAccidentNote =>
-      'دبائے رکھنے سے غلطی سے الرٹ جانے سے بچا جاتا ہے۔';
+      'دبائے رکھنے سے غلطی سے الرٹ نہیں جاتا۔';
 
   @override
   String get panicHelpIsComingTitle => 'مدد آ رہی ہے';
 
   @override
   String panicToldCountMessage(int count) {
-    return 'ہم نے $count گارڈین کو بتا دیا';
+    return 'ہم نے $count سرپرست کو بتا دیا';
   }
 
   @override
   String panicTriggeredAtMessage(String time) {
-    return 'بوقت $time';
+    return '$time بجے';
   }
 
   @override
   String panicAcknowledgedAtMessage(String time) {
-    return '$time پر گارڈین نے دیکھ لیا';
+    return '$time پر سرپرست نے دیکھ لیا';
   }
 
   @override
-  String get panicWaitingForAckMessage => 'گارڈین کے دیکھنے کا انتظار ہے';
+  String get panicWaitingForAckMessage => 'سرپرست کے دیکھنے کا انتظار ہے';
 
   @override
   String get panicEscalatedMessage => 'یہ آپ کے ایمرجنسی رابطے تک پہنچ گیا ہے۔';
@@ -728,18 +729,18 @@ class AppLocalizationsUr extends AppLocalizations {
       'آپ کو محفوظ نشان زد نہیں کیا جا سکا۔ دوبارہ کوشش کریں۔';
 
   @override
-  String get wellnessCheckScreenTitle => 'ویلنیس چیک';
+  String get wellnessCheckScreenTitle => 'خیریت کی جانچ';
 
   @override
   String get areYouOkTitle => 'کیا آپ ٹھیک ہیں؟';
 
   @override
   String get familyCheckingOnYouMessage =>
-      'آپ کا خاندان آپ کی خیریت دریافت کر رہا ہے';
+      'آپ کے گھر والے آپ کی خیریت پوچھ رہے ہیں';
 
   @override
   String answerWithinMessage(String time) {
-    return '$time میں جواب دیں';
+    return '$time کے اندر جواب دیں';
   }
 
   @override
@@ -750,11 +751,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get iNeedHelpOpensPanicNote =>
-      '\'مجھے مدد چاہیے\' ایمرجنسی اسکرین کھولتا ہے۔';
+      '\'مجھے مدد چاہیے\' مدد اسکرین کھولتا ہے۔';
 
   @override
   String get noAnswerGuardianToldNote =>
-      'کوئی جواب نہ ملنے پر → آپ کے گارڈین کو بتایا جائے گا۔';
+      'جواب نہ دیا تو ← آپ کے سرپرست کو بتایا جائے گا۔';
 
   @override
   String get noWellnessCheckPendingMessage =>
@@ -762,7 +763,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get wellnessCheckTimeUpNote =>
-      'وقت ختم ہوگیا — آپ کے گارڈین کو مطلع کیا جا سکتا ہے۔ آپ اب بھی نیچے جواب دے سکتے ہیں۔';
+      'وقت ختم ہوگیا — آپ کے سرپرست کو مطلع کیا جا سکتا ہے۔ آپ اب بھی نیچے جواب دے سکتے ہیں۔';
 
   @override
   String get wellnessCheckRespondedSnackbar =>
@@ -859,11 +860,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get medicationManagementDeniedNote =>
-      'آپ کو دوا کا انتظام کرنے کی اجازت نہیں ہے۔ پرائمری گارڈین سے پوچھیں۔';
+      'آپ کو دوا کا انتظام کرنے کی اجازت نہیں ہے۔ پرائمری سرپرست سے پوچھیں۔';
 
   @override
   String get wellnessManagementDeniedNote =>
-      'آپ کو ویلنیس چیک کا انتظام کرنے کی اجازت نہیں ہے۔ پرائمری گارڈین سے پوچھیں۔';
+      'آپ کو ویلنیس چیک کا انتظام کرنے کی اجازت نہیں ہے۔ پرائمری سرپرست سے پوچھیں۔';
 
   @override
   String get drugNameFieldLabel => 'دوا کا نام';
@@ -950,13 +951,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get goBackButtonLabel => 'واپس جائیں';
 
   @override
-  String get alertTypePanic => 'پینک الرٹ';
+  String get alertTypePanic => 'مدد الرٹ';
 
   @override
   String get alertTypeMissedDose => 'دوا چھوٹ گئی';
 
   @override
-  String get alertTypeWellnessCheck => 'ویلنیس چیک چھوٹ گیا';
+  String get alertTypeWellnessCheck => 'خیریت کا جواب نہیں آیا';
 
   @override
   String get alertTypeGeofenceBreach => 'محفوظ علاقے سے باہر';
@@ -985,13 +986,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get alertTypeGeneric => 'الرٹ';
 
   @override
-  String get tierLevel1PrimaryLabel => 'سطح 1 · پرائمری';
+  String get tierLevel1PrimaryLabel => 'درجہ 1 · پرائمری';
 
   @override
-  String get tierLevel2SecondaryLabel => 'سطح 2 · سیکنڈری';
+  String get tierLevel2SecondaryLabel => 'درجہ 2 · سیکنڈری';
 
   @override
-  String get tierLevel3SmsLabel => 'سطح 3 · ایس ایم ایس بھیج دیا گیا';
+  String get tierLevel3SmsLabel => 'درجہ 3 · ایس ایم ایس بھیج دیا گیا';
 
   @override
   String get alertsScreenTitle => 'الرٹس';
@@ -1025,11 +1026,11 @@ class AppLocalizationsUr extends AppLocalizations {
   String get iveSeenItButton => 'میں نے دیکھ لیا';
 
   @override
-  String get seenStopsChainTitle => 'دیکھنا سلسلہ روک دیتا ہے';
+  String get seenStopsChainTitle => 'دیکھ لینے سے سلسلہ رک جاتا ہے';
 
   @override
   String get seenStopsChainBody =>
-      'پرائمری → سیکنڈری (5 منٹ) → ایس ایم ایس (5 منٹ)';
+      'پرائمری ← سیکنڈری (5 منٹ) ← ایس ایم ایس (5 منٹ)';
 
   @override
   String get acknowledgeFailedSnackbar =>
@@ -1042,18 +1043,18 @@ class AppLocalizationsUr extends AppLocalizations {
   String get seeAllLabel => 'سب دیکھیں';
 
   @override
-  String get panicBannerTitle => 'پینک الرٹ';
+  String get panicBannerTitle => 'مدد الرٹ';
 
   @override
   String panicBannerBody(String name, String time) {
-    return '$name نے پینک دبایا · $time';
+    return '$name نے مدد مانگی · $time';
   }
 
   @override
   String get openButtonLabel => 'کھولیں';
 
   @override
-  String get missedDoseScreenTitle => 'چھوٹی ہوئی دوا';
+  String get missedDoseScreenTitle => 'دوا چھوٹ گئی';
 
   @override
   String missedDoseBannerTitle(String name, String drug) {
@@ -1061,10 +1062,10 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
-  String get whatHappensNextHeader => 'اب آگے کیا ہوگا';
+  String get whatHappensNextHeader => 'آگے کیا ہوگا';
 
   @override
-  String get missedDoseStepYouToldLabel => 'آپ کو بتا دیا گیا (پرائمری)';
+  String get missedDoseStepYouToldLabel => 'آپ کو بتایا گیا (پرائمری)';
 
   @override
   String get missedDoseStepSecondaryLabel =>
@@ -1078,7 +1079,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get giveMoreTimeButton => 'مزید وقت دیں (+30 منٹ)';
 
   @override
-  String get tellOtherGuardiansButton => 'ابھی دوسرے گارڈینز کو بتائیں';
+  String get tellOtherGuardiansButton => 'دوسرے سرپرستوں کو ابھی بتائیں';
 
   @override
   String callButtonLabel(String name) {
@@ -1087,7 +1088,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get tappingCountsAsSeenNote =>
-      'کوئی بھی آپشن دبانا دیکھے جانے کے طور پر شمار ہوگا۔';
+      'کوئی بھی آپشن دبانا \"دیکھ لیا\" شمار ہوگا۔';
 
   @override
   String get extendSuccessSnackbar => '30 منٹ مزید دے دیے گئے۔';
@@ -1099,19 +1100,19 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String escalateSuccessSnackbar(int count) {
-    return '$count سیکنڈری گارڈین کو مطلع کر دیا گیا۔';
+    return '$count سیکنڈری سرپرست کو مطلع کر دیا گیا۔';
   }
 
   @override
   String get escalateNoSecondarySnackbar =>
-      'ابھی کوئی سیکنڈری گارڈین الرٹس نہیں دیکھ سکتا۔';
+      'ابھی کوئی سیکنڈری سرپرست الرٹس نہیں دیکھ سکتا۔';
 
   @override
   String get doseAlreadyResolvedMessage => 'یہ الرٹ پہلے ہی حل ہو چکا ہے۔';
 
   @override
   String get alreadyEscalatedMessage =>
-      'دوسرے گارڈینز کو پہلے ہی بتا دیا گیا ہے۔';
+      'دوسرے سرپرستوں کو پہلے ہی بتا دیا گیا ہے۔';
 
   @override
   String get callFailedSnackbar => 'کال شروع نہیں ہو سکی۔';
@@ -1126,7 +1127,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get remoteAlarmSectionTitle => 'ریموٹ الارم';
 
   @override
-  String get primaryOnlyBadge => 'صرف پرائمری';
+  String get primaryOnlyBadge => 'صرف پرائمری سرپرست';
 
   @override
   String remoteAlarmDescription(String name) {
@@ -1152,20 +1153,20 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get notPrimaryGuardianNote =>
-      'صرف پرائمری گارڈین ریموٹ الارم استعمال کر سکتا ہے اور ایمرجنسی رابطہ سیٹ کر سکتا ہے۔';
+      'صرف پرائمری سرپرست ریموٹ الارم استعمال کر سکتا ہے اور ایمرجنسی رابطہ سیٹ کر سکتا ہے۔';
 
   @override
   String get emergencyContactSectionTitle => 'ایمرجنسی رابطہ';
 
   @override
   String get emergencyContactDescription =>
-      'اگر 10 منٹ میں کوئی گارڈین الرٹ کا جواب نہیں دیتا تو ایک ایس ایم ایس بھیجا جاتا ہے۔';
+      'اگر 10 منٹ میں کوئی سرپرست الرٹ کا جواب نہ دے تو انہیں ایک ایس ایم ایس جائے گا۔';
 
   @override
   String get contactNameFieldLabel => 'نام';
 
   @override
-  String get contactPhoneFieldLabel => 'فون';
+  String get contactPhoneFieldLabel => 'فون نمبر';
 
   @override
   String get saveContactButton => 'رابطہ محفوظ کریں';
@@ -1193,21 +1194,21 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get emergencyContactDeniedNote =>
-      'آپ یہ دیکھ سکتے ہیں لیکن صرف پرائمری گارڈین اسے تبدیل کر سکتا ہے۔';
+      'آپ یہ دیکھ سکتے ہیں لیکن صرف پرائمری سرپرست اسے تبدیل کر سکتا ہے۔';
 
   @override
   String get alarmScreenTitle => 'الارم';
 
   @override
-  String get alarmLookingForYouTitle => 'آپ کا گارڈین آپ کو ڈھونڈ رہا ہے';
+  String get alarmLookingForYouTitle => 'آپ کا سرپرست آپ کو ڈھونڈ رہا ہے';
 
   @override
   String alarmScreenSubtitle(String name, String remaining) {
-    return '$name کا الارم · $remaining باقی';
+    return 'آپ کے سرپرست کا الارم · $remaining باقی';
   }
 
   @override
-  String get defaultGuardianLabel => 'آپ کے گارڈین';
+  String get defaultGuardianLabel => 'آپ کے سرپرست';
 
   @override
   String get stopAlarmButtonLabel => 'الارم بند کریں';
@@ -1251,11 +1252,11 @@ class AppLocalizationsUr extends AppLocalizations {
       'نہیں بھیجا گیا · دوبارہ کوشش کے لیے دبائیں';
 
   @override
-  String get readLabel => 'پڑھ لیا گیا';
+  String get readLabel => 'پڑھ لیا';
 
   @override
   String get communicationAccessDeniedMessage =>
-      'صرف وہ گارڈینز جن کے پاس Communication تک رسائی ہے ابھی پیغام بھیج سکتے ہیں۔';
+      'صرف وہ سرپرست جن کے پاس Communication تک رسائی ہے ابھی پیغام بھیج سکتے ہیں۔';
 
   @override
   String get messagesButtonLabel => 'پیغامات';
@@ -1342,10 +1343,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get activityBookingRequested => 'وزٹ کی درخواست';
 
   @override
-  String get activityLogMenuItem => 'سرگرمی لاگ';
+  String get activityLogMenuItem => 'سرگرمی کا ریکارڈ';
 
   @override
-  String get activityLogScreenTitle => 'سرگرمی لاگ';
+  String get activityLogScreenTitle => 'سرگرمی کا ریکارڈ';
 
   @override
   String get activityOrgContact => 'ادارے کو کال کی';
@@ -1371,7 +1372,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get addVitalReadingTitle => 'ریڈنگ شامل کریں';
 
   @override
-  String get allCategoriesLabel => 'تمام';
+  String get allCategoriesLabel => 'سب';
 
   @override
   String get appointmentCancelledError =>
@@ -1398,7 +1399,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get appointmentsButton => 'اپائنٹمنٹس';
 
   @override
-  String get appointmentsHistoryTabLabel => 'ماضی کی';
+  String get appointmentsHistoryTabLabel => 'پچھلی';
 
   @override
   String get appointmentsLimitError =>
@@ -1411,7 +1412,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get appointmentsUpcomingTabLabel => 'آنے والی';
 
   @override
-  String get askForPriceLabel => 'قیمت دریافت کریں';
+  String get askForPriceLabel => 'فیس پوچھیں';
 
   @override
   String get attachFileButtonLabel => 'فائل منسلک کریں';
@@ -1424,7 +1425,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get bandAlreadyPairedMessage =>
-      'اس ڈیپینڈنٹ کے ساتھ ایک بینڈ پہلے سے جوڑا جا چکا ہے۔';
+      'اس زیرِ نگہداشت فرد کے ساتھ ایک بینڈ پہلے سے جوڑا جا چکا ہے۔';
 
   @override
   String get bandNameFieldLabel => 'بینڈ کا نام (اختیاری)';
@@ -1443,7 +1444,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get bandStatusNotPaired => 'جوڑا نہیں گیا';
 
   @override
-  String get bandStatusReceiving => 'ڈیٹا موصول ہو رہا ہے';
+  String get bandStatusReceiving => 'ڈیٹا آ رہا ہے';
 
   @override
   String get bandStatusWaitingForFirstData => 'پہلے ڈیٹا کا انتظار';
@@ -1469,7 +1470,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'اس بکنگ کی صورتحال پہلے ہی تبدیل ہو چکی ہے۔';
 
   @override
-  String get bookingStatusPending => 'زیر التواء';
+  String get bookingStatusPending => 'زیرِ التوا';
 
   @override
   String get callToArrangeButtonLabel => 'انتظام کے لیے کال کریں';
@@ -1563,7 +1564,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get emergencyNumbersSectionHeader => 'ایمرجنسی نمبرز';
 
   @override
-  String get directoryProvidersTabLabel => 'گھریلو نگہداشت';
+  String get directoryProvidersTabLabel => 'گھر پر دیکھ بھال';
 
   @override
   String get directoryScreenTitle => 'ڈائریکٹری';
@@ -1573,10 +1574,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'طبی ریکارڈز دیکھنے کے لیے یہ ایک محفوظ لنک ہے:';
 
   @override
-  String get doctorLinksMenuItem => 'ڈاکٹر لنکس';
+  String get doctorLinksMenuItem => 'ڈاکٹر کے لنکس';
 
   @override
-  String get doctorLinksScreenTitle => 'ڈاکٹر لنکس';
+  String get doctorLinksScreenTitle => 'ڈاکٹر کے لنکس';
 
   @override
   String get doneButtonLabel => 'ہو گیا';
@@ -1598,7 +1599,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایکسپورٹ تیار نہیں ہو سکا۔ براہ کرم دوبارہ کوشش کریں۔';
 
   @override
-  String get exportRecordsMenuItem => 'ریکارڈز ایکسپورٹ کریں';
+  String get exportRecordsMenuItem => 'ریکارڈ کی PDF بنائیں';
 
   @override
   String get exportScopeCompleteLabel => 'سب کچھ';
@@ -1627,7 +1628,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get healthRecordsAccessDeniedMessage =>
-      'آپ کو اس ڈیپینڈنٹ کے طبی ریکارڈز تک رسائی حاصل نہیں ہے۔';
+      'آپ کو اس زیرِ نگہداشت فرد کے طبی ریکارڈز تک رسائی حاصل نہیں ہے۔';
 
   @override
   String get healthRecordsNotGrantedNote =>
@@ -1649,7 +1650,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get medicalRecordsButton => 'طبی ریکارڈز';
 
   @override
-  String get medicalVaultScreenTitle => 'طبی والٹ';
+  String get medicalVaultScreenTitle => 'میڈیکل ریکارڈ';
 
   @override
   String get metricBloodPressure => 'بلڈ پریشر';
@@ -1661,7 +1662,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get metricHeartRate => 'دل کی دھڑکن';
 
   @override
-  String get metricSpo2 => 'ایس پی او 2';
+  String get metricSpo2 => 'آکسیجن (SpO2)';
 
   @override
   String get metricTemperature => 'درجہ حرارت';
@@ -1694,7 +1695,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noRecordsMessage => 'ابھی تک کوئی ریکارڈ نہیں۔';
 
   @override
-  String get noSecondariesMessage => 'ابھی تک کوئی سیکنڈری گارڈین نہیں۔';
+  String get noSecondariesMessage => 'ابھی تک کوئی سیکنڈری سرپرست نہیں۔';
 
   @override
   String get noUpcomingAppointmentsMessage => 'کوئی آنے والی اپائنٹمنٹ نہیں۔';
@@ -1703,7 +1704,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noVitalsReadingsMessage => 'ابھی تک کوئی ریڈنگ نہیں۔';
 
   @override
-  String get notPrimaryGuardianMessage => 'یہ صرف پرائمری گارڈین کر سکتا ہے۔';
+  String get notPrimaryGuardianMessage => 'یہ صرف پرائمری سرپرست کر سکتا ہے۔';
 
   @override
   String get noteTooLongError => 'نوٹ بہت طویل ہے۔ اسے 300 حروف سے کم رکھیں۔';
@@ -1739,7 +1740,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get recordAccessScreenTitle => 'ریکارڈ تک رسائی';
 
   @override
-  String get recordCategoryAll => 'تمام';
+  String get recordCategoryAll => 'سب';
 
   @override
   String get recordCategoryFieldLabel => 'قسم';
@@ -1787,7 +1788,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get requestVisitButtonLabel => 'وزٹ کی درخواست دیں';
 
   @override
-  String get requestVisitScreenTitle => 'وزٹ کی درخواست دیں';
+  String get requestVisitScreenTitle => 'وزٹ کی درخواست';
 
   @override
   String get requestedByLabel => 'درخواست دہندہ';
@@ -1811,7 +1812,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get shareStatusExpired => 'ختم شدہ';
 
   @override
-  String get shareStatusRevoked => 'منسوخ شدہ';
+  String get shareStatusRevoked => 'منسوخ';
 
   @override
   String get spo2FieldLabel => 'ایس پی او 2 (%)';
@@ -1845,7 +1846,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get unitFieldLabel => 'یونٹ';
 
   @override
-  String get unpairBandConfirmBody => 'یہ بینڈ اس ڈیپینڈنٹ سے الگ ہو جائے گا۔';
+  String get unpairBandConfirmBody =>
+      'یہ بینڈ اس زیرِ نگہداشت فرد سے الگ ہو جائے گا۔';
 
   @override
   String get unpairBandConfirmTitle => 'کیا یہ بینڈ الگ کر دیں؟';
@@ -1875,7 +1877,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get vitalsButton => 'وائٹلز';
 
   @override
-  String get vitalsHistoryHeader => 'ماضی کی ریڈنگز';
+  String get vitalsHistoryHeader => 'پچھلی ریڈنگز';
 
   @override
   String get vitalsLimitMessage => 'آپ وائٹلز ریڈنگز کی حد تک پہنچ گئے ہیں۔';
@@ -1961,19 +1963,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String get noSavedClipsMessage => 'ابھی تک کوئی کلپ محفوظ نہیں ہے۔';
 
   @override
-  String get clipTriggerPanicLabel => 'پینک موڈ';
+  String get clipTriggerPanicLabel => 'مدد موڈ';
 
   @override
   String get clipTriggerAlarmLabel => 'ریموٹ الارم';
 
   @override
-  String get clipStatusUploaded => 'محفوظ ہو گیا';
+  String get clipStatusUploaded => 'محفوظ';
 
   @override
   String get clipStatusPending => 'ریکارڈ ہو رہا ہے...';
 
   @override
-  String get clipStatusMissed => 'مِس ہو گیا';
+  String get clipStatusMissed => 'چھوٹ گیا';
 
   @override
   String get downloadClipButtonLabel => 'ڈاؤن لوڈ کریں';
@@ -1995,10 +1997,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایک سرپرست ابھی آپ کا کیمرہ دیکھ رہا ہے';
 
   @override
-  String get analyticsButtonLabel => 'تحلیل';
+  String get analyticsButtonLabel => 'تجزیہ';
 
   @override
-  String get analyticsScreenTitle => 'تحلیل';
+  String get analyticsScreenTitle => 'تجزیہ';
 
   @override
   String get analyticsDays7Label => '7 دن';
@@ -2019,7 +2021,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get adherenceTakenLabel => 'لی گئی';
 
   @override
-  String get adherenceMissedLabel => 'مِس ہوئی';
+  String get adherenceMissedLabel => 'چھوٹ گئی';
 
   @override
   String get adherenceWaitingLabel => 'باقی';
@@ -2087,10 +2089,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'چارٹ صرف سسٹولک (اوپر والا) نمبر دکھاتا ہے۔';
 
   @override
-  String get callDependentButtonLabel => 'کال';
+  String get callDependentButtonLabel => 'کال کریں';
 
   @override
-  String get callButtonTooltip => 'کال';
+  String get callButtonTooltip => 'کال کریں';
 
   @override
   String get voiceCallOption => 'وائس کال';
@@ -2120,7 +2122,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get callScreenOkButton => 'ٹھیک ہے';
 
   @override
-  String get declineCallButton => 'مسترد کریں';
+  String get declineCallButton => 'رد کریں';
 
   @override
   String get acceptCallButton => 'قبول کریں';
