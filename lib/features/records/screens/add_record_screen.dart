@@ -14,7 +14,7 @@ import '../../../core/platform/secure_screen.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
-import 'medical_vault_screen.dart' show categoryLabel;
+import 'medical_vault_screen.dart' show categoryLabel, fetchVisibleRecordCategories;
 
 const _kMaxFileBytes = 10 * 1024 * 1024; // 10 MB, matches records_contract.md's own limit.
 const _kAllowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
@@ -59,6 +59,13 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
   // liveness capture — no new, unvetted plugin needed.
   final _imagePicker = ImagePicker();
   bool _isCapturingPhoto = false;
+  // Bug fix (P-11, Sarim's 1 Dec retest): see
+  // medical_vault_screen.dart's fetchVisibleRecordCategories doc
+  // comment. All four shown until the real answer loads (and for an
+  // edit — see _isEdit's own category field, already fixed to whatever
+  // category the record is already in, which a Secondary could only be
+  // editing if they could already see it).
+  Set<String> _visibleCategories = const {'prescription', 'lab_report', 'xray', 'other'};
 
   bool get _isEdit => widget.existing != null;
 
@@ -71,6 +78,26 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
     _category = existing?['category'] as String? ?? 'prescription';
     final existingDate = DateTime.tryParse(existing?['record_date'] as String? ?? '');
     if (existingDate != null) _recordDate = existingDate;
+    // (P-11 fix) only meaningful for a NEW record's category picker —
+    // an edit's category list is handled by _isEdit's own doc comment
+    // above, and this screen isn't even reachable to edit a record the
+    // caller couldn't already see.
+    if (!_isEdit) _loadVisibleCategories();
+  }
+
+  /// (P-11 fix) see medical_vault_screen.dart's
+  /// fetchVisibleRecordCategories doc comment. If the default/previously
+  /// selected category turns out to be hidden once this loads, falls
+  /// back to the first category that IS visible rather than silently
+  /// leaving a hidden one selected (which would just bounce with
+  /// `CATEGORY_NOT_ALLOWED` on save).
+  Future<void> _loadVisibleCategories() async {
+    final visible = await fetchVisibleRecordCategories(ref.read(apiClientProvider), widget.dependentId);
+    if (!mounted) return;
+    setState(() {
+      _visibleCategories = visible;
+      if (!visible.contains(_category) && visible.isNotEmpty) _category = visible.first;
+    });
   }
 
   @override
@@ -223,7 +250,10 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
           Text(l10n.recordCategoryFieldLabel, style: Theme.of(context).textTheme.bodyMedium),
           Wrap(
             spacing: 8,
-            children: ['prescription', 'lab_report', 'xray', 'other'].map((category) {
+            // (P-11 fix) see _visibleCategories's own doc comment.
+            children: ['prescription', 'lab_report', 'xray', 'other']
+                .where((category) => _isEdit || _visibleCategories.contains(category))
+                .map((category) {
               return ChoiceChip(
                 label: Text(categoryLabel(l10n, category)),
                 selected: _category == category,

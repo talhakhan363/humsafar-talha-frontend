@@ -50,9 +50,10 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
   // this screen never re-checked — "Stop alarm" stayed on screen and
   // tapping it got a 409 NO_ACTIVE_ALARM the UI just showed as a plain
   // "Couldn't stop" failure, leaving the button dead until the screen
-  // was closed and reopened. Fix: re-sync with the server at
-  // expires_at, and treat NO_ACTIVE_ALARM on stop as "already stopped"
-  // rather than an error (see _scheduleAutoRefresh / _toggleAlarm).
+  // was closed and reopened. Fix: re-sync with the server periodically
+  // while the alarm shows active (extended by N-25, see
+  // _startAlarmAutoRefresh), and treat NO_ACTIVE_ALARM on stop as
+  // "already stopped" rather than an error (see _toggleAlarm).
   Timer? _autoRefreshTimer;
 
   // Bug fix (Sarim's 30 Nov retest): Ali had no way to choose how long
@@ -84,17 +85,46 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
     super.dispose();
   }
 
-  /// (F-15 fix) Re-check with the server right after the alarm's own
-  /// `expires_at` so a stale "Stop alarm" button never outlives the
-  /// real alarm. A little slack (1 s) covers clock skew between this
-  /// phone and the server.
-  void _scheduleAutoRefresh(String? expiresAtIso) {
+  /// (F-15 fix, original) re-check with the server right after the
+  /// alarm's own `expires_at` so a stale "Stop alarm" button never
+  /// outlives the real alarm.
+  ///
+  /// **Bug fix (N-25, Sarim's 30 Nov retest): "Ali's red Stop-alarm
+  /// button stays active until the full 60s elapses, then reverts on
+  /// its own."** The original F-15 fix only ever scheduled a SINGLE
+  /// one-shot check, timed to the alarm's own full `expires_at` — right
+  /// for "nobody touches it, it just naturally expires," but blind to
+  /// the alarm being stopped EARLY by anyone else (Ammi herself tapping
+  /// Stop on her own phone — `alarm_screen.dart`'s `_stopAlarm` — or a
+  /// second Guardian): there was no way for Ali's screen to learn that
+  /// happened until its one single timer finally fired at the ORIGINAL
+  /// full duration, exactly matching the retest's "stays red until the
+  /// full 60s" symptom. Polling every 5s while the alarm shows active
+  /// catches an early stop within a few seconds instead of up to the
+  /// full remaining duration. [_load] (both the initial check and the
+  /// manual pull-to-refresh) still runs as before; this is purely the
+  /// live-while-the-screen-is-open safety net, so it deliberately
+  /// doesn't re-fetch `/emergency-contact` on every tick — only the one
+  /// field this screen can go stale on while mounted.
+  void _startAlarmAutoRefresh() {
     _autoRefreshTimer?.cancel();
-    final expiresAt = expiresAtIso == null ? null : DateTime.tryParse(expiresAtIso);
-    if (expiresAt == null) return;
-    final remaining = expiresAt.difference(DateTime.now()) + const Duration(seconds: 1);
-    _autoRefreshTimer = Timer(remaining.isNegative ? Duration.zero : remaining, () {
-      if (mounted) _load();
+    _autoRefreshTimer = Timer.periodic(const Duration(seconds: 5), (_) async {
+      if (!mounted) return;
+      try {
+        final response =
+            await ref.read(apiClientProvider).get<Map<String, dynamic>>('/dependents/${widget.summary.dependentId}/alarm');
+        if (!mounted) return;
+        final isActive = response.data?['active'] as bool? ?? false;
+        setState(() => _alarmActive = isActive);
+        // (F-15 fix, still applies) once the server confirms it's over —
+        // whether by natural expiry or someone else stopping it — there's
+        // nothing left to poll for.
+        if (!isActive) _autoRefreshTimer?.cancel();
+      } on ApiException {
+        // Best-effort tick, same "a failed background check must never
+        // surface as an error" reasoning as every other polling/refresh
+        // path in this app — just try again on the next tick.
+      }
     });
   }
 
@@ -107,10 +137,9 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
         final response = await apiClient.get<Map<String, dynamic>>('/dependents/${widget.summary.dependentId}/alarm');
         if (!mounted) return;
         final isActive = response.data?['active'] as bool? ?? false;
-        final alarm = response.data?['alarm'] as Map<String, dynamic>?;
         setState(() => _alarmActive = isActive);
         if (isActive) {
-          _scheduleAutoRefresh(alarm?['expires_at'] as String?);
+          _startAlarmAutoRefresh();
         } else {
           _autoRefreshTimer?.cancel();
         }
@@ -158,10 +187,11 @@ class _EmergencySettingsScreenState extends ConsumerState<EmergencySettingsScree
         if (response.data?['already_active'] == true && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.alarmAlreadyActiveMessage)));
         }
-        // (F-15 fix) schedule the re-check for whenever this alarm
-        // (new or already-active) actually expires, instead of just
-        // flipping a local bool that never gets re-verified.
-        _scheduleAutoRefresh(response.data?['expires_at'] as String?);
+        // (F-15/N-25 fix) start the polling re-check now that this alarm
+        // (new or already-active) is ringing, instead of just flipping a
+        // local bool that never gets re-verified — see
+        // _startAlarmAutoRefresh's doc comment.
+        _startAlarmAutoRefresh();
       }
       if (!mounted) return;
       setState(() => _alarmActive = !_alarmActive);

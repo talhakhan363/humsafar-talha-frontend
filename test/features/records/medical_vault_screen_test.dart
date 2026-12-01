@@ -63,12 +63,19 @@ void main() {
     final fakeClient = FakeApiClient(getHandler: (_) => {'items': [_record], 'total': 1});
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/records-under-test', routes: _routes()));
     await tester.pumpAndSettle();
-    expect(fakeClient.getCalls, 1);
+    // Bug fix (P-11, Sarim's 1 Dec retest): initState now also fires a
+    // GET to /records/access/me (fetchVisibleRecordCategories, to hide a
+    // Secondary's non-visible category chips/Add-Record options)
+    // alongside the records list load — so the exact starting count
+    // depends on both rather than being a bare 1. Relative (before/after)
+    // count avoids coupling this test to that detail, same reasoning as
+    // care_schedules_screen_test.dart's own relative GET-count checks.
+    final getCallsBeforeTap = fakeClient.getCalls;
 
     await tester.tap(find.text('X-ray'));
     await tester.pumpAndSettle();
 
-    expect(fakeClient.getCalls, 2);
+    expect(fakeClient.getCalls, getCallsBeforeTap + 1);
   });
 
   testWidgets('TC-5.6-04: MODULE_ACCESS_DENIED on load shows the mapped message with a Retry button', (tester) async {

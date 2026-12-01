@@ -357,6 +357,26 @@ class PushService {
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
 }
 
+/// Bug fix (N-22's named limitation, Abdullah's 1 Dec alarm-timeout
+/// proposal): parses the remote_alarm push's `expires_at` (ISO 8601,
+/// alarm_contract.md — same field `alarm_screen.dart`'s own countdown
+/// already reads from `GET /dependents/{id}/alarm`) into however long is
+/// left until then, clamped to never return a negative or zero duration
+/// (flutter_local_notifications' `timeoutAfter` is undefined for that —
+/// treated the same as "already expired, don't bother" and left `null`,
+/// which just means "no OS-level timeout," not "crash"). Null whenever
+/// the field is missing (a backend not yet carrying it) or unparsable —
+/// deliberately permissive, since a malformed timestamp here must never
+/// take down [firebaseMessagingBackgroundHandler] itself, same "a push
+/// problem must never break something else" principle as every other
+/// best-effort parse in this file.
+Duration? _alarmTimeoutDuration(Map<String, dynamic> data) {
+  final expiresAt = DateTime.tryParse(data['expires_at'] as String? ?? '');
+  if (expiresAt == null) return null;
+  final remaining = expiresAt.difference(DateTime.now());
+  return remaining.isNegative || remaining == Duration.zero ? null : remaining;
+}
+
 /// Must be a top-level (or static) function per the firebase_messaging
 /// API — it runs in its own background isolate, which is why it
 /// re-initializes Firebase rather than reusing anything from the main
@@ -423,6 +443,28 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   await Firebase.initializeApp();
 
   final type = message.data['type'] as String?;
+  // Bug fix (N-22's named limitation, Abdullah's 1 Dec proposal, Talha
+  // approved): the gap flagged in _showForegroundNotification's N-22 doc
+  // comment — if the alarm simply times out server-side rather than
+  // being explicitly stopped, no remote_alarm_stop push is ever sent, so
+  // this notification's `ongoing: true` (below) left it stuck in the
+  // tray forever. A Dart `Timer` set in THIS function can't be the fix —
+  // this whole handler runs in a short-lived background isolate that can
+  // be torn down the moment this `Future` completes, so a timer "set and
+  // forget" here has no guarantee it ever fires. `timeoutAfter` is
+  // Android's own OS-level equivalent instead
+  // (developer.android.com/reference/android/app/Notification.Builder
+  // #setTimeoutAfter): NotificationManager itself auto-cancels the
+  // notification once the duration elapses, with no Dart code or live
+  // isolate required — so it still fires even if the app is fully killed
+  // right after `.show()` returns. If `remote_alarm_stop` arrives first,
+  // the explicit `.cancel()` above still removes it immediately, same as
+  // before; this is only the backstop for the case nothing else was.
+  // Backward compatible: `expires_at` is a new field on the remote_alarm
+  // push (alarm_contract.md), not yet confirmed shipped by the backend —
+  // absent or unparsable, this is simply `null` and behavior is
+  // unchanged from before this fix.
+  final timeoutAfter = _alarmTimeoutDuration(message.data);
   // Bug fix (N-22): see _showForegroundNotification's matching case for
   // the full root-cause explanation — same fix, background/terminated
   // path (remote_alarm_stop reaching the app while it's NOT in the
@@ -491,6 +533,17 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         ongoing: !isCall,
         autoCancel: isCall,
         sound: PushService._criticalChannelSound,
+        // Bug fix (N-22's named limitation): see this function's own doc
+        // comment above `timeoutAfter`'s computation. Only applied to
+        // remote_alarm (`!isCall`) — `incoming_call` is already
+        // `autoCancel: true` and a one-shot interaction, not the
+        // "stuck forever" shape this is fixing.
+        // Bug fix (flutter analyze/test, 1 Dec): `timeoutAfter` takes
+        // milliseconds as an `int?`, not a `Duration?` — flutter_local_
+        // notifications' own API, not guessed wrong on purpose, just
+        // missed on the first pass; `_alarmTimeoutDuration` stays
+        // `Duration?` since that reads clearly at its own call site above.
+        timeoutAfter: isCall ? null : timeoutAfter?.inMilliseconds,
       ),
     ),
     // Bug fix (F-13/F-24/F-29, Sarim's 24 Nov + 1.9.5 retests): without a

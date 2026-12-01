@@ -8,6 +8,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 
 import '../../../core/files/file_providers.dart';
 import '../../../core/formatting/format_helpers.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/platform/secure_screen.dart';
@@ -19,6 +20,41 @@ import '../../../shared/widgets/language_switch_button.dart';
 import '../../../shared/widgets/skeleton_loader.dart';
 
 const _categories = ['prescription', 'lab_report', 'xray', 'other'];
+
+/// Bug fix (P-11, Sarim's 1 Dec retest: "hidden record category still
+/// shown as a filter chip / in the Add Record picker for a Secondary
+/// without that category's access"): `GET
+/// /dependents/{id}/records/access/me` (records_contract.md's Task 5.2
+/// field-level access section — the Secondary-callable "mine"
+/// counterpart to `record_access_screen.dart`'s Primary-only
+/// `/records/access`) tells the caller which of the four categories
+/// they can actually see. Shared between this screen's filter chips and
+/// `add_record_screen.dart`'s category picker, so a category hidden from
+/// a Secondary stops being offered in either place — previously neither
+/// screen called this endpoint at all, so every Secondary always saw
+/// all four regardless of what the Primary had actually hidden, a dead
+/// end for the filter (an empty, "not found"-shaped result) and a
+/// guaranteed `403 CATEGORY_NOT_ALLOWED` for Add Record.
+///
+/// Per the Progress Tracker's own 5.2 summary, nothing is hidden by
+/// default and Primary/Dependent always see all four — so defaulting to
+/// "every category visible" whenever this can't be read (network error,
+/// an unexpected response shape, or a role this doesn't apply to) is
+/// both the documented default AND the safe fail-open choice: the
+/// backend's own per-category 403/"not found" enforcement is the real
+/// security boundary regardless of what this UI offers, so failing open
+/// here can make a hidden category's dead end reachable again at worst,
+/// never leak data that the backend wouldn't already refuse.
+Future<Set<String>> fetchVisibleRecordCategories(ApiClient apiClient, String dependentId) async {
+  try {
+    final response = await apiClient.get<Map<String, dynamic>>('/dependents/$dependentId/records/access/me');
+    final categories = response.data?['categories'] as Map<String, dynamic>?;
+    if (categories == null) return _categories.toSet();
+    return _categories.where((category) => categories[category] as bool? ?? true).toSet();
+  } catch (_) {
+    return _categories.toSet();
+  }
+}
 
 String categoryLabel(AppLocalizations l10n, String category) {
   switch (category) {
@@ -94,17 +130,48 @@ class _MedicalVaultScreenState extends ConsumerState<MedicalVaultScreen>
   String? _loadError;
   final Set<String> _pendingDelete = {};
   final Set<String> _pendingDownload = {};
+  // Bug fix (P-11): all four shown until the real answer loads, so this
+  // never flashes a too-narrow set first — see
+  // fetchVisibleRecordCategories's own doc comment for why "show all" is
+  // also the correct fail-open default, not just a loading placeholder.
+  Set<String> _visibleCategories = _categories.toSet();
+  // Bug fix (P-12, Sarim's 1 Dec retest: "Secondary's Health-Records-OFF
+  // state still shows the + button and Export/Doctor-links menu
+  // entries, both refused server-side"): `build()`'s FloatingActionButton
+  // and the Export/Doctor-links PopupMenuItems were rendered
+  // unconditionally, completely independent of whether `_load()` just
+  // failed with `MODULE_ACCESS_DENIED` (the Secondary's `health_records`
+  // module switched off entirely) — `_buildBody` already showed the
+  // right denied message for the list itself, but the add/export/
+  // doctor-links affordances sat right above it as if nothing were
+  // wrong, each one a guaranteed 403 if tapped. Tracked separately from
+  // `_loadError` (which also covers plain network failures, where these
+  // should stay available for a retry) so only the specific
+  // permission-denied case hides them.
+  bool _moduleAccessDenied = false;
 
   @override
   void initState() {
     super.initState();
+    _loadVisibleCategories();
     _load();
+  }
+
+  /// (P-11 fix) see fetchVisibleRecordCategories's own doc comment.
+  /// Independent of [_load] (and never blocks it) since it's a separate
+  /// endpoint — if this fails, [_visibleCategories] just stays at its
+  /// fail-open "all four" default.
+  Future<void> _loadVisibleCategories() async {
+    final visible = await fetchVisibleRecordCategories(ref.read(apiClientProvider), widget.dependentId);
+    if (!mounted) return;
+    setState(() => _visibleCategories = visible);
   }
 
   Future<void> _load() async {
     setState(() {
       _isLoading = true;
       _loadError = null;
+      _moduleAccessDenied = false;
     });
     // Handoff README, "Loading states": a skeleton never loops forever —
     // after ~10s it becomes the same "Can't reach the server" message a
@@ -128,7 +195,11 @@ class _MedicalVaultScreenState extends ConsumerState<MedicalVaultScreen>
       });
     } on ApiException catch (e) {
       if (!mounted) return;
-      setState(() => _loadError = _messageFor(e));
+      // (P-12 fix) see _moduleAccessDenied's own doc comment.
+      setState(() {
+        _loadError = _messageFor(e);
+        _moduleAccessDenied = e.code == 'MODULE_ACCESS_DENIED';
+      });
     } finally {
       cancelSkeletonTimeout();
       if (mounted) setState(() => _isLoading = false);
@@ -257,14 +328,23 @@ class _MedicalVaultScreenState extends ConsumerState<MedicalVaultScreen>
               }
             },
             itemBuilder: (context) => [
-              PopupMenuItem(value: 'export', child: Text(l10n.exportRecordsMenuItem)),
-              PopupMenuItem(value: 'doctor_links', child: Text(l10n.doctorLinksMenuItem)),
+              // (P-12 fix) see _moduleAccessDenied's own doc comment —
+              // both of these are guaranteed 403s with the module off,
+              // so there's nothing to offer while that's the case.
+              if (!_moduleAccessDenied) ...[
+                PopupMenuItem(value: 'export', child: Text(l10n.exportRecordsMenuItem)),
+                PopupMenuItem(value: 'doctor_links', child: Text(l10n.doctorLinksMenuItem)),
+              ],
               if (widget.canManageAccess) PopupMenuItem(value: 'record_access', child: Text(l10n.recordAccessMenuItem)),
             ],
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(onPressed: _openAdd, child: const Icon(Icons.add)),
+      // (P-12 fix) same reasoning as the Export/Doctor-links menu items
+      // above — adding a record is just as guaranteed to 403 with the
+      // module off.
+      floatingActionButton:
+          _moduleAccessDenied ? null : FloatingActionButton(onPressed: _openAdd, child: const Icon(Icons.add)),
       body: Column(
         children: [
           Padding(
@@ -274,7 +354,9 @@ class _MedicalVaultScreenState extends ConsumerState<MedicalVaultScreen>
               child: Row(
                 children: [
                   _buildFilterChip(l10n, null, l10n.recordCategoryAll),
-                  for (final category in _categories) _buildFilterChip(l10n, category, categoryLabel(l10n, category)),
+                  // (P-11 fix) see _visibleCategories's own doc comment.
+                  for (final category in _categories)
+                    if (_visibleCategories.contains(category)) _buildFilterChip(l10n, category, categoryLabel(l10n, category)),
                 ],
               ),
             ),
