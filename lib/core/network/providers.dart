@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../auth/auth_repository.dart';
+import '../auth/current_user_provider.dart';
 import '../auth/real_auth_repository.dart';
 import '../auth/token_storage.dart';
+import '../router/app_router.dart';
 import 'api_client.dart';
 
 final tokenStorageProvider = Provider<TokenStorage>((ref) => TokenStorage());
@@ -13,6 +16,18 @@ final apiClientProvider = Provider<ApiClient>((ref) {
     readAccessToken: tokenStorage.readAccessToken,
     readRefreshToken: tokenStorage.readRefreshToken,
     saveTokens: tokenStorage.saveTokens,
+    // Bug fix (SEC-06/07, 2 Dec): see ApiClient's own doc comment on
+    // _onSessionRevoked. Same rootNavigatorKey pattern push_service.dart
+    // already uses to navigate from outside the widget tree (a 401 can
+    // surface from a background call just as easily as a push can).
+    onSessionRevoked: () async {
+      await tokenStorage.clear();
+      ref.read(currentUserProvider.notifier).state = null;
+      final context = rootNavigatorKey.currentContext;
+      if (context != null && context.mounted) {
+        GoRouter.of(context).go('/login');
+      }
+    },
   );
 });
 

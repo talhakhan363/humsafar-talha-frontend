@@ -76,6 +76,20 @@ class RealAuthRepository implements AuthRepository {
     // happen BEFORE clearing tokens below: unregistering needs a still-
     // valid access token to authenticate the DELETE call.
     await unregisterPushToken(_ref.read);
+    // Bug fix (SEC-06, Abdullah's 1 Dec logout endpoint): POST
+    // /auth/logout signs this user out on EVERY phone (revokes the
+    // refresh token server-side), not just this one — also needs a
+    // still-valid access token, so before the clear below, same as the
+    // push unregister above. Best-effort by the contract's own
+    // instruction ("always delete tokens and go to login, even if the
+    // call fails, e.g. no internet"): this phone signs out locally
+    // either way, a failure here only means other phones/sessions don't
+    // get force-signed-out too.
+    try {
+      await _apiClient.post<void>('/auth/logout');
+    } catch (_) {
+      // best-effort; local sign-out below happens regardless
+    }
     await _tokenStorage.clear();
     _ref.read(currentUserProvider.notifier).state = null;
   }

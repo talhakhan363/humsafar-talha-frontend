@@ -16,17 +16,26 @@ import 'auth_interceptor.dart';
 /// contract's suggested client flow): on a 401 `TOKEN_EXPIRED`, it calls
 /// `/auth/refresh` once, saves the new pair, and retries the original
 /// request exactly once. If that fails too, the original `ApiException`
-/// propagates — screens should treat a `TOKEN_EXPIRED`/`TOKEN_INVALID`
-/// that reaches them as "session is gone, go to login."
+/// propagates.
+///
+/// A 401 with any OTHER code (`TOKEN_REVOKED`, `TOKEN_INVALID`) is NOT
+/// retried — per Abdullah's logout/change-password contract (2 Dec),
+/// those mean the session is genuinely finished (signed out elsewhere,
+/// or the password changed), and retrying with the refresh token would
+/// just fail the same way. [_onSessionRevoked] handles this centrally:
+/// clears local tokens and routes to login, so screens don't each need
+/// to special-case it themselves.
 class ApiClient {
   ApiClient({
     required Future<String?> Function() readAccessToken,
     required Future<String?> Function() readRefreshToken,
     required Future<void> Function({required String accessToken, required String refreshToken}) saveTokens,
+    Future<void> Function()? onSessionRevoked,
     Dio? dio,
     String baseUrl = apiBaseUrl,
   })  : _readRefreshToken = readRefreshToken,
         _saveTokens = saveTokens,
+        _onSessionRevoked = onSessionRevoked,
         _dio = dio ?? Dio(BaseOptions(baseUrl: baseUrl)) {
     _dio.interceptors.add(AuthInterceptor(readAccessToken: readAccessToken));
   }
@@ -34,6 +43,19 @@ class ApiClient {
   final Dio _dio;
   final Future<String?> Function() _readRefreshToken;
   final Future<void> Function({required String accessToken, required String refreshToken}) _saveTokens;
+  // Bug fix (SEC-06/07, Abdullah's 2 Dec logout + change-password work):
+  // a 401 whose code is anything OTHER than TOKEN_EXPIRED (TOKEN_REVOKED —
+  // signed out on another phone, or the password was changed elsewhere —
+  // or TOKEN_INVALID) means the session is genuinely over per Abdullah's
+  // own instruction: "do not try the refresh token, it will fail the same
+  // way." There was no global reaction to this before (the named gap this
+  // tracker has long called "no router redirect-guard hardening") — every
+  // screen just got a thrown ApiException and showed whatever generic
+  // error it already shows for any failure, with no actual sign-out.
+  // This optional callback, wired in providers.dart, clears local tokens
+  // and routes to login centrally instead of needing every single screen
+  // to special-case this one failure mode.
+  final Future<void> Function()? _onSessionRevoked;
 
   // Task 4.8 — `responseType` is new, used by the voice-message
   // playback flow (`GET /messages/{id}/audio`, messaging_contract.md):
@@ -116,6 +138,7 @@ class ApiClient {
         }
       }
       final code = envelope?['code'] as String?;
+      final statusCode = e.response?.statusCode;
 
       if (code == 'TOKEN_EXPIRED' && !isRetry) {
         if (await _tryRefresh()) {
@@ -123,10 +146,23 @@ class ApiClient {
         }
       }
 
-      if (envelope != null) {
-        throw ApiException.fromJson(envelope, statusCode: e.response?.statusCode);
+      // See _onSessionRevoked's doc comment above. Excludes the auth
+      // bootstrap endpoints themselves (no token exists yet to be
+      // revoked when calling these, and /auth/refresh's own 401 is
+      // already handled by _tryRefresh's caller returning false above —
+      // routing to login from inside a refresh attempt would be
+      // redundant with whatever already-failed call triggered it).
+      final path = e.requestOptions.path;
+      final isAuthBootstrap =
+          path.startsWith('/auth/login') || path.startsWith('/auth/register') || path.startsWith('/auth/refresh');
+      if (statusCode == 401 && code != 'TOKEN_EXPIRED' && !isAuthBootstrap) {
+        await _onSessionRevoked?.call();
       }
-      throw ApiException.unexpected(e.message ?? 'Network error', statusCode: e.response?.statusCode);
+
+      if (envelope != null) {
+        throw ApiException.fromJson(envelope, statusCode: statusCode);
+      }
+      throw ApiException.unexpected(e.message ?? 'Network error', statusCode: statusCode);
     }
   }
 
