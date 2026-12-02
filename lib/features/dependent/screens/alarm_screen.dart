@@ -9,6 +9,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import '../../../core/auth/current_user_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/lock_screen_display.dart';
 import '../../../core/scheduling/schedule_helpers.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
@@ -73,7 +74,11 @@ class AlarmScreen extends ConsumerStatefulWidget {
   ConsumerState<AlarmScreen> createState() => _AlarmScreenState();
 }
 
-class _AlarmScreenState extends ConsumerState<AlarmScreen> {
+// Bug fix (F-13, see lib/core/platform/lock_screen_display.dart's doc
+// comment): draws over a locked phone for exactly as long as this screen
+// is on top — the actual, previously-missing piece behind "rings ~2s, no
+// full-screen alarm when locked".
+class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDisplayMixin<AlarmScreen> {
   bool _isLoading = true;
   bool _isActive = false;
   DateTime? _expiresAt;

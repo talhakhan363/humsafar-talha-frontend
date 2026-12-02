@@ -49,6 +49,21 @@ class MainActivity : FlutterActivity() {
     // thing to check.
     private val fullScreenIntentChannel = "humsafar.app/full_screen_intent"
 
+    // Bug fix (F-13/F-29, see lib/core/platform/lock_screen_display.dart's
+    // own doc comment for the full root-cause writeup): backs
+    // LockScreenDisplayMixin, applied only to AlarmScreen and
+    // IncomingCallScreen. `setShowWhenLocked`/`setTurnScreenOn` (API 27+)
+    // are the modern, non-deprecated way to ask this single Activity to
+    // draw over the keyguard; `FLAG_SHOW_WHEN_LOCKED`/`FLAG_TURN_SCREEN_ON`
+    // are the legacy equivalents still needed on API 24-26 (this app's
+    // minSdk is 24 — see build.gradle.kts), where the newer methods don't
+    // exist at all. Deliberately a SEPARATE channel from secureScreenChannel
+    // above, not a shared one: these two native behaviors protect opposite
+    // things (one hides content from everyone including a locked phone's
+    // owner; the other deliberately shows content to a locked phone's
+    // owner) and must never be controlled by the same Dart-side toggle.
+    private val lockScreenDisplayChannel = "humsafar.app/lock_screen_display"
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, secureScreenChannel)
@@ -63,6 +78,37 @@ class MainActivity : FlutterActivity() {
                     }
                     "disable" -> {
                         window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, lockScreenDisplayChannel)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "enable" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) { // 27
+                            setShowWhenLocked(true)
+                            setTurnScreenOn(true)
+                        } else {
+                            window.addFlags(
+                                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                            )
+                        }
+                        result.success(null)
+                    }
+                    "disable" -> {
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                            setShowWhenLocked(false)
+                            setTurnScreenOn(false)
+                        } else {
+                            window.clearFlags(
+                                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                                    WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+                            )
+                        }
                         result.success(null)
                     }
                     else -> result.notImplemented()

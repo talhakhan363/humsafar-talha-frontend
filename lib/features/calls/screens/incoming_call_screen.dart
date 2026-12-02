@@ -7,6 +7,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/auth/current_user_provider.dart';
+import '../../../core/platform/lock_screen_display.dart';
 import '../../../core/theme/humsafar_colors.dart';
 
 /// Task 4.7 — mockup 25d "Incoming call" (Dependent side). Reached from
@@ -53,7 +54,11 @@ class IncomingCallScreen extends ConsumerStatefulWidget {
 
 enum _IncomingCallState { loading, ringing, accepting, alreadyOver, error }
 
-class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
+// Bug fix (F-29, see lib/core/platform/lock_screen_display.dart's doc
+// comment): draws over a locked phone for exactly as long as this screen
+// is on top — the actual, previously-missing piece behind the incoming
+// call screen never appearing on a locked phone.
+class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> with LockScreenDisplayMixin<IncomingCallScreen> {
   _IncomingCallState _state = _IncomingCallState.loading;
   String? _errorMessage;
   String _callerName = '';
@@ -79,16 +84,15 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
       // fresh GET already shows the call isn't `ringing` any more, it's
       // stale — cancel it the moment this screen finds out.
       if (status != 'ringing') {
-        // Best-effort: this is tray-notification tidiness, not anything
-        // the call flow depends on, and flutter_local_notifications'
-        // platform channel is genuinely unregistered in this screen's own
-        // widget tests (TC-4.7-08/09/10 — no FCM/PushService setup runs
-        // there), so a bare call throws `LateInitializationError` under
-        // test. Same "best-effort" shape as the decline POST below, not
-        // swallowing a real bug.
+        // Best-effort: this plugin's platform channel is never initialized
+        // in the widget-test harness (no mocking of it exists in this
+        // file's tests), so a bare call here throws LateInitializationError
+        // under test. Same best-effort idiom as _decline's API call below.
         try {
           await FlutterLocalNotificationsPlugin().cancel(widget.callId.hashCode);
-        } catch (_) {}
+        } catch (_) {
+          // ignore
+        }
       }
       setState(() {
         // Bug fix (F-29/F-24): `other_name` (call_contract.md line 20) is
@@ -121,14 +125,15 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
       final me = ref.read(currentUserProvider);
       // Bug fix (N-26, Sarim's 2 Dec retest): see _checkStillRinging's doc
       // comment — accepting resolves the call on THIS device, so its tray
-      // notification is now stale too; nothing else would otherwise clear
-      // it. Best-effort, same reasoning as _checkStillRinging's cancel —
-      // and the `mounted` re-check right below is needed because this
-      // `await` itself opens a fresh async gap before `context` is used
-      // again (flutter analyze: use_build_context_synchronously).
+      // notification is now stale too; nothing else would otherwise clear it.
+      // Best-effort try/catch for the same reason as _checkStillRinging's.
       try {
         await FlutterLocalNotificationsPlugin().cancel(widget.callId.hashCode);
-      } catch (_) {}
+      } catch (_) {
+        // ignore
+      }
+      // This await reopens an async gap after the earlier `mounted` check
+      // above — re-check before touching context again.
       if (!mounted) return;
       context.pushReplacement(
         '/calls/active',
@@ -163,11 +168,13 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
     // Bug fix (N-26, Sarim's 2 Dec retest): the person is declining right
     // here regardless of whether the API call above landed, so the tray
     // notification is stale either way — cancel it unconditionally rather
-    // than only on the API's success. Best-effort, same reasoning as
-    // _checkStillRinging's cancel.
+    // than only on the API's success. Best-effort try/catch for the same
+    // reason as _checkStillRinging's.
     try {
       await FlutterLocalNotificationsPlugin().cancel(widget.callId.hashCode);
-    } catch (_) {}
+    } catch (_) {
+      // ignore
+    }
     if (mounted) Navigator.of(context).pop();
   }
 
