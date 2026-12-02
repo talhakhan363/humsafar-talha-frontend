@@ -972,6 +972,7 @@
   "bandScanButtonLabel": "Scan for Band",
   "bandScanningMessage": "Scanning for your Humsafar Band…",
   "bandScanTimeoutMessage": "Couldn't find a nearby Humsafar Band. Make sure it's turned on and close to your phone, or enter its address below.",
+  "bandBluetoothOffMessage": "Bluetooth is turned off. Turn it on, then tap Scan again.",
 
   "liveReadingsButtonLabel": "Live Readings",
   "liveBandScreenTitle": "Live Band Readings",
@@ -980,6 +981,8 @@
   "liveBandConnectingMessage": "Connecting to your band…",
   "liveBandConnectedMessage": "Connected",
   "liveBandDisconnectedMessage": "Disconnected",
+  "liveBandReconnectPromptMessage": "Your band disconnected. Tap below to reconnect.",
+  "liveBandReconnectButtonLabel": "Reconnect",
   "liveBandConnectFailedMessage": "Couldn't connect to the band. Make sure it's turned on and nearby, then try again.",
   "liveBandNotFoundMessage": "Couldn't find a nearby Humsafar Band. Make sure it's turned on and close to your phone.",
   "liveBandPermissionDeniedMessage": "Bluetooth and location permissions are needed to connect to your band. Please allow them in your phone's Settings.",

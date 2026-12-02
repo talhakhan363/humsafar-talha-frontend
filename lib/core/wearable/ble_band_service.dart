@@ -124,6 +124,37 @@ class BleBandService {
     return statuses.values.every((s) => s.isGranted || s.isLimited);
   }
 
+  /// New backlog item (Talha, 2 Dec): true if the phone's Bluetooth
+  /// radio itself is on. Checked before scanning so a specific "turn
+  /// Bluetooth on" message can be shown instead of just letting the scan
+  /// time out and land on the same generic "couldn't find a nearby band"
+  /// message a real out-of-range band would also give — those are two
+  /// different problems with two different fixes, and only one of them
+  /// is something the person can act on from this screen.
+  /// `FlutterBluePlus.adapterState` replays its current value to a new
+  /// listener (the plugin seeds it from a platform query), so `.first`
+  /// reads the real current state, not a stale default.
+  Future<bool> isBluetoothOn() async {
+    final state = await FlutterBluePlus.adapterState.first;
+    return state == BluetoothAdapterState.on;
+  }
+
+  /// Best-effort: asks Android to show its own "Turn on Bluetooth?"
+  /// system dialog (`FlutterBluePlus.turnOn()`), and waits (up to its own
+  /// internal timeout) for the adapter to actually report on before
+  /// returning. Does nothing useful on a platform/OEM that refuses a
+  /// programmatic prompt (iOS, by design, and some Android skins) — a
+  /// caller should re-check [isBluetoothOn] afterward rather than assume
+  /// this call itself means Bluetooth is now on; the manual Settings
+  /// toggle is always the fallback either way.
+  Future<void> requestEnableBluetooth() async {
+    try {
+      await FlutterBluePlus.turnOn();
+    } catch (_) {
+      // Best-effort — see doc comment above.
+    }
+  }
+
   /// Scans for a device advertising the name "Humsafar Band" and returns
   /// it, or null if none is found within [timeout]. Always stops the scan
   /// before returning, found or not — a stray running scan drains battery

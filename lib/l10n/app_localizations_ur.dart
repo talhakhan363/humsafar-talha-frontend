@@ -2347,6 +2347,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'قریب میں ہمسفر بینڈ نہیں ملا۔ یقینی بنائیں کہ یہ آن ہے اور آپ کے فون کے قریب ہے، یا نیچے اس کا ایڈریس خود درج کریں۔';
 
   @override
+  String get bandBluetoothOffMessage =>
+      'بلوٹوتھ بند ہے۔ اسے آن کریں، پھر دوبارہ اسکین پر ٹیپ کریں۔';
+
+  @override
   String get liveReadingsButtonLabel => 'لائیو ریڈنگز';
 
   @override
@@ -2367,6 +2371,13 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get liveBandDisconnectedMessage => 'رابطہ منقطع';
+
+  @override
+  String get liveBandReconnectPromptMessage =>
+      'آپ کے بینڈ کا رابطہ منقطع ہو گیا ہے۔ دوبارہ جڑنے کے لیے نیچے ٹیپ کریں۔';
+
+  @override
+  String get liveBandReconnectButtonLabel => 'دوبارہ جوڑیں';
 
   @override
   String get liveBandConnectFailedMessage =>

@@ -65,6 +65,19 @@ class _ConnectBandScreenState extends ConsumerState<ConnectBandScreen> {
         setState(() => _error = l10n.bandBluetoothPermissionDeniedMessage);
         return;
       }
+      // New backlog item (Talha, 2 Dec): this used to go straight into a
+      // scan with Bluetooth off, which just timed out with the generic
+      // "couldn't find a nearby band" message — indistinguishable from
+      // the band genuinely being out of range. Checked explicitly so the
+      // person gets the one message that's actually actionable here.
+      if (!await _scanService.isBluetoothOn()) {
+        await _scanService.requestEnableBluetooth();
+        if (!mounted) return;
+        if (!await _scanService.isBluetoothOn()) {
+          setState(() => _error = l10n.bandBluetoothOffMessage);
+          return;
+        }
+      }
       final device = await _scanService.scanForDevice();
       if (!mounted) return;
       if (device == null) {

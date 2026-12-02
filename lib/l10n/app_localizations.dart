@@ -4304,6 +4304,12 @@ abstract class AppLocalizations {
   /// **'Couldn\'t find a nearby Humsafar Band. Make sure it\'s turned on and close to your phone, or enter its address below.'**
   String get bandScanTimeoutMessage;
 
+  /// No description provided for @bandBluetoothOffMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth is turned off. Turn it on, then tap Scan again.'**
+  String get bandBluetoothOffMessage;
+
   /// No description provided for @liveReadingsButtonLabel.
   ///
   /// In en, this message translates to:
@@ -4345,6 +4351,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Disconnected'**
   String get liveBandDisconnectedMessage;
+
+  /// No description provided for @liveBandReconnectPromptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your band disconnected. Tap below to reconnect.'**
+  String get liveBandReconnectPromptMessage;
+
+  /// No description provided for @liveBandReconnectButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnect'**
+  String get liveBandReconnectButtonLabel;
 
   /// No description provided for @liveBandConnectFailedMessage.
   ///

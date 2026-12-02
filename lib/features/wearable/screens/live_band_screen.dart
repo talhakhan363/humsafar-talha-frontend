@@ -194,6 +194,27 @@ class _LiveBandScreenState extends ConsumerState<LiveBandScreen> {
       );
     }
 
+    // New backlog item (Talha, 2 Dec): this branch used to cover every
+    // non-connected, non-error phase with the same spinner + status text,
+    // including `disconnected` — so once the band dropped mid-session the
+    // screen just sat there spinning forever with nothing to tap, since
+    // nothing here ever re-called `_connect()`. Split out as its own
+    // state with an explicit reconnect action.
+    if (_phase == BandConnectionPhase.disconnected) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.bluetooth_disabled, size: 48, color: HumsafarColors.warning),
+            const SizedBox(height: 12),
+            Text(l10n.liveBandReconnectPromptMessage, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: _connect, child: Text(l10n.liveBandReconnectButtonLabel)),
+          ],
+        ),
+      );
+    }
+
     if (_phase != BandConnectionPhase.connected) {
       return Center(
         child: Column(

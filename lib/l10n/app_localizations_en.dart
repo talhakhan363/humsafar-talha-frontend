@@ -2338,6 +2338,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t find a nearby Humsafar Band. Make sure it\'s turned on and close to your phone, or enter its address below.';
 
   @override
+  String get bandBluetoothOffMessage =>
+      'Bluetooth is turned off. Turn it on, then tap Scan again.';
+
+  @override
   String get liveReadingsButtonLabel => 'Live Readings';
 
   @override
@@ -2358,6 +2362,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveBandDisconnectedMessage => 'Disconnected';
+
+  @override
+  String get liveBandReconnectPromptMessage =>
+      'Your band disconnected. Tap below to reconnect.';
+
+  @override
+  String get liveBandReconnectButtonLabel => 'Reconnect';
 
   @override
   String get liveBandConnectFailedMessage =>
