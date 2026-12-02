@@ -13,6 +13,7 @@ import '../../../core/location/device_location_source.dart';
 import '../../../core/location/location_polling_service.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/secure_screen.dart';
 // providers.dart (above) also carries authRepositoryProvider, used by
 // _logout below.
 import '../../../core/scheduling/schedule_helpers.dart';
@@ -94,7 +95,13 @@ class DependentHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<DependentHomeScreen> createState() => _DependentHomeScreenState();
 }
 
-class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen> with WidgetsBindingObserver {
+// Bug fix (SEC-15, Sarim's 2 Dec retest: "Home and Chat capturable"):
+// this screen shows upcoming medication/wellness-check details and the
+// Dependent's own location-sharing status, so it gets the same
+// FLAG_SECURE protection as the Vault/Vitals/records screens — see
+// secure_screen.dart's doc comment.
+class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
+    with WidgetsBindingObserver, SecureScreenMixin<DependentHomeScreen> {
   LocationPollingService? _locationService;
   LocationPermissionStatus? _permissionStatus;
 

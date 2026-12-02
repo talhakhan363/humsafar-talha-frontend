@@ -12,6 +12,7 @@ import '../../../core/audio/audio_providers.dart';
 import '../../../core/auth/current_user_provider.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/secure_screen.dart';
 import '../../../core/scheduling/schedule_helpers.dart';
 import '../../../core/theme/accessibility_mode.dart';
 import '../../../core/theme/accessibility_mode_provider.dart';
@@ -84,7 +85,12 @@ class _Draft {
   _DraftStatus status;
 }
 
-class _ChatScreenState extends ConsumerState<ChatScreen> with SkeletonTimeoutMixin<ChatScreen> {
+// Bug fix (SEC-15, Sarim's 2 Dec retest: "Home and Chat capturable"):
+// real message content between Guardian and Dependent is PHI-adjacent,
+// so this screen gets the same FLAG_SECURE protection as the
+// Vault/Vitals/records screens — see secure_screen.dart's doc comment.
+class _ChatScreenState extends ConsumerState<ChatScreen>
+    with SecureScreenMixin<ChatScreen>, SkeletonTimeoutMixin<ChatScreen> {
   final List<ChatMessage> _messages = [];
   final List<_Draft> _drafts = [];
   String? _nextBefore;

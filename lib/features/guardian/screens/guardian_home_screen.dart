@@ -8,6 +8,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import '../../../core/guardian/dependent_summary.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/secure_screen.dart';
 import '../../../core/scheduling/schedule_helpers.dart';
 import '../../../core/theme/accessibility_mode.dart';
 import '../../../core/theme/accessibility_mode_provider.dart';
@@ -70,7 +71,12 @@ class GuardianHomeScreen extends ConsumerStatefulWidget {
   ConsumerState<GuardianHomeScreen> createState() => _GuardianHomeScreenState();
 }
 
-class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen> with SkeletonTimeoutMixin<GuardianHomeScreen> {
+// Bug fix (SEC-15, Sarim's 2 Dec retest: "Home and Chat capturable"):
+// this screen shows each linked Dependent's name/status and critical
+// alert content, so it gets the same FLAG_SECURE protection as the
+// Vault/Vitals/records screens — see secure_screen.dart's doc comment.
+class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen>
+    with SecureScreenMixin<GuardianHomeScreen>, SkeletonTimeoutMixin<GuardianHomeScreen> {
   List<DependentSummary>? _dependents;
   String? _loadError;
   bool _isLoading = true;
