@@ -311,33 +311,43 @@ class _MedicalVaultScreenState extends ConsumerState<MedicalVaultScreen>
         actions: [
           const LanguageSwitchButton(),
           const AccessibilityToggleButton(),
-          PopupMenuButton<String>(
-            onSelected: (value) {
-              switch (value) {
-                case 'export':
-                  showExportScopeSheet(
-                    context: context,
-                    ref: ref,
-                    exportPath: '/dependents/${widget.dependentId}/records/export',
-                    fileNamePrefix: 'medical_records',
-                  );
-                case 'doctor_links':
-                  context.push('/records/doctor-links', extra: widget.dependentId);
-                case 'record_access':
-                  context.push('/records/access', extra: widget.dependentId);
-              }
-            },
-            itemBuilder: (context) => [
-              // (P-12 fix) see _moduleAccessDenied's own doc comment —
-              // both of these are guaranteed 403s with the module off,
-              // so there's nothing to offer while that's the case.
-              if (!_moduleAccessDenied) ...[
-                PopupMenuItem(value: 'export', child: Text(l10n.exportRecordsMenuItem)),
-                PopupMenuItem(value: 'doctor_links', child: Text(l10n.doctorLinksMenuItem)),
+          // Bug fix (O-16, Sarim's 2 Dec retest: "a denied Vault still
+          // shows... the 3-dot menu does nothing"): with the module off
+          // and no record-access item to show either (not the Primary),
+          // the itemBuilder below returns an empty list — the button
+          // still rendered and still opened an empty, do-nothing menu on
+          // tap. Same "nothing left to offer, so don't show the
+          // affordance at all" reasoning as P-12's FAB/menu-item fix
+          // above, just extended to the button itself rather than just
+          // its items.
+          if (!_moduleAccessDenied || widget.canManageAccess)
+            PopupMenuButton<String>(
+              onSelected: (value) {
+                switch (value) {
+                  case 'export':
+                    showExportScopeSheet(
+                      context: context,
+                      ref: ref,
+                      exportPath: '/dependents/${widget.dependentId}/records/export',
+                      fileNamePrefix: 'medical_records',
+                    );
+                  case 'doctor_links':
+                    context.push('/records/doctor-links', extra: widget.dependentId);
+                  case 'record_access':
+                    context.push('/records/access', extra: widget.dependentId);
+                }
+              },
+              itemBuilder: (context) => [
+                // (P-12 fix) see _moduleAccessDenied's own doc comment —
+                // both of these are guaranteed 403s with the module off,
+                // so there's nothing to offer while that's the case.
+                if (!_moduleAccessDenied) ...[
+                  PopupMenuItem(value: 'export', child: Text(l10n.exportRecordsMenuItem)),
+                  PopupMenuItem(value: 'doctor_links', child: Text(l10n.doctorLinksMenuItem)),
+                ],
+                if (widget.canManageAccess) PopupMenuItem(value: 'record_access', child: Text(l10n.recordAccessMenuItem)),
               ],
-              if (widget.canManageAccess) PopupMenuItem(value: 'record_access', child: Text(l10n.recordAccessMenuItem)),
-            ],
-          ),
+            ),
         ],
       ),
       // (P-12 fix) same reasoning as the Export/Doctor-links menu items
@@ -347,20 +357,28 @@ class _MedicalVaultScreenState extends ConsumerState<MedicalVaultScreen>
           _moduleAccessDenied ? null : FloatingActionButton(onPressed: _openAdd, child: const Icon(Icons.add)),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  _buildFilterChip(l10n, null, l10n.recordCategoryAll),
-                  // (P-11 fix) see _visibleCategories's own doc comment.
-                  for (final category in _categories)
-                    if (_visibleCategories.contains(category)) _buildFilterChip(l10n, category, categoryLabel(l10n, category)),
-                ],
+          // Bug fix (O-16, Sarim's 2 Dec retest: "a denied Vault still
+          // shows filter chips"): same reasoning as P-12's FAB/menu fix
+          // above — filtering a list the server has already refused with
+          // `MODULE_ACCESS_DENIED` is a guaranteed dead end (`_buildBody`
+          // below already shows the denied message instead of any list
+          // to filter), so the chip row has nothing useful to offer while
+          // that's the case either.
+          if (!_moduleAccessDenied)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  children: [
+                    _buildFilterChip(l10n, null, l10n.recordCategoryAll),
+                    // (P-11 fix) see _visibleCategories's own doc comment.
+                    for (final category in _categories)
+                      if (_visibleCategories.contains(category)) _buildFilterChip(l10n, category, categoryLabel(l10n, category)),
+                  ],
+                ),
               ),
             ),
-          ),
           // Bug fix (2026-10-30): bottom-nav-bar overlap, see vitals_screen.dart.
           Expanded(child: SafeArea(bottom: true, top: false, child: RefreshIndicator(onRefresh: _load, child: _buildBody(l10n)))),
         ],
