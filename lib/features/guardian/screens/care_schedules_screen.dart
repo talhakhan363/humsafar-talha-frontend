@@ -351,7 +351,15 @@ class _MedicationTabState extends ConsumerState<_MedicationTab> {
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(16),
+      // Bug fix (UI-24, Sarim's 2 Dec retest): the single shared
+      // FloatingActionButton floats at the Scaffold's default position
+      // (bottom-right, ~16 + 56px tall) regardless of which tab is active,
+      // but this ListView's own bottom padding was a flat 16 — nowhere near
+      // enough clearance, so the last card's trailing Switch/Delete button
+      // could sit directly behind the FAB. Extra bottom padding reserves
+      // room for it; the same fix applies to both tabs below since they
+      // share the one FAB (see build()'s floatingActionButton).
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
         if (!_canManage)
           Padding(
@@ -866,7 +874,15 @@ class _WellnessTabState extends ConsumerState<_WellnessTab> {
       );
     }
     return ListView(
-      padding: const EdgeInsets.all(16),
+      // Bug fix (UI-24, Sarim's 2 Dec retest): the single shared
+      // FloatingActionButton floats at the Scaffold's default position
+      // (bottom-right, ~16 + 56px tall) regardless of which tab is active,
+      // but this ListView's own bottom padding was a flat 16 — nowhere near
+      // enough clearance, so the last card's trailing Switch/Delete button
+      // could sit directly behind the FAB. Extra bottom padding reserves
+      // room for it; the same fix applies to both tabs below since they
+      // share the one FAB (see build()'s floatingActionButton).
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
         if (!_canManage)
           Padding(

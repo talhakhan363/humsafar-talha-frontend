@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
@@ -68,6 +69,27 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
       final response = await ref.read(apiClientProvider).get<Map<String, dynamic>>('/calls/${widget.callId}');
       final status = response.data?['status'] as String?;
       if (!mounted) return;
+      // Bug fix (N-26, Sarim's 2 Dec retest): the call's own tray
+      // notification (push_service.dart's firebaseMessagingBackgroundHandler,
+      // keyed by `call_id.hashCode`) is `autoCancel: true`, which only
+      // clears it if the person taps that exact tray entry — it never
+      // clears if the call resolved any other way (answered/declined on
+      // another device, or the backend's own missed-call timeout), leaving
+      // a stale "is calling" notification sitting in the tray. If this
+      // fresh GET already shows the call isn't `ringing` any more, it's
+      // stale — cancel it the moment this screen finds out.
+      if (status != 'ringing') {
+        // Best-effort: this is tray-notification tidiness, not anything
+        // the call flow depends on, and flutter_local_notifications'
+        // platform channel is genuinely unregistered in this screen's own
+        // widget tests (TC-4.7-08/09/10 — no FCM/PushService setup runs
+        // there), so a bare call throws `LateInitializationError` under
+        // test. Same "best-effort" shape as the decline POST below, not
+        // swallowing a real bug.
+        try {
+          await FlutterLocalNotificationsPlugin().cancel(widget.callId.hashCode);
+        } catch (_) {}
+      }
       setState(() {
         // Bug fix (F-29/F-24): `other_name` (call_contract.md line 20) is
         // the real, contract-given source for the caller's display name —
@@ -97,6 +119,17 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
         return;
       }
       final me = ref.read(currentUserProvider);
+      // Bug fix (N-26, Sarim's 2 Dec retest): see _checkStillRinging's doc
+      // comment — accepting resolves the call on THIS device, so its tray
+      // notification is now stale too; nothing else would otherwise clear
+      // it. Best-effort, same reasoning as _checkStillRinging's cancel —
+      // and the `mounted` re-check right below is needed because this
+      // `await` itself opens a fresh async gap before `context` is used
+      // again (flutter analyze: use_build_context_synchronously).
+      try {
+        await FlutterLocalNotificationsPlugin().cancel(widget.callId.hashCode);
+      } catch (_) {}
+      if (!mounted) return;
       context.pushReplacement(
         '/calls/active',
         extra: {
@@ -127,6 +160,14 @@ class _IncomingCallScreenState extends ConsumerState<IncomingCallScreen> {
       // timeout job is the fallback if this doesn't land, same reasoning
       // as OutgoingCallScreen's _cancelCall.
     }
+    // Bug fix (N-26, Sarim's 2 Dec retest): the person is declining right
+    // here regardless of whether the API call above landed, so the tray
+    // notification is stale either way — cancel it unconditionally rather
+    // than only on the API's success. Best-effort, same reasoning as
+    // _checkStillRinging's cancel.
+    try {
+      await FlutterLocalNotificationsPlugin().cancel(widget.callId.hashCode);
+    } catch (_) {}
     if (mounted) Navigator.of(context).pop();
   }
 
