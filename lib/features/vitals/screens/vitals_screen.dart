@@ -16,7 +16,15 @@ import '../../../shared/widgets/export_scope_sheet.dart';
 import '../../../shared/widgets/language_switch_button.dart';
 import '../../../shared/widgets/skeleton_loader.dart';
 
-const _manualMetrics = ['blood_pressure', 'blood_sugar', 'spo2', 'temperature'];
+// Bug fix (new backlog item, Talha, 2 Dec): the history filter row used
+// to be built from a separate `_manualMetrics` list (the four typeable
+// metrics), leaving out `heart_rate` — the data was never lost (it still
+// showed on the summary tile above and via "All"), it just had no
+// dedicated chip of its own. The filter row now uses this same list the
+// summary tiles already use, so every metric gets a chip. (Unrelated to
+// `add_vital_reading_screen.dart`'s own `_manualMetrics` constant of the
+// same name — that one correctly still excludes `heart_rate`, since the
+// contract reserves it for the band and refuses a manual entry for it.)
 const _allMetrics = ['blood_pressure', 'blood_sugar', 'spo2', 'temperature', 'heart_rate'];
 
 String metricLabel(AppLocalizations l10n, String metric) {
@@ -296,7 +304,7 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
           child: Row(
             children: [
               _buildFilterChip(l10n, null, l10n.recordCategoryAll),
-              for (final metric in _manualMetrics) _buildFilterChip(l10n, metric, metricLabel(l10n, metric)),
+              for (final metric in _allMetrics) _buildFilterChip(l10n, metric, metricLabel(l10n, metric)),
             ],
           ),
         ),
