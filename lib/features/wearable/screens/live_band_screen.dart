@@ -89,6 +89,24 @@ class _LiveBandScreenState extends ConsumerState<LiveBandScreen> {
       });
       return;
     }
+    // New backlog item (Talha, 3 Dec): same Bluetooth-off check as
+    // connect_band_screen.dart's _scanForBand() — this screen has its
+    // own separate scan-and-connect path (reached directly from "My
+    // Band" once the device is already paired, see this class's own doc
+    // comment), so it needs this check too rather than inheriting the
+    // other screen's fix. Checks first and only prompts when Bluetooth
+    // is actually off, same as that screen.
+    if (!await _service.isBluetoothOn()) {
+      await _service.requestEnableBluetooth();
+      if (!mounted) return;
+      if (!await _service.isBluetoothOn()) {
+        setState(() {
+          _phase = BandConnectionPhase.error;
+          _errorCode = 'bluetooth_off';
+        });
+        return;
+      }
+    }
     try {
       final device = await _service.scanForDevice();
       if (!mounted) return;
@@ -303,6 +321,8 @@ class _LiveBandScreenState extends ConsumerState<LiveBandScreen> {
         return l10n.liveBandPermissionDeniedMessage;
       case 'not_found':
         return l10n.liveBandNotFoundMessage;
+      case 'bluetooth_off':
+        return l10n.bandBluetoothOffMessage;
       default:
         return l10n.liveBandConnectFailedMessage;
     }
