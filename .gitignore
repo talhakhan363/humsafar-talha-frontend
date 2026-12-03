@@ -42,6 +42,7 @@ app.*.map.json
 
 # Android Studio / Gradle build artifacts
 android/.gradle
+android/.kotlin/
 android/captures/
 android/gradlew
 android/gradlew.bat
