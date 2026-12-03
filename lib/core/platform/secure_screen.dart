@@ -30,7 +30,25 @@ class SecureScreen {
   static const MethodChannel _channel = MethodChannel('humsafar.app/secure_screen');
   static int _activeCount = 0;
 
+  // TEMP kill switch (2 Dec, Talha): SEC-15 is switched off app-wide
+  // while active dev/QA testing is ongoing. Two reasons: (1) FLAG_SECURE
+  // blocks scrcpy and screenshots everywhere it's on, which breaks
+  // Talha's own ad-hoc testing and his ability to screenshot things to
+  // show Claude; (2) applying SecureScreenMixin to Home/Chat today
+  // exposed a real bug — Home is a root/shell screen that never actually
+  // disposes during normal navigation (unlike Vitals/Vault, which are
+  // always pushed and popped), so the single per-Activity FLAG_SECURE
+  // flag turned on once Home mounted it and never turned back off for
+  // the rest of the session, blacking out every screen, not just Home
+  // and Chat. Flip back to `false` only once (a) active testing allows
+  // it again and (b) Home/Chat have a correct, visibility-aware
+  // implementation instead of plain initState/dispose (e.g. a
+  // RouteObserver-driven toggle) — re-verify Vitals/Vault still behave
+  // correctly first.
+  static const bool _disabledForTesting = true;
+
   static Future<void> enable() async {
+    if (_disabledForTesting) return;
     _activeCount++;
     if (_activeCount == 1) {
       await _invoke('enable');
@@ -38,6 +56,7 @@ class SecureScreen {
   }
 
   static Future<void> disable() async {
+    if (_disabledForTesting) return;
     if (_activeCount == 0) return;
     _activeCount--;
     if (_activeCount == 0) {
