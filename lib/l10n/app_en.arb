@@ -659,6 +659,7 @@
   "appointmentsUpcomingTabLabel": "Upcoming",
   "askForPriceLabel": "Ask for price",
   "attachFileButtonLabel": "Attach File",
+  "removeAttachedFileTooltip": "Remove attached file",
   "takePhotoButtonLabel": "Take Photo",
   "bandAddressFieldLabel": "Bluetooth Address",
   "bandAlreadyPairedMessage": "This Dependent already has a band paired.",

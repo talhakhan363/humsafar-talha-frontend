@@ -298,15 +298,32 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
                 ),
               ],
             ),
+            // Bug fix (P-09, Sarim's 1.9.7 retest: "no way to remove a
+            // wrongly attached file before saving"): once a file was
+            // picked/photographed, there was no way back short of
+            // leaving the screen entirely and starting over — this adds
+            // a plain clear action back to _pickedFile = null.
             if (_pickedFile != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(_pickedFile!.fileName, style: Theme.of(context).textTheme.bodyMedium),
-              ),
-            if (_pickedFile != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(formatFileSize(_pickedFile!.sizeBytes), style: Theme.of(context).textTheme.bodySmall),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(_pickedFile!.fileName, style: Theme.of(context).textTheme.bodyMedium),
+                          Text(formatFileSize(_pickedFile!.sizeBytes), style: Theme.of(context).textTheme.bodySmall),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: l10n.removeAttachedFileTooltip,
+                      onPressed: () => setState(() => _pickedFile = null),
+                    ),
+                  ],
+                ),
               ),
           ] else
             Padding(

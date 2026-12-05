@@ -424,6 +424,7 @@
   "appointmentsUpcomingTabLabel": "آنے والی",
   "askForPriceLabel": "فیس پوچھیں",
   "attachFileButtonLabel": "فائل منسلک کریں",
+  "removeAttachedFileTooltip": "منسلک فائل ہٹائیں",
   "takePhotoButtonLabel": "تصویر لیں",
   "bandAddressFieldLabel": "بلوٹوتھ ایڈریس",
   "bandAlreadyPairedMessage": "اس زیرِ نگہداشت فرد کے ساتھ ایک بینڈ پہلے سے جوڑا جا چکا ہے۔",
