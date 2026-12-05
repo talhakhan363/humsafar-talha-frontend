@@ -2642,6 +2642,12 @@ abstract class AppLocalizations {
   /// **'Attach File'**
   String get attachFileButtonLabel;
 
+  /// No description provided for @removeAttachedFileTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove attached file'**
+  String get removeAttachedFileTooltip;
+
   /// No description provided for @takePhotoButtonLabel.
   ///
   /// In en, this message translates to:

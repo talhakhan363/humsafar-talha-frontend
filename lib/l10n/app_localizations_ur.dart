@@ -1452,6 +1452,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get attachFileButtonLabel => 'فائل منسلک کریں';
 
   @override
+  String get removeAttachedFileTooltip => 'منسلک فائل ہٹائیں';
+
+  @override
   String get takePhotoButtonLabel => 'تصویر لیں';
 
   @override

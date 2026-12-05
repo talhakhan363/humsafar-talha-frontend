@@ -1439,6 +1439,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachFileButtonLabel => 'Attach File';
 
   @override
+  String get removeAttachedFileTooltip => 'Remove attached file';
+
+  @override
   String get takePhotoButtonLabel => 'Take Photo';
 
   @override
