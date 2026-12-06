@@ -76,7 +76,7 @@ class GuardianHomeScreen extends ConsumerStatefulWidget {
 // alert content, so it gets the same FLAG_SECURE protection as the
 // Vault/Vitals/records screens — see secure_screen.dart's doc comment.
 class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen>
-    with SecureScreenMixin<GuardianHomeScreen>, SkeletonTimeoutMixin<GuardianHomeScreen> {
+    with VisibilityAwareSecureScreenMixin<GuardianHomeScreen>, SkeletonTimeoutMixin<GuardianHomeScreen> {
   List<DependentSummary>? _dependents;
   String? _loadError;
   bool _isLoading = true;

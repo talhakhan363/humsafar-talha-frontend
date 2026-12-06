@@ -53,6 +53,7 @@ import '../../features/calls/screens/outgoing_call_screen.dart';
 import '../../features/calls/screens/incoming_call_screen.dart';
 import '../../features/calls/screens/call_screen.dart';
 import '../guardian/dependent_summary.dart';
+import '../platform/secure_screen.dart' show secureScreenRouteObserver;
 
 // Task 1.8 — Navigation shell. Task 1.11 — added auth/KYC routes. Task 2.5
 // Step E — added the linkage/permissions routes below. These all use
@@ -120,6 +121,13 @@ final rootNavigatorKey = GlobalKey<NavigatorState>();
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
+    // SEC-15 proper fix (Talha, 5 Dec): VisibilityAwareSecureScreenMixin
+    // (secure_screen.dart) needs this observer registered to actually get
+    // didPush/didPopNext/didPushNext/didPop callbacks — without it, that
+    // mixin's SecureScreen.enable()/disable() calls never fire at all.
+    // See secure_screen.dart's own doc comments for the Home/Chat
+    // "FLAG_SECURE stuck on forever" incident this exists to fix.
+    observers: [secureScreenRouteObserver],
     initialLocation: '/',
     routes: [
       GoRoute(

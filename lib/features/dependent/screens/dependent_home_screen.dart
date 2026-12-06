@@ -101,7 +101,7 @@ class DependentHomeScreen extends ConsumerStatefulWidget {
 // FLAG_SECURE protection as the Vault/Vitals/records screens — see
 // secure_screen.dart's doc comment.
 class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
-    with WidgetsBindingObserver, SecureScreenMixin<DependentHomeScreen> {
+    with WidgetsBindingObserver, VisibilityAwareSecureScreenMixin<DependentHomeScreen> {
   LocationPollingService? _locationService;
   LocationPermissionStatus? _permissionStatus;
 

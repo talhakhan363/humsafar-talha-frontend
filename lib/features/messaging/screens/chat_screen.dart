@@ -90,7 +90,7 @@ class _Draft {
 // so this screen gets the same FLAG_SECURE protection as the
 // Vault/Vitals/records screens — see secure_screen.dart's doc comment.
 class _ChatScreenState extends ConsumerState<ChatScreen>
-    with SecureScreenMixin<ChatScreen>, SkeletonTimeoutMixin<ChatScreen> {
+    with VisibilityAwareSecureScreenMixin<ChatScreen>, SkeletonTimeoutMixin<ChatScreen> {
   final List<ChatMessage> _messages = [];
   final List<_Draft> _drafts = [];
   String? _nextBefore;
