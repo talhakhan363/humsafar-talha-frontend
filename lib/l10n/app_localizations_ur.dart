@@ -1681,7 +1681,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get linkExpiresInFieldLabel => 'لنک کی میعاد';
 
   @override
-  String get loadMoreButtonLabel => 'مزید لوڈ کریں';
+  String get loadMoreButtonLabel => 'مزید دکھائیں';
 
   @override
   String get medicalRecordsButton => 'طبی ریکارڈز';
@@ -2415,4 +2415,161 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get liveBandLastSyncedLabel => 'آخری بار بھیجا گیا';
+
+  @override
+  String get changePasswordScreenTitle => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get otherPhonesSignedOutNote => 'آپ کے دوسرے فون سائن آؤٹ ہو گئے ہیں';
+
+  @override
+  String get thisPhoneStaysSignedInNote => 'یہ فون سائن اِن رہے گا۔';
+
+  @override
+  String get currentPasswordLabel => 'موجودہ پاس ورڈ';
+
+  @override
+  String get newPasswordLabel => 'نیا پاس ورڈ';
+
+  @override
+  String get newPasswordRule1 => 'کم از کم 8 حروف۔';
+
+  @override
+  String get newPasswordRule2 => 'عام پاس ورڈ نہ ہو، جیسے 12345678۔';
+
+  @override
+  String get newPasswordRule3 => 'آپ کے موجودہ پاس ورڈ سے مختلف ہو۔';
+
+  @override
+  String get changePasswordButtonLabel => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get changePasswordSuccessSnackbar =>
+      'پاس ورڈ تبدیل ہو گیا۔ آپ کے دوسرے فون سائن آؤٹ کر دیے گئے۔';
+
+  @override
+  String get wrongCurrentPasswordError => 'یہ آپ کا موجودہ پاس ورڈ نہیں ہے۔';
+
+  @override
+  String get passwordUnchangedError =>
+      'یہ پہلے سے آپ کا پاس ورڈ ہے۔ کوئی مختلف پاس ورڈ منتخب کریں۔';
+
+  @override
+  String tooManyPasswordAttemptsMessage(int seconds) {
+    return 'بہت زیادہ کوششیں۔ $seconds سیکنڈ میں دوبارہ کوشش کریں۔';
+  }
+
+  @override
+  String get accountMenuTooltip => 'اکاؤنٹ';
+
+  @override
+  String get logoutConfirmTitleGuardian => 'ہمسفر سے لاگ آؤٹ کریں؟';
+
+  @override
+  String get logoutConfirmBodyGuardian =>
+      'آپ ہر اس فون پر سائن آؤٹ ہو جائیں گے جہاں آپ ہمسفر استعمال کرتے ہیں۔';
+
+  @override
+  String get logoutConfirmWarningGuardian =>
+      'جب تک آپ دوبارہ لاگ اِن نہیں کرتے، آپ کو الرٹس، کالز یا پیغامات نہیں ملیں گے۔';
+
+  @override
+  String get logoutConfirmTitleDependent => 'لاگ آؤٹ کریں؟';
+
+  @override
+  String get logoutConfirmBodyDependent =>
+      'اس فون پر آپ کے خاندان کی طرف سے الارم اور کالز آنا بند ہو جائیں گی۔';
+
+  @override
+  String get logoutConfirmWarningDependent =>
+      'آپ اپنے تمام فونز پر سائن آؤٹ ہو چکے ہیں۔';
+
+  @override
+  String get stayLoggedInButtonLabel => 'سائن اِن رہیں';
+
+  @override
+  String get logoutNoInternetNote =>
+      'انٹرنیٹ نہیں ہے؟ آپ اس فون پر پھر بھی سائن آؤٹ ہیں۔';
+
+  @override
+  String get signedOutNoticeTitle => 'آپ سائن آؤٹ ہو گئے تھے';
+
+  @override
+  String get signedOutNoticeBody =>
+      'آپ نے کسی دوسرے فون پر لاگ آؤٹ کیا، یا اپنا پاس ورڈ تبدیل کیا۔ براہ کرم دوبارہ لاگ اِن کریں۔';
+
+  @override
+  String get changePasswordServerOnlyNote =>
+      'دونوں نئے پاس ورڈز کا مماثل ہونا فون پر چیک ہوتا ہے۔ سرور کو صرف موجودہ اور نیا پاس ورڈ بھیجا جاتا ہے۔';
+
+  @override
+  String get auditLogButtonLabel => 'آڈٹ لاگ';
+
+  @override
+  String get auditLogScreenTitle => 'آڈٹ لاگ';
+
+  @override
+  String get auditLogFilterAllTime => 'تمام وقت';
+
+  @override
+  String get auditLogFilterLast7Days => 'پچھلے 7 دن';
+
+  @override
+  String get auditLogFilterLast30Days => 'پچھلے 30 دن';
+
+  @override
+  String get auditLogEmptyMessage => 'ابھی تک کوئی سرگرمی ریکارڈ نہیں ہوئی۔';
+
+  @override
+  String get closeDependentButtonLabel => 'یہ اکاؤنٹ بند کریں';
+
+  @override
+  String get closeMyAccountButtonLabel => 'میرا اکاؤنٹ بند کریں';
+
+  @override
+  String get closeMyAccountScreenTitle => 'میرا اکاؤنٹ بند کریں';
+
+  @override
+  String get closeMyAccountWarningBody =>
+      'آپ کا اکاؤنٹ بند ہو جائے گا اور آپ ہر فون پر سائن آؤٹ ہو جائیں گے۔ آپ 60 دن کے اندر دوبارہ لاگ اِن کر کے اسے بحال کر سکتے ہیں۔ اس کے بعد آپ کی تفصیلات مستقل طور پر حذف کر دی جائیں گی۔';
+
+  @override
+  String get closeMyAccountConfirmButton => 'میرا اکاؤنٹ بند کریں';
+
+  @override
+  String get closeDependentsFirstError =>
+      'آپ کسی منسلک زیرِ نگہداشت فرد کے پرائمری سرپرست ہیں۔ پہلے اس فرد کا اکاؤنٹ بند کریں، یا کسی اور سرپرست کو پرائمری بنائیں۔';
+
+  @override
+  String get wrongConfirmationPasswordError => 'یہ پاس ورڈ درست نہیں ہے۔';
+
+  @override
+  String closeDependentScreenTitle(String name) {
+    return '$name کا اکاؤنٹ بند کریں';
+  }
+
+  @override
+  String closeDependentWarningBody(String name) {
+    return '$name سائن آؤٹ ہو جائیں گے اور لاگ اِن نہیں کر سکیں گے۔ ہر سرپرست کی رسائی ختم ہو جائے گی، اور ڈاکٹر لنکس، کھلے الرٹس اور شیڈولز رک جائیں گے۔ اگر آپ کا ارادہ بدل جائے تو اسے بعد میں بحال کیا جا سکتا ہے — اکاؤنٹ 60 دن بعد ہی مستقل طور پر حذف ہوتا ہے۔';
+  }
+
+  @override
+  String get yourPasswordLabel => 'آپ کا پاس ورڈ';
+
+  @override
+  String get closeDependentConfirmButton => 'اکاؤنٹ بند کریں';
+
+  @override
+  String get aboutScreenTitle => 'ایپ کے بارے میں';
+
+  @override
+  String get aboutVersionLabel => 'ورژن';
+
+  @override
+  String get aboutAppTagline =>
+      'آپ جن کی دیکھ بھال کرتے ہیں ان کے لیے ریموٹ نگہداشت اور نگرانی۔';
+
+  @override
+  String get aboutAppDescription =>
+      'ہمسفر ایک فائنل ایئر پروجیکٹ پروٹوٹائپ ہے جسے یونیورسٹی کی ایک ٹیم نے بنایا ہے۔ یہ سرپرست کو اس شخص سے جوڑتا ہے جس کی وہ دیکھ بھال کرتے ہیں — ہیلتھ وائٹلز، یاد دہانیاں، مقام اور ایمرجنسی الرٹس کے ذریعے۔';
 }

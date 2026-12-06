@@ -1670,7 +1670,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkExpiresInFieldLabel => 'Link Expires In';
 
   @override
-  String get loadMoreButtonLabel => 'Load More';
+  String get loadMoreButtonLabel => 'Load more';
 
   @override
   String get medicalRecordsButton => 'Medical Records';
@@ -2405,4 +2405,161 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveBandLastSyncedLabel => 'Last sent';
+
+  @override
+  String get changePasswordScreenTitle => 'Change password';
+
+  @override
+  String get otherPhonesSignedOutNote => 'Your other phones are signed out';
+
+  @override
+  String get thisPhoneStaysSignedInNote => 'This phone stays signed in.';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get newPasswordRule1 => 'At least 8 characters.';
+
+  @override
+  String get newPasswordRule2 => 'Not a common password, such as 12345678.';
+
+  @override
+  String get newPasswordRule3 => 'Different from your current password.';
+
+  @override
+  String get changePasswordButtonLabel => 'Change password';
+
+  @override
+  String get changePasswordSuccessSnackbar =>
+      'Password changed. Your other phones were signed out.';
+
+  @override
+  String get wrongCurrentPasswordError => 'That\'s not your current password.';
+
+  @override
+  String get passwordUnchangedError =>
+      'That\'s already your password. Choose a different one.';
+
+  @override
+  String tooManyPasswordAttemptsMessage(int seconds) {
+    return 'Too many attempts. Try again in ${seconds}s.';
+  }
+
+  @override
+  String get accountMenuTooltip => 'Account';
+
+  @override
+  String get logoutConfirmTitleGuardian => 'Log out of Humsafar?';
+
+  @override
+  String get logoutConfirmBodyGuardian =>
+      'You will be signed out on every phone where you use Humsafar.';
+
+  @override
+  String get logoutConfirmWarningGuardian =>
+      'You will not get alerts, calls or messages until you log in again.';
+
+  @override
+  String get logoutConfirmTitleDependent => 'Log out?';
+
+  @override
+  String get logoutConfirmBodyDependent =>
+      'You will stop getting alarms and calls from your family on this phone.';
+
+  @override
+  String get logoutConfirmWarningDependent =>
+      'You are signed out on all your phones.';
+
+  @override
+  String get stayLoggedInButtonLabel => 'Stay logged in';
+
+  @override
+  String get logoutNoInternetNote =>
+      'No internet? You are still signed out on this phone.';
+
+  @override
+  String get signedOutNoticeTitle => 'You were signed out';
+
+  @override
+  String get signedOutNoticeBody =>
+      'You logged out, or changed your password, on another phone. Please log in again.';
+
+  @override
+  String get changePasswordServerOnlyNote =>
+      'Matching of the two new passwords is checked on the phone. The server gets only the current and the new password.';
+
+  @override
+  String get auditLogButtonLabel => 'Audit log';
+
+  @override
+  String get auditLogScreenTitle => 'Audit log';
+
+  @override
+  String get auditLogFilterAllTime => 'All time';
+
+  @override
+  String get auditLogFilterLast7Days => 'Last 7 days';
+
+  @override
+  String get auditLogFilterLast30Days => 'Last 30 days';
+
+  @override
+  String get auditLogEmptyMessage => 'No activity recorded yet.';
+
+  @override
+  String get closeDependentButtonLabel => 'Close this account';
+
+  @override
+  String get closeMyAccountButtonLabel => 'Close my account';
+
+  @override
+  String get closeMyAccountScreenTitle => 'Close my account';
+
+  @override
+  String get closeMyAccountWarningBody =>
+      'Your account will be closed and you\'ll be signed out on every phone. You can reopen it within 60 days by logging in again. After that, your details are permanently deleted.';
+
+  @override
+  String get closeMyAccountConfirmButton => 'Close my account';
+
+  @override
+  String get closeDependentsFirstError =>
+      'You\'re the Primary Guardian for a linked Dependent. Close that Dependent\'s account first, or ask another Guardian to take over as Primary.';
+
+  @override
+  String get wrongConfirmationPasswordError => 'That password is wrong.';
+
+  @override
+  String closeDependentScreenTitle(String name) {
+    return 'Close $name\'s account';
+  }
+
+  @override
+  String closeDependentWarningBody(String name) {
+    return '$name will be signed out and won\'t be able to log in. Every Guardian will lose access, and doctor links, open alerts and schedules will stop. This can still be reopened later if you change your mind — the account is only deleted for good after 60 days.';
+  }
+
+  @override
+  String get yourPasswordLabel => 'Your password';
+
+  @override
+  String get closeDependentConfirmButton => 'Close account';
+
+  @override
+  String get aboutScreenTitle => 'About';
+
+  @override
+  String get aboutVersionLabel => 'Version';
+
+  @override
+  String get aboutAppTagline =>
+      'Remote care and monitoring for the people you look after.';
+
+  @override
+  String get aboutAppDescription =>
+      'Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.';
 }

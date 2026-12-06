@@ -3071,7 +3071,7 @@ abstract class AppLocalizations {
   /// No description provided for @loadMoreButtonLabel.
   ///
   /// In en, this message translates to:
-  /// **'Load More'**
+  /// **'Load more'**
   String get loadMoreButtonLabel;
 
   /// No description provided for @medicalRecordsButton.
@@ -4429,6 +4429,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last sent'**
   String get liveBandLastSyncedLabel;
+
+  /// No description provided for @changePasswordScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordScreenTitle;
+
+  /// No description provided for @otherPhonesSignedOutNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your other phones are signed out'**
+  String get otherPhonesSignedOutNote;
+
+  /// No description provided for @thisPhoneStaysSignedInNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone stays signed in.'**
+  String get thisPhoneStaysSignedInNote;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @newPasswordRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters.'**
+  String get newPasswordRule1;
+
+  /// No description provided for @newPasswordRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a common password, such as 12345678.'**
+  String get newPasswordRule2;
+
+  /// No description provided for @newPasswordRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Different from your current password.'**
+  String get newPasswordRule3;
+
+  /// No description provided for @changePasswordButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordButtonLabel;
+
+  /// No description provided for @changePasswordSuccessSnackbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Your other phones were signed out.'**
+  String get changePasswordSuccessSnackbar;
+
+  /// No description provided for @wrongCurrentPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s not your current password.'**
+  String get wrongCurrentPasswordError;
+
+  /// No description provided for @passwordUnchangedError.
+  ///
+  /// In en, this message translates to:
+  /// **'That\'s already your password. Choose a different one.'**
+  String get passwordUnchangedError;
+
+  /// No description provided for @tooManyPasswordAttemptsMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in {seconds}s.'**
+  String tooManyPasswordAttemptsMessage(int seconds);
+
+  /// No description provided for @accountMenuTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountMenuTooltip;
+
+  /// No description provided for @logoutConfirmTitleGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of Humsafar?'**
+  String get logoutConfirmTitleGuardian;
+
+  /// No description provided for @logoutConfirmBodyGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'You will be signed out on every phone where you use Humsafar.'**
+  String get logoutConfirmBodyGuardian;
+
+  /// No description provided for @logoutConfirmWarningGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not get alerts, calls or messages until you log in again.'**
+  String get logoutConfirmWarningGuardian;
+
+  /// No description provided for @logoutConfirmTitleDependent.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get logoutConfirmTitleDependent;
+
+  /// No description provided for @logoutConfirmBodyDependent.
+  ///
+  /// In en, this message translates to:
+  /// **'You will stop getting alarms and calls from your family on this phone.'**
+  String get logoutConfirmBodyDependent;
+
+  /// No description provided for @logoutConfirmWarningDependent.
+  ///
+  /// In en, this message translates to:
+  /// **'You are signed out on all your phones.'**
+  String get logoutConfirmWarningDependent;
+
+  /// No description provided for @stayLoggedInButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay logged in'**
+  String get stayLoggedInButtonLabel;
+
+  /// No description provided for @logoutNoInternetNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet? You are still signed out on this phone.'**
+  String get logoutNoInternetNote;
+
+  /// No description provided for @signedOutNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You were signed out'**
+  String get signedOutNoticeTitle;
+
+  /// No description provided for @signedOutNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged out, or changed your password, on another phone. Please log in again.'**
+  String get signedOutNoticeBody;
+
+  /// No description provided for @changePasswordServerOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching of the two new passwords is checked on the phone. The server gets only the current and the new password.'**
+  String get changePasswordServerOnlyNote;
+
+  /// No description provided for @auditLogButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get auditLogButtonLabel;
+
+  /// No description provided for @auditLogScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get auditLogScreenTitle;
+
+  /// No description provided for @auditLogFilterAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get auditLogFilterAllTime;
+
+  /// No description provided for @auditLogFilterLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get auditLogFilterLast7Days;
+
+  /// No description provided for @auditLogFilterLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30 days'**
+  String get auditLogFilterLast30Days;
+
+  /// No description provided for @auditLogEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'No activity recorded yet.'**
+  String get auditLogEmptyMessage;
+
+  /// No description provided for @closeDependentButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this account'**
+  String get closeDependentButtonLabel;
+
+  /// No description provided for @closeMyAccountButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Close my account'**
+  String get closeMyAccountButtonLabel;
+
+  /// No description provided for @closeMyAccountScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close my account'**
+  String get closeMyAccountScreenTitle;
+
+  /// No description provided for @closeMyAccountWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account will be closed and you\'ll be signed out on every phone. You can reopen it within 60 days by logging in again. After that, your details are permanently deleted.'**
+  String get closeMyAccountWarningBody;
+
+  /// No description provided for @closeMyAccountConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close my account'**
+  String get closeMyAccountConfirmButton;
+
+  /// No description provided for @closeDependentsFirstError.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re the Primary Guardian for a linked Dependent. Close that Dependent\'s account first, or ask another Guardian to take over as Primary.'**
+  String get closeDependentsFirstError;
+
+  /// No description provided for @wrongConfirmationPasswordError.
+  ///
+  /// In en, this message translates to:
+  /// **'That password is wrong.'**
+  String get wrongConfirmationPasswordError;
+
+  /// No description provided for @closeDependentScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close {name}\'s account'**
+  String closeDependentScreenTitle(String name);
+
+  /// No description provided for @closeDependentWarningBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} will be signed out and won\'t be able to log in. Every Guardian will lose access, and doctor links, open alerts and schedules will stop. This can still be reopened later if you change your mind — the account is only deleted for good after 60 days.'**
+  String closeDependentWarningBody(String name);
+
+  /// No description provided for @yourPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password'**
+  String get yourPasswordLabel;
+
+  /// No description provided for @closeDependentConfirmButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Close account'**
+  String get closeDependentConfirmButton;
+
+  /// No description provided for @aboutScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get aboutScreenTitle;
+
+  /// No description provided for @aboutVersionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get aboutVersionLabel;
+
+  /// No description provided for @aboutAppTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote care and monitoring for the people you look after.'**
+  String get aboutAppTagline;
+
+  /// No description provided for @aboutAppDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.'**
+  String get aboutAppDescription;
 }
 
 class _AppLocalizationsDelegate
