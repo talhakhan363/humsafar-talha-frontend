@@ -25,7 +25,11 @@ final apiClientProvider = Provider<ApiClient>((ref) {
       ref.read(currentUserProvider.notifier).state = null;
       final context = rootNavigatorKey.currentContext;
       if (context != null && context.mounted) {
-        GoRouter.of(context).go('/login');
+        // Design 02b (2 Dec): tell the Login screen this redirect came
+        // from a genuine TOKEN_REVOKED, not a plain logout-button tap or
+        // Cancel-from-register, so it shows the "You were signed out"
+        // notice only for the case the design actually documents.
+        GoRouter.of(context).go('/login', extra: true);
       }
     },
   );

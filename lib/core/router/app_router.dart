@@ -40,6 +40,11 @@ import '../../features/dependent/screens/medication_confirm_screen.dart';
 import '../../features/dependent/screens/alarm_screen.dart';
 import '../../features/auth/screens/register_screen.dart';
 import '../../features/auth/screens/login_screen.dart';
+import '../../features/auth/screens/change_password_screen.dart';
+import '../../features/guardian/screens/audit_log_screen.dart';
+import '../../features/guardian/screens/close_my_account_screen.dart';
+import '../../features/guardian/screens/close_dependent_screen.dart';
+import '../../features/guardian/screens/about_screen.dart';
 import '../../features/auth/screens/accept_invite_screen.dart';
 import '../../features/legal/screens/privacy_policy_screen.dart';
 import '../../features/legal/screens/terms_screen.dart';
@@ -164,7 +169,59 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         name: 'login',
-        pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const LoginScreen()),
+        // Design 02b (2 Dec, `change_password_contract.md`/`logout_
+        // contract.md`'s shared "signed out elsewhere" screen): `extra`
+        // is a plain `bool?`, true only when this navigation came from
+        // `providers.dart`'s `onSessionRevoked` (a 401 TOKEN_REVOKED —
+        // another phone logged out, or the password changed). A normal
+        // Cancel-from-register or logout-button navigation here passes no
+        // extra at all, so the banner only shows for the case 02b
+        // actually documents.
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: LoginScreen(showSignedOutNotice: state.extra as bool? ?? false)),
+      ),
+      GoRoute(
+        path: '/account/change-password',
+        name: 'change-password',
+        // SEC-07, mockups 30d/30e — Guardian only; see change_password_
+        // screen.dart's own doc comment for why the gate lives at the
+        // entry point (guardian_home_screen.dart's account menu) and not
+        // here.
+        pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const ChangePasswordScreen()),
+      ),
+      // New routes (2026-12-05) for mockup 30's Audit log / Close my
+      // account / Close Dependent / About rows — `account_contract.md`
+      // (Task 6.7) and `audit_contract.md` (Task 6.6) are both already
+      // built server-side; only the frontend screens were missing. See
+      // each screen's own doc comment for the contract it calls.
+      GoRoute(
+        path: '/guardian/audit-log',
+        name: 'audit-log',
+        pageBuilder: (context, state) {
+          final summary = state.extra as DependentSummary;
+          return NoTransitionPage(
+            key: state.pageKey,
+            child: AuditLogScreen(dependentId: summary.dependentId, dependentLabel: summary.displayName),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/account/close',
+        name: 'close-my-account',
+        pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const CloseMyAccountScreen()),
+      ),
+      GoRoute(
+        path: '/guardian/close-dependent',
+        name: 'close-dependent',
+        pageBuilder: (context, state) => NoTransitionPage(
+          key: state.pageKey,
+          child: CloseDependentScreen(summary: state.extra as DependentSummary),
+        ),
+      ),
+      GoRoute(
+        path: '/account/about',
+        name: 'about',
+        pageBuilder: (context, state) => NoTransitionPage(key: state.pageKey, child: const AboutScreen()),
       ),
       // Sarim's 23 Nov Privacy/Terms spec (docs/design/1.12_identity_access/
       // README.md's "Consent line, Privacy Policy and Terms" section):

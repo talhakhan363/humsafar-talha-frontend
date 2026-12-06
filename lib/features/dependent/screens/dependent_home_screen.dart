@@ -20,6 +20,7 @@ import '../../../core/scheduling/schedule_helpers.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
+import '../../../shared/widgets/logout_confirmation_sheet.dart';
 import '../widgets/camera_viewing_banner.dart';
 import '../widgets/location_status_banner.dart';
 import '../widgets/safety_action_buttons.dart';
@@ -544,7 +545,12 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
                 leading: const Icon(Icons.logout),
                 title: Text(l10n.logoutButton),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: _logout,
+                // SEC-06 (2 Dec, mockup 32b): this used to call _logout()
+                // directly with no confirmation at all — now shows the
+                // shared confirmation sheet first (same "Stay logged in"
+                // default / "Log out" outline-button shape as the
+                // Guardian's own 30f), see logout_confirmation_sheet.dart.
+                onTap: () => showLogoutConfirmationSheet(context, isGuardian: false, onConfirmLogout: _logout),
               ),
             ],
           ],

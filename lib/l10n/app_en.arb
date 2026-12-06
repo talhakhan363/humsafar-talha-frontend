@@ -993,5 +993,84 @@
   "liveStepsLabel": "Steps",
   "liveNoReadingYetLabel": "Waiting for a reading…",
   "liveBandSyncingMessage": "Sending readings to your Guardian…",
-  "liveBandLastSyncedLabel": "Last sent"
+  "liveBandLastSyncedLabel": "Last sent",
+
+  "changePasswordScreenTitle": "Change password",
+  "otherPhonesSignedOutNote": "Your other phones are signed out",
+  "thisPhoneStaysSignedInNote": "This phone stays signed in.",
+  "currentPasswordLabel": "Current password",
+  "newPasswordLabel": "New password",
+  "newPasswordRule1": "At least 8 characters.",
+  "newPasswordRule2": "Not a common password, such as 12345678.",
+  "newPasswordRule3": "Different from your current password.",
+  "changePasswordButtonLabel": "Change password",
+  "changePasswordSuccessSnackbar": "Password changed. Your other phones were signed out.",
+  "wrongCurrentPasswordError": "That's not your current password.",
+  "passwordUnchangedError": "That's already your password. Choose a different one.",
+  "tooManyPasswordAttemptsMessage": "Too many attempts. Try again in {seconds}s.",
+  "@tooManyPasswordAttemptsMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMenuTooltip": "Account",
+  "logoutConfirmTitleGuardian": "Log out of Humsafar?",
+  "logoutConfirmBodyGuardian": "You will be signed out on every phone where you use Humsafar.",
+  "logoutConfirmWarningGuardian": "You will not get alerts, calls or messages until you log in again.",
+  "logoutConfirmTitleDependent": "Log out?",
+  "logoutConfirmBodyDependent": "You will stop getting alarms and calls from your family on this phone.",
+  "logoutConfirmWarningDependent": "You are signed out on all your phones.",
+  "stayLoggedInButtonLabel": "Stay logged in",
+  "logoutNoInternetNote": "No internet? You are still signed out on this phone.",
+  "signedOutNoticeTitle": "You were signed out",
+  "signedOutNoticeBody": "You logged out, or changed your password, on another phone. Please log in again.",
+  "changePasswordServerOnlyNote": "Matching of the two new passwords is checked on the phone. The server gets only the current and the new password.",
+
+  "auditLogButtonLabel": "Audit log",
+  "auditLogScreenTitle": "Audit log",
+  "auditLogFilterAllTime": "All time",
+  "auditLogFilterLast7Days": "Last 7 days",
+  "auditLogFilterLast30Days": "Last 30 days",
+  "auditLogEmptyMessage": "No activity recorded yet.",
+  "loadMoreButtonLabel": "Load more",
+  "closeDependentButtonLabel": "Close this account",
+  "closeMyAccountButtonLabel": "Close my account",
+  "closeMyAccountScreenTitle": "Close my account",
+  "closeMyAccountWarningBody": "Your account will be closed and you'll be signed out on every phone. You can reopen it within 60 days by logging in again. After that, your details are permanently deleted.",
+  "closeMyAccountConfirmButton": "Close my account",
+  "closeDependentsFirstError": "You're the Primary Guardian for a linked Dependent. Close that Dependent's account first, or ask another Guardian to take over as Primary.",
+  "wrongConfirmationPasswordError": "That password is wrong.",
+  "closeDependentScreenTitle": "Close {name}'s account",
+  "@closeDependentScreenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDependentWarningBody": "{name} will be signed out and won't be able to log in. Every Guardian will lose access, and doctor links, open alerts and schedules will stop. This can still be reopened later if you change your mind — the account is only deleted for good after 60 days.",
+  "@closeDependentWarningBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPasswordLabel": "Your password",
+  "closeDependentConfirmButton": "Close account",
+  "aboutScreenTitle": "About",
+  "aboutVersionLabel": "Version",
+  "aboutAppTagline": "Remote care and monitoring for the people you look after.",
+  "aboutAppDescription": "Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.",
+
+  "callAlarmGuardianButton": "Call {name}",
+  "@callAlarmGuardianButton": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

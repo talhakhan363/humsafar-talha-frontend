@@ -18,6 +18,14 @@ abstract class AuthRepository {
   Future<void> refreshToken();
 
   Future<void> logout();
+
+  /// SEC-07 (Sarim's design 30d/30e, 2 Dec — `change_password_contract.md`).
+  /// `POST /auth/change-password` is Guardian-only *by UI convention*, not
+  /// by anything this method itself enforces — see
+  /// `change_password_screen.dart`'s own doc comment, which is the actual
+  /// gate (the contract's own README: "the Dependent has no password
+  /// screen in My settings").
+  Future<void> changePassword({required String currentPassword, required String newPassword});
 }
 
 /// Kept only as a safety net for any code path not yet wired — nothing in
@@ -45,4 +53,8 @@ class UnimplementedAuthRepository implements AuthRepository {
 
   @override
   Future<void> logout() => throw UnimplementedError('AuthRepository.logout not wired');
+
+  @override
+  Future<void> changePassword({required String currentPassword, required String newPassword}) =>
+      throw UnimplementedError('AuthRepository.changePassword not wired');
 }

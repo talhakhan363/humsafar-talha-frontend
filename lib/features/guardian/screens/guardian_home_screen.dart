@@ -15,8 +15,15 @@ import '../../../core/theme/accessibility_mode_provider.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
+import '../../../shared/widgets/logout_confirmation_sheet.dart';
 import '../../../shared/widgets/skeleton_loader.dart';
 import '../notification_display.dart';
+
+// SEC-06/07 account menu, see the AppBar actions' own doc comment below.
+// 2026-12-05: added closeMyAccount/about (account_contract.md Task 6.7 —
+// already built server-side, only these two rows from mockup 30 were
+// still missing from the frontend).
+enum _AccountMenuAction { changePassword, closeMyAccount, about, logout }
 
 /// Task 1.8/1.11 built this as a static placeholder. Task 2.5 Step E wires
 /// it to the real GET /guardians/me/dependents (linkage_contract.md
@@ -173,9 +180,13 @@ class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen>
   // Bug fix (2026-10-28, found live during ICP-1 step 23 - see
   // dependent_home_screen.dart's matching doc comment for the full
   // story): no screen in the app had a real logout button, even though
-  // AuthRepository.logout() was already fully built and correct. Wired
-  // up here as an AppBar icon next to the existing dev-only swap_horiz
-  // button, since this screen has no "More" list to put it in instead.
+  // AuthRepository.logout() was already fully built and correct.
+  //
+  // SEC-06 (2 Dec, mockup 30f): this used to fire directly from a bare
+  // AppBar icon tap — now only called after showLogoutConfirmationSheet's
+  // own "Log out" button confirms, see the AppBar actions below. Left as
+  // its own method (rather than inlined into the sheet call) since the
+  // sheet takes a plain `Future<void> Function()` and awaits it itself.
   Future<void> _logout() async {
     await ref.read(authRepositoryProvider).logout();
     if (mounted) context.go('/login');
@@ -304,10 +315,49 @@ class _GuardianHomeScreenState extends ConsumerState<GuardianHomeScreen>
               tooltip: l10n.switchModeTooltip,
               onPressed: () => context.go('/role-select'),
             ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: l10n.logoutButton,
-            onPressed: _logout,
+          // SEC-06/07 (2 Dec, mockups 30/30d/30f): this used to be a bare
+          // Logout icon with no confirmation and no way to reach Change
+          // password at all. This screen has no "More" list or dedicated
+          // Settings screen to put two separate rows in (see this
+          // screen's own class doc comment on why — no Task has built
+          // mockup 30's full Settings screen yet), so both new SEC-06/07
+          // actions are exposed here as a small account menu instead,
+          // rather than inventing a whole Settings screen scope this
+          // session didn't ask for.
+          PopupMenuButton<_AccountMenuAction>(
+            tooltip: l10n.accountMenuTooltip,
+            icon: const Icon(Icons.account_circle_outlined),
+            onSelected: (action) {
+              switch (action) {
+                case _AccountMenuAction.changePassword:
+                  context.push('/account/change-password');
+                case _AccountMenuAction.closeMyAccount:
+                  context.push('/account/close');
+                case _AccountMenuAction.about:
+                  context.push('/account/about');
+                case _AccountMenuAction.logout:
+                  showLogoutConfirmationSheet(context, isGuardian: true, onConfirmLogout: _logout);
+              }
+            },
+            itemBuilder: (context) => [
+              PopupMenuItem(
+                value: _AccountMenuAction.changePassword,
+                child: Text(l10n.changePasswordScreenTitle),
+              ),
+              PopupMenuItem(
+                value: _AccountMenuAction.about,
+                child: Text(l10n.aboutScreenTitle),
+              ),
+              const PopupMenuDivider(),
+              PopupMenuItem(
+                value: _AccountMenuAction.closeMyAccount,
+                child: Text(l10n.closeMyAccountButtonLabel, style: const TextStyle(color: HumsafarColors.danger)),
+              ),
+              PopupMenuItem(
+                value: _AccountMenuAction.logout,
+                child: Text(l10n.logoutButton),
+              ),
+            ],
           ),
         ],
       ),

@@ -93,4 +93,25 @@ class RealAuthRepository implements AuthRepository {
     await _tokenStorage.clear();
     _ref.read(currentUserProvider.notifier).state = null;
   }
+
+  @override
+  Future<void> changePassword({required String currentPassword, required String newPassword}) async {
+    final response = await _apiClient.post<Map<String, dynamic>>('/auth/change-password', data: {
+      'current_password': currentPassword,
+      'new_password': newPassword,
+    });
+    final body = response.data!;
+    // SEC-06/07 (change_password_contract.md): a successful change signs
+    // this account out on every OTHER phone AND invalidates this phone's
+    // own previous tokens — the contract's own words, "replace the stored
+    // tokens with the new pair from the answer." Skipping this would mean
+    // this phone's very next call 401s with TOKEN_REVOKED a moment later,
+    // which api_client.dart's own interceptor would then treat as a
+    // global sign-out — wrong, since the contract is explicit that THIS
+    // phone stays signed in.
+    await _tokenStorage.saveTokens(
+      accessToken: body['access_token'] as String,
+      refreshToken: body['refresh_token'] as String,
+    );
+  }
 }

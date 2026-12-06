@@ -735,5 +735,84 @@
   "liveStepsLabel": "قدم",
   "liveNoReadingYetLabel": "ریڈنگ کا انتظار ہے…",
   "liveBandSyncingMessage": "ریڈنگز آپ کے سرپرست کو بھیجی جا رہی ہیں…",
-  "liveBandLastSyncedLabel": "آخری بار بھیجا گیا"
+  "liveBandLastSyncedLabel": "آخری بار بھیجا گیا",
+
+  "changePasswordScreenTitle": "پاس ورڈ تبدیل کریں",
+  "otherPhonesSignedOutNote": "آپ کے دوسرے فون سائن آؤٹ ہو گئے ہیں",
+  "thisPhoneStaysSignedInNote": "یہ فون سائن اِن رہے گا۔",
+  "currentPasswordLabel": "موجودہ پاس ورڈ",
+  "newPasswordLabel": "نیا پاس ورڈ",
+  "newPasswordRule1": "کم از کم 8 حروف۔",
+  "newPasswordRule2": "عام پاس ورڈ نہ ہو، جیسے 12345678۔",
+  "newPasswordRule3": "آپ کے موجودہ پاس ورڈ سے مختلف ہو۔",
+  "changePasswordButtonLabel": "پاس ورڈ تبدیل کریں",
+  "changePasswordSuccessSnackbar": "پاس ورڈ تبدیل ہو گیا۔ آپ کے دوسرے فون سائن آؤٹ کر دیے گئے۔",
+  "wrongCurrentPasswordError": "یہ آپ کا موجودہ پاس ورڈ نہیں ہے۔",
+  "passwordUnchangedError": "یہ پہلے سے آپ کا پاس ورڈ ہے۔ کوئی مختلف پاس ورڈ منتخب کریں۔",
+  "tooManyPasswordAttemptsMessage": "بہت زیادہ کوششیں۔ {seconds} سیکنڈ میں دوبارہ کوشش کریں۔",
+  "@tooManyPasswordAttemptsMessage": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "accountMenuTooltip": "اکاؤنٹ",
+  "logoutConfirmTitleGuardian": "ہمسفر سے لاگ آؤٹ کریں؟",
+  "logoutConfirmBodyGuardian": "آپ ہر اس فون پر سائن آؤٹ ہو جائیں گے جہاں آپ ہمسفر استعمال کرتے ہیں۔",
+  "logoutConfirmWarningGuardian": "جب تک آپ دوبارہ لاگ اِن نہیں کرتے، آپ کو الرٹس، کالز یا پیغامات نہیں ملیں گے۔",
+  "logoutConfirmTitleDependent": "لاگ آؤٹ کریں؟",
+  "logoutConfirmBodyDependent": "اس فون پر آپ کے خاندان کی طرف سے الارم اور کالز آنا بند ہو جائیں گی۔",
+  "logoutConfirmWarningDependent": "آپ اپنے تمام فونز پر سائن آؤٹ ہو چکے ہیں۔",
+  "stayLoggedInButtonLabel": "سائن اِن رہیں",
+  "logoutNoInternetNote": "انٹرنیٹ نہیں ہے؟ آپ اس فون پر پھر بھی سائن آؤٹ ہیں۔",
+  "signedOutNoticeTitle": "آپ سائن آؤٹ ہو گئے تھے",
+  "signedOutNoticeBody": "آپ نے کسی دوسرے فون پر لاگ آؤٹ کیا، یا اپنا پاس ورڈ تبدیل کیا۔ براہ کرم دوبارہ لاگ اِن کریں۔",
+  "changePasswordServerOnlyNote": "دونوں نئے پاس ورڈز کا مماثل ہونا فون پر چیک ہوتا ہے۔ سرور کو صرف موجودہ اور نیا پاس ورڈ بھیجا جاتا ہے۔",
+
+  "auditLogButtonLabel": "آڈٹ لاگ",
+  "auditLogScreenTitle": "آڈٹ لاگ",
+  "auditLogFilterAllTime": "تمام وقت",
+  "auditLogFilterLast7Days": "پچھلے 7 دن",
+  "auditLogFilterLast30Days": "پچھلے 30 دن",
+  "auditLogEmptyMessage": "ابھی تک کوئی سرگرمی ریکارڈ نہیں ہوئی۔",
+  "loadMoreButtonLabel": "مزید دکھائیں",
+  "closeDependentButtonLabel": "یہ اکاؤنٹ بند کریں",
+  "closeMyAccountButtonLabel": "میرا اکاؤنٹ بند کریں",
+  "closeMyAccountScreenTitle": "میرا اکاؤنٹ بند کریں",
+  "closeMyAccountWarningBody": "آپ کا اکاؤنٹ بند ہو جائے گا اور آپ ہر فون پر سائن آؤٹ ہو جائیں گے۔ آپ 60 دن کے اندر دوبارہ لاگ اِن کر کے اسے بحال کر سکتے ہیں۔ اس کے بعد آپ کی تفصیلات مستقل طور پر حذف کر دی جائیں گی۔",
+  "closeMyAccountConfirmButton": "میرا اکاؤنٹ بند کریں",
+  "closeDependentsFirstError": "آپ کسی منسلک زیرِ نگہداشت فرد کے پرائمری سرپرست ہیں۔ پہلے اس فرد کا اکاؤنٹ بند کریں، یا کسی اور سرپرست کو پرائمری بنائیں۔",
+  "wrongConfirmationPasswordError": "یہ پاس ورڈ درست نہیں ہے۔",
+  "closeDependentScreenTitle": "{name} کا اکاؤنٹ بند کریں",
+  "@closeDependentScreenTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDependentWarningBody": "{name} سائن آؤٹ ہو جائیں گے اور لاگ اِن نہیں کر سکیں گے۔ ہر سرپرست کی رسائی ختم ہو جائے گی، اور ڈاکٹر لنکس، کھلے الرٹس اور شیڈولز رک جائیں گے۔ اگر آپ کا ارادہ بدل جائے تو اسے بعد میں بحال کیا جا سکتا ہے — اکاؤنٹ 60 دن بعد ہی مستقل طور پر حذف ہوتا ہے۔",
+  "@closeDependentWarningBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourPasswordLabel": "آپ کا پاس ورڈ",
+  "closeDependentConfirmButton": "اکاؤنٹ بند کریں",
+  "aboutScreenTitle": "ایپ کے بارے میں",
+  "aboutVersionLabel": "ورژن",
+  "aboutAppTagline": "آپ جن کی دیکھ بھال کرتے ہیں ان کے لیے ریموٹ نگہداشت اور نگرانی۔",
+  "aboutAppDescription": "ہمسفر ایک فائنل ایئر پروجیکٹ پروٹوٹائپ ہے جسے یونیورسٹی کی ایک ٹیم نے بنایا ہے۔ یہ سرپرست کو اس شخص سے جوڑتا ہے جس کی وہ دیکھ بھال کرتے ہیں — ہیلتھ وائٹلز، یاد دہانیاں، مقام اور ایمرجنسی الرٹس کے ذریعے۔",
+
+  "callAlarmGuardianButton": "{name} کو کال کریں",
+  "@callAlarmGuardianButton": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

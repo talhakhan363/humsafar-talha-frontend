@@ -6,6 +6,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import '../../../core/guardian/dependent_summary.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
 import '../../calls/widgets/call_type_picker.dart';
@@ -286,6 +287,29 @@ class _DependentDetailScreenState extends ConsumerState<DependentDetailScreen> {
                 onPressed: () => context.push('/guardian/permissions', extra: summary.dependentId),
                 icon: const Icon(Icons.admin_panel_settings),
                 label: Text(l10n.managePermissionsButton),
+              ),
+              const SizedBox(height: 12),
+              // New (2026-12-05) — audit_contract.md (Task 6.6, already
+              // built server-side): "Only the Primary Guardian can read
+              // it", so placed in this Primary-only branch like Invite/
+              // Permissions above, not with the any-Guardian buttons.
+              ElevatedButton.icon(
+                onPressed: () => context.push('/guardian/audit-log', extra: summary),
+                icon: const Icon(Icons.history),
+                label: Text(l10n.auditLogButtonLabel),
+              ),
+              const SizedBox(height: 12),
+              // New (2026-12-05) — account_contract.md (Task 6.7, already
+              // built server-side): "the Dependent's Primary Guardian"
+              // only. Styled as a destructive action (outlined, danger
+              // colour) rather than a filled button like the rest of this
+              // screen, since it's the one button here with irreversible
+              // consequences for the Dependent.
+              OutlinedButton.icon(
+                onPressed: () => context.push('/guardian/close-dependent', extra: summary),
+                style: OutlinedButton.styleFrom(foregroundColor: HumsafarColors.danger),
+                icon: const Icon(Icons.person_off_outlined),
+                label: Text(l10n.closeDependentButtonLabel),
               ),
             ] else
               ElevatedButton.icon(
