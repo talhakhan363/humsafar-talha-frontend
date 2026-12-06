@@ -2562,4 +2562,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutAppDescription =>
       'Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.';
+
+  @override
+  String callAlarmGuardianButton(String name) {
+    return 'Call $name';
+  }
 }

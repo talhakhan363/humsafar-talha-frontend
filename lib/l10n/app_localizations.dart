@@ -4705,6 +4705,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.'**
   String get aboutAppDescription;
+
+  /// No description provided for @callAlarmGuardianButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String callAlarmGuardianButton(String name);
 }
 
 class _AppLocalizationsDelegate

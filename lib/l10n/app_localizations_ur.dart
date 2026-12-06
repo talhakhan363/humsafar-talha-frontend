@@ -2572,4 +2572,9 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get aboutAppDescription =>
       'ہمسفر ایک فائنل ایئر پروجیکٹ پروٹوٹائپ ہے جسے یونیورسٹی کی ایک ٹیم نے بنایا ہے۔ یہ سرپرست کو اس شخص سے جوڑتا ہے جس کی وہ دیکھ بھال کرتے ہیں — ہیلتھ وائٹلز، یاد دہانیاں، مقام اور ایمرجنسی الرٹس کے ذریعے۔';
+
+  @override
+  String callAlarmGuardianButton(String name) {
+    return '$name کو کال کریں';
+  }
 }
