@@ -14,6 +14,7 @@ import '../../../core/scheduling/schedule_helpers.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
+import '../../calls/widgets/call_type_picker.dart';
 
 /// Task 3.14 — mockup 24, the Dependent's side of the Remote Alarm
 /// Override (`alarm_contract.md`). Reached only via a `remote_alarm` push
@@ -23,14 +24,18 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// the Dependent acting for themself — `dependentId` is just
 /// `currentUserProvider`'s own id.
 ///
-/// One named scope cut from the mockup, flagged rather than silently
-/// skipped:
-/// 1. **No "Call Ali" button.** The mockup's Call button would need the
-///    triggering Guardian's phone number, and nothing Task 3.14 reads
-///    (alarm_contract.md's `data`/response only carries `triggered_by`,
-///    a Guardian user id, not a phone number) resolves that from the
-///    Dependent side. Still cut — see below, this is unrelated to the
-///    Guardian-name fix just below it.
+/// **Bug fix (UI-19 continued, Sarim's design-vs-app finding "alarm
+/// lacks... a Call button"): the "No Call button" scope cut below this
+/// comment is now closed.** The original reasoning (no phone number
+/// available from the Dependent side) was written before Task 4.7 (in-app
+/// voice/video calling) existed — that feature calls by user id via
+/// ZegoCloud, never a phone number, and `triggered_by` (the id this
+/// screen already resolves a name for, just above) is exactly the id
+/// `OutgoingCallScreen` needs. So a "Call <name>" button now reuses the
+/// same `showCallTypePicker`/`OutgoingCallScreen` pair
+/// `dependent_detail_screen.dart`'s own Call button uses — best-effort
+/// like the name resolution above it: hidden entirely if `_guardianName`
+/// never resolved, never a reason to block the rest of this screen.
 ///
 /// **Bug fix (UI-19, Sarim's 1.9.5 design-vs-app pass, design 24):** the
 /// subtitle used to say generic "your Guardian" — Sarim wants it to name
@@ -93,6 +98,10 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDispla
   // best-effort lookup fails) — the build method falls back to the old
   // generic wording in that case.
   String? _guardianName;
+  // (UI-19 Call-button fix) the same guardian_id _resolveGuardianName
+  // matched _guardianName against — kept alongside it so the Call button
+  // below has a callee id without re-deriving it from the alarm payload.
+  String? _guardianId;
 
   String get _dependentId => ref.read(currentUserProvider)!.userId;
 
@@ -170,7 +179,10 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDispla
         final email = entry['email'] as String?;
         final resolved = (fullName != null && fullName.isNotEmpty) ? fullName : email;
         if (resolved != null && resolved.isNotEmpty && mounted) {
-          setState(() => _guardianName = resolved);
+          setState(() {
+            _guardianName = resolved;
+            _guardianId = triggeredBy;
+          });
         }
         return;
       }
@@ -199,6 +211,7 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDispla
         // for a different alarm — _resolveGuardianName repopulates it
         // below when one is active.
         _guardianName = null;
+        _guardianId = null;
       });
       if (active) {
         unawaited(_resolveGuardianName(alarm?['triggered_by'] as String?));
@@ -211,6 +224,19 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDispla
           // expires_at has passed, so the loop should not outlive it.
           if (_expiresAt != null && !_expiresAt!.isAfter(_now)) {
             unawaited(_stopAlarmSound());
+            // Bug fix (UI-19, "stays on screen at 00:00 after the alarm
+            // ends"): stopping the sound above was the whole fix for a
+            // long time, but nothing ever told this screen the alarm
+            // itself was now over — the countdown just sat at 00:00
+            // forever with the Stop button still showing, and tapping it
+            // could now 409/404 against a server that had already auto-
+            // expired the alarm server-side. Cancel this tick loop and
+            // re-run `_load()` — it re-fetches `/alarm`, picks up the
+            // server's own `active: false` by now, and the existing
+            // `!_isActive` branch below takes it from there, same as a
+            // real Stop tap already did.
+            _tickTimer?.cancel();
+            unawaited(_load());
           }
         });
       } else {
@@ -253,6 +279,18 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDispla
     } finally {
       if (mounted) setState(() => _isStopping = false);
     }
+  }
+
+  /// (UI-19 Call-button fix) See the class doc comment — same
+  /// pick-a-type-then-push pattern as `dependent_detail_screen.dart`'s
+  /// own `_startCall`, just with the caller/callee roles reversed.
+  Future<void> _callGuardian() async {
+    final guardianId = _guardianId;
+    final guardianName = _guardianName;
+    if (guardianId == null || guardianName == null) return;
+    final isVideo = await showCallTypePicker(context);
+    if (isVideo == null || !mounted) return;
+    context.push('/calls/outgoing', extra: {'calleeId': guardianId, 'calleeName': guardianName, 'isVideo': isVideo});
   }
 
   @override
@@ -355,6 +393,21 @@ class _AlarmScreenState extends ConsumerState<AlarmScreen> with LockScreenDispla
               child: Text(l10n.stopAlarmButtonLabel),
             ),
           ),
+          // (UI-19 Call-button fix) see the class doc comment — hidden
+          // entirely until a name/id resolves, same defensive rule as
+          // the subtitle's own fallback wording just above.
+          if (_guardianId != null && _guardianName != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _callGuardian,
+                style: OutlinedButton.styleFrom(foregroundColor: Colors.white, side: const BorderSide(color: Colors.white)),
+                icon: const Icon(Icons.call_outlined),
+                label: Text(l10n.callAlarmGuardianButton(_guardianName!)),
+              ),
+            ),
+          ],
         ],
       ),
     );
