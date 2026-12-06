@@ -5,6 +5,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
 
@@ -14,7 +15,13 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// home (a Dependent only reaches a successful login once already active —
 /// ACCOUNT_NOT_ACTIVATED blocks it otherwise, per auth_contract.md).
 class LoginScreen extends ConsumerStatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({super.key, this.showSignedOutNotice = false});
+
+  // Design 02b (2 Dec, change_password_contract.md/logout_contract.md):
+  // true only when app_router.dart's `/login` route was reached via
+  // providers.dart's `onSessionRevoked` (a genuine 401 TOKEN_REVOKED) —
+  // see that route's own doc comment.
+  final bool showSignedOutNotice;
 
   @override
   ConsumerState<LoginScreen> createState() => _LoginScreenState();
@@ -130,6 +137,37 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                // Design 02b — see this widget's own `showSignedOutNotice`
+                // doc comment for exactly when this is true.
+                if (widget.showSignedOutNotice) ...[
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: HumsafarColors.primaryTint,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.info_outline, color: HumsafarColors.primaryDark),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                l10n.signedOutNoticeTitle,
+                                style: const TextStyle(color: HumsafarColors.primaryDark, fontWeight: FontWeight.bold),
+                              ),
+                              Text(l10n.signedOutNoticeBody),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
