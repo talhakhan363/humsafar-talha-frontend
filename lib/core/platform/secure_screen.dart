@@ -30,21 +30,18 @@ class SecureScreen {
   static const MethodChannel _channel = MethodChannel('humsafar.app/secure_screen');
   static int _activeCount = 0;
 
-  // TEMP kill switch (2 Dec, Talha): SEC-15 is switched off app-wide
-  // while active dev/QA testing is ongoing. Two reasons: (1) FLAG_SECURE
-  // blocks scrcpy and screenshots everywhere it's on, which breaks
-  // Talha's own ad-hoc testing and his ability to screenshot things to
-  // show Claude; (2) applying SecureScreenMixin to Home/Chat today
-  // exposed a real bug — Home is a root/shell screen that never actually
-  // disposes during normal navigation (unlike Vitals/Vault, which are
-  // always pushed and popped), so the single per-Activity FLAG_SECURE
-  // flag turned on once Home mounted it and never turned back off for
-  // the rest of the session, blacking out every screen, not just Home
-  // and Chat. Flip back to `false` only once (a) active testing allows
-  // it again and (b) Home/Chat have a correct, visibility-aware
-  // implementation instead of plain initState/dispose (e.g. a
-  // RouteObserver-driven toggle) — re-verify Vitals/Vault still behave
-  // correctly first.
+  // TEMP kill switch (2 Dec, Talha) — reverted back to `true` on 8 Dec
+  // after being flipped off without asking. Talha's explicit, standing
+  // call: SEC-15 stays OFF app-wide for the whole active dev/QA phase —
+  // scrcpy and screen-mirroring to a laptop both rely on NOT having
+  // FLAG_SECURE on, and the team is deliberately not testing this
+  // security item yet. The underlying Home/dispose bug this switch was
+  // originally built to dodge was fixed 5 Dec in app_router.dart
+  // (VisibilityAwareSecureScreenMixin on Home/Chat) — so flipping this
+  // to `false` is technically safe whenever the team decides to — but
+  // that decision is Talha's alone. **Do not set this to `false` without
+  // asking Talha first and getting an explicit yes** — not inferred from
+  // a build type, a tracker note, or anything else.
   static const bool _disabledForTesting = true;
 
   static Future<void> enable() async {
