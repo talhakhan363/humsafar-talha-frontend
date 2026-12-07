@@ -358,9 +358,7 @@ class PushService {
 }
 
 /// Bug fix (N-22's named limitation, Abdullah's 1 Dec alarm-timeout
-/// proposal): parses the remote_alarm push's `expires_at` (ISO 8601,
-/// alarm_contract.md — same field `alarm_screen.dart`'s own countdown
-/// already reads from `GET /dependents/{id}/alarm`) into however long is
+/// proposal): parses a push's `expires_at` (ISO 8601) into however long is
 /// left until then, clamped to never return a negative or zero duration
 /// (flutter_local_notifications' `timeoutAfter` is undefined for that —
 /// treated the same as "already expired, don't bother" and left `null`,
@@ -370,6 +368,15 @@ class PushService {
 /// take down [firebaseMessagingBackgroundHandler] itself, same "a push
 /// problem must never break something else" principle as every other
 /// best-effort parse in this file.
+///
+/// Originally written for `remote_alarm` (alarm_contract.md's `expires_at`
+/// — same field `alarm_screen.dart`'s own countdown already reads from
+/// `GET /dependents/{id}/alarm`). **Bug fix (N-26, Sarim's 2 Dec retest:
+/// "the 'Ali Khan is calling' notification stays after the call ends"):**
+/// also used for `incoming_call` now — `call_contract.md`'s push shape
+/// carries its own `expires_at` (see this function's call site below),
+/// so no new backend field was needed, just applying the existing
+/// mechanism to the second push type that already had the data for it.
 Duration? _alarmTimeoutDuration(Map<String, dynamic> data) {
   final expiresAt = DateTime.tryParse(data['expires_at'] as String? ?? '');
   if (expiresAt == null) return null;
@@ -533,17 +540,27 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         ongoing: !isCall,
         autoCancel: isCall,
         sound: PushService._criticalChannelSound,
-        // Bug fix (N-22's named limitation): see this function's own doc
-        // comment above `timeoutAfter`'s computation. Only applied to
-        // remote_alarm (`!isCall`) — `incoming_call` is already
-        // `autoCancel: true` and a one-shot interaction, not the
-        // "stuck forever" shape this is fixing.
+        // Bug fix (N-26, Sarim's 2 Dec retest: "the 'Ali Khan is calling'
+        // notification stays after the call ends"): this used to only
+        // apply `timeoutAfter` to remote_alarm (`!isCall`), on the
+        // reasoning that an `autoCancel: true` call notification was a
+        // one-shot interaction, not the N-22 "stuck forever" shape. That
+        // reasoning only covered the TAPPED case (autoCancel removes it
+        // then) — it missed the untapped case: the call is answered or
+        // declined from the other side, or simply expires, while this
+        // notification is still sitting untapped in the tray. Nothing
+        // else cancels it then (`IncomingCallScreen`'s own `.cancel()`
+        // calls only run if that screen actually opens — see its own doc
+        // comment), so it stayed forever. Same root cause as N-22, same
+        // fix: apply the same `expires_at`-derived OS-level timeout to
+        // calls too (see `_alarmTimeoutDuration`'s own doc comment, also
+        // updated).
         // Bug fix (flutter analyze/test, 1 Dec): `timeoutAfter` takes
         // milliseconds as an `int?`, not a `Duration?` — flutter_local_
         // notifications' own API, not guessed wrong on purpose, just
         // missed on the first pass; `_alarmTimeoutDuration` stays
         // `Duration?` since that reads clearly at its own call site above.
-        timeoutAfter: isCall ? null : timeoutAfter?.inMilliseconds,
+        timeoutAfter: timeoutAfter?.inMilliseconds,
       ),
     ),
     // Bug fix (F-13/F-24/F-29, Sarim's 24 Nov + 1.9.5 retests): without a
