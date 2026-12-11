@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:humsafar_frontend/core/network/api_exception.dart';
 import 'package:humsafar_frontend/features/guardian/screens/alerts_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../support/fake_api_client.dart';
 import '../../support/widget_test_harness.dart';
@@ -77,6 +78,16 @@ List<GoRoute> _routes() => [
     ];
 
 void main() {
+  // (N-19 fix, this screen's own "Clear all notices") _load() now reads a
+  // `shared_preferences` value on every load, which has no real platform
+  // channel in a widget test — without this, every test below either
+  // throws on an unmocked channel or never settles, long before any of
+  // the FakeApiClient/go_router setup matters. Same fix shape the Flutter
+  // docs give for any widget test touching shared_preferences.
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('TC-3.14-04: Open tab shows unacknowledged items with the count in the tab label', (tester) async {
     final fakeClient = FakeApiClient(
       getHandler: (path) {

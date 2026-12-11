@@ -49,6 +49,20 @@ String notificationTitle(AppLocalizations l10n, Map<String, dynamic> notificatio
         return l10n.externalContactFailedTitle;
     }
   }
+  // Bug fix (N-22, Sarim's 10 Dec retest on debug-apk-1.9.8): this always
+  // showed "Alarm stopped" ("Ammi stopped the alarm") even for an alarm
+  // nobody stopped — it simply timed out, and the backend's own expiry
+  // job (Abdullah, 10 Dec) now sends this same notice type for that case
+  // too, just with a different reason. Same pattern as external_contact
+  // above: read the distinguishing field from `data` instead of hardcoding
+  // one title for every reason this type can arrive for. Falls back to
+  // the existing "Alarm stopped" wording whenever `data.reason` is
+  // anything other than 'expired' (missing entirely, or a real manual
+  // stop) — unchanged from before this fix.
+  if (type == 'remote_alarm_ended') {
+    final reason = (notification['data'] as Map<String, dynamic>?)?['reason'] as String?;
+    if (reason == 'expired') return l10n.alertTypeAlarmEnded;
+  }
   return alertTypeLabel(l10n, type);
 }
 

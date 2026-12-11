@@ -410,6 +410,7 @@
   "alertTypeDeviceOffline": "Phone offline",
   "alertTypeExternalContact": "Emergency contact alert",
   "alertTypeAlarmStopped": "Alarm stopped",
+  "alertTypeAlarmEnded": "Alarm ended",
   "alertTypeRemoteAlarm": "Remote alarm rang",
   "alertTypeAppointmentUpdate": "Appointment update",
   "alertTypeAppointmentReminder": "Appointment reminder",
@@ -445,6 +446,10 @@
   "alertsEmptyOpenMessage": "No open alerts.",
   "alertsEmptySeenMessage": "No seen alerts yet.",
   "alertsEmptyNoticesMessage": "No notices yet.",
+  "clearAllNoticesButton": "Clear all",
+  "clearAllNoticesConfirmTitle": "Clear all notices on this phone?",
+  "clearAllNoticesConfirmBody": "They stay on the server.",
+  "clearButtonLabel": "Clear",
   "iveSeenItButton": "I've seen it",
   "seenStopsChainTitle": "Seen stops the chain",
   "seenStopsChainBody": "Primary → Secondary (5 min) → SMS (5 min)",
@@ -568,6 +573,14 @@
   },
   "defaultGuardianLabel": "your Guardian",
   "stopAlarmButtonLabel": "Stop alarm",
+  "callAlarmGuardianButton": "Call {name}",
+  "@callAlarmGuardianButton": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "stopAlarmFailedSnackbar": "Couldn't stop the alarm. Try again.",
   "noActiveAlarmMessage": "No alarm is sounding right now.",
   "messagesScreenTitle": "Messages",
@@ -1000,6 +1013,7 @@
   "thisPhoneStaysSignedInNote": "This phone stays signed in.",
   "currentPasswordLabel": "Current password",
   "newPasswordLabel": "New password",
+  "confirmNewPasswordLabel": "Confirm new password",
   "newPasswordRule1": "At least 8 characters.",
   "newPasswordRule2": "Not a common password, such as 12345678.",
   "newPasswordRule3": "Different from your current password.",
@@ -1063,14 +1077,5 @@
   "aboutScreenTitle": "About",
   "aboutVersionLabel": "Version",
   "aboutAppTagline": "Remote care and monitoring for the people you look after.",
-  "aboutAppDescription": "Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.",
-
-  "callAlarmGuardianButton": "Call {name}",
-  "@callAlarmGuardianButton": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  }
+  "aboutAppDescription": "Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts."
 }

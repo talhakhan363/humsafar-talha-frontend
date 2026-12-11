@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/guardian/dependent_summary.dart';
 import '../../../core/network/api_exception.dart';
@@ -57,6 +58,30 @@ class AlertsScreen extends ConsumerStatefulWidget {
   ConsumerState<AlertsScreen> createState() => _AlertsScreenState();
 }
 
+/// Bug fix (N-19, Sarim's spec, 10 Dec): the Notices tab has no way to
+/// clear itself and only ever grows. Per the agreed spec, this is a
+/// phone-local clear, not a delete — nothing is removed server-side and
+/// there is no per-notice delete, only "clear everything up to now" on
+/// this one phone. Tracked the same way `dependent_notices_screen.dart`
+/// already tracks its own "last viewed" timestamp: a plain
+/// `shared_preferences` value (not credential-adjacent, same reasoning as
+/// that file's own doc comment), compared against each notice's
+/// `sent_at` on every load. Deliberately survives logout/login on this
+/// phone (that's the point — it's a phone preference, not an account
+/// one), and a notice that arrives after the clear shows normally again.
+const _noticesClearedAtPrefsKey = 'humsafar_guardian_notices_cleared_at';
+
+Future<DateTime?> _readGuardianNoticesClearedAt() async {
+  final prefs = await SharedPreferences.getInstance();
+  final iso = prefs.getString(_noticesClearedAtPrefsKey);
+  return iso == null ? null : DateTime.tryParse(iso);
+}
+
+Future<void> _writeGuardianNoticesClearedAtNow() async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_noticesClearedAtPrefsKey, DateTime.now().toUtc().toIso8601String());
+}
+
 enum _AlertsTab { open, seen, notices }
 
 class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeoutMixin<AlertsScreen> {
@@ -71,6 +96,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeou
   // _dependentEmailById (F-04 fix): now the real name via
   // DependentSummary.displayName where the backend has one.
   Map<String, String> _dependentNameById = {};
+  bool _isClearingNotices = false;
 
   @override
   void initState() {
@@ -116,10 +142,21 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeou
       if (!mounted) return;
       final items = (criticalResponse.data?['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
       final notices = (standardResponse.data?['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      // (N-19 fix) read every time, not just once in initState — this
+      // screen's own _clearAllNotices sets it afresh without a full
+      // navigation round-trip, and re-reading here keeps a single source
+      // of truth instead of two copies that could drift.
+      final clearedAt = await _readGuardianNoticesClearedAt();
+      if (!mounted) return;
       setState(() {
         _open = items.where((n) => n['is_acknowledged'] != true).toList();
         _seen = items.where((n) => n['is_acknowledged'] == true).toList();
-        _notices = notices;
+        _notices = clearedAt == null
+            ? notices
+            : notices.where((n) {
+                final sentAt = DateTime.tryParse(n['sent_at'] as String? ?? '');
+                return sentAt == null || sentAt.isAfter(clearedAt);
+              }).toList();
         _dependentNameById = {for (final d in dependents) d.dependentId: d.displayName};
       });
     } on ApiException catch (e) {
@@ -160,13 +197,57 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeou
     }
   }
 
+  /// (N-19 fix) phone-local only — see _readGuardianNoticesClearedAt's own
+  /// doc comment for why this never calls the server. Confirms first,
+  /// exact wording from Sarim's spec; on confirm, clears the list
+  /// immediately rather than re-fetching (nothing server-side changed to
+  /// fetch anyway).
+  Future<void> _clearAllNotices() async {
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.clearAllNoticesConfirmTitle),
+        content: Text(l10n.clearAllNoticesConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(l10n.cancelButton)),
+          TextButton(onPressed: () => Navigator.of(context).pop(true), child: Text(l10n.clearButtonLabel)),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _isClearingNotices = true);
+    await _writeGuardianNoticesClearedAtNow();
+    if (!mounted) return;
+    setState(() {
+      _notices = [];
+      _isClearingNotices = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.alertsScreenTitle),
-        actions: const [LanguageSwitchButton(), AccessibilityToggleButton()],
+        actions: [
+          // (N-19 fix) Notices tab only — Open/Seen are untouched, per
+          // Sarim's spec. Disabled rather than hidden while there's
+          // nothing to clear or a clear is already in flight, same
+          // "don't offer a dead-end tap" reasoning as O-16's fix on the
+          // Vault screen.
+          if (_tab == _AlertsTab.notices)
+            IconButton(
+              icon: _isClearingNotices
+                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.clear_all),
+              tooltip: l10n.clearAllNoticesButton,
+              onPressed: (_isClearingNotices || _notices.isEmpty) ? null : _clearAllNotices,
+            ),
+          const LanguageSwitchButton(),
+          const AccessibilityToggleButton(),
+        ],
       ),
       // Bug fix (2026-10-30, the finding that triggered this app-wide
       // sweep — user reported the "Seen stops the chain" note cut off

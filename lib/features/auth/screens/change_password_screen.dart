@@ -236,7 +236,16 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                   Text(l10n.newPasswordRule3, style: Theme.of(context).textTheme.bodySmall),
                 ],
                 const SizedBox(height: 16),
-                Text(l10n.confirmPasswordLabel, style: Theme.of(context).textTheme.bodyMedium),
+                // Bug fix (Sarim's 10 Dec retest on debug-apk-1.9.8: "the
+                // Change password label says 'Confirm Password' (capital
+                // P); the other labels use lower case"): this was reusing
+                // register_screen.dart's confirmPasswordLabel, which is
+                // deliberately Title Case to match THAT screen's own Full
+                // Name/Email/Phone Number labels — wrong borrow here, since
+                // this screen's other two labels (currentPasswordLabel,
+                // newPasswordLabel) are sentence case. Own key now, matching
+                // its actual siblings instead of a different screen's.
+                Text(l10n.confirmNewPasswordLabel, style: Theme.of(context).textTheme.bodyMedium),
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _confirmController,

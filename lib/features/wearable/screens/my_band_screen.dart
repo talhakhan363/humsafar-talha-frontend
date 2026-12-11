@@ -204,7 +204,19 @@ class _MyBandScreenState extends ConsumerState<MyBandScreen> {
                 const SizedBox(height: 8),
                 Text('${l10n.bandStatusLabel}: ${_statusLabel(l10n, status)}'),
                 const SizedBox(height: 4),
-                Text('${l10n.latestHeartRateLabel}: ${latestHr == null ? '—' : '${latestHr['value']} bpm'}'),
+                // Bug fix (Abdullah, 9 Dec band retest: "My Band shows an
+                // old 'Latest Heart Rate: 73.0 bpm' next to 'No recent
+                // data'"): `latest_heart_rate` keeps returning the device's
+                // last-ever reading even once `status` has moved to
+                // `no_data` — the server's own "stale, not current" signal
+                // is `status`, not whether this field is null, so showing
+                // `latestHr` unconditionally displayed an old number right
+                // next to the warning banner above saying there's no
+                // recent data. Hide the stale value here too once that
+                // banner is already showing it.
+                Text(
+                  '${l10n.latestHeartRateLabel}: ${status == 'no_data' || latestHr == null ? '—' : '${latestHr['value']} bpm'}',
+                ),
               ],
             ),
           ),
