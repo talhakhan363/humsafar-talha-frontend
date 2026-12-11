@@ -974,6 +974,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertTypeAlarmStopped => 'Alarm stopped';
 
   @override
+  String get alertTypeAlarmEnded => 'Alarm ended';
+
+  @override
   String get alertTypeRemoteAlarm => 'Remote alarm rang';
 
   @override
@@ -1040,6 +1043,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertsEmptyNoticesMessage => 'No notices yet.';
+
+  @override
+  String get clearAllNoticesButton => 'Clear all';
+
+  @override
+  String get clearAllNoticesConfirmTitle => 'Clear all notices on this phone?';
+
+  @override
+  String get clearAllNoticesConfirmBody => 'They stay on the server.';
+
+  @override
+  String get clearButtonLabel => 'Clear';
 
   @override
   String get iveSeenItButton => 'I\'ve seen it';
@@ -1229,6 +1244,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stopAlarmButtonLabel => 'Stop alarm';
+
+  @override
+  String callAlarmGuardianButton(String name) {
+    return 'Call $name';
+  }
 
   @override
   String get stopAlarmFailedSnackbar => 'Couldn\'t stop the alarm. Try again.';
@@ -2422,6 +2442,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newPasswordLabel => 'New password';
 
   @override
+  String get confirmNewPasswordLabel => 'Confirm new password';
+
+  @override
   String get newPasswordRule1 => 'At least 8 characters.';
 
   @override
@@ -2562,9 +2585,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutAppDescription =>
       'Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.';
-
-  @override
-  String callAlarmGuardianButton(String name) {
-    return 'Call $name';
-  }
 }

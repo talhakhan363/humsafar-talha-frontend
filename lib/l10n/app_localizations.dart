@@ -1814,6 +1814,12 @@ abstract class AppLocalizations {
   /// **'Alarm stopped'**
   String get alertTypeAlarmStopped;
 
+  /// No description provided for @alertTypeAlarmEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Alarm ended'**
+  String get alertTypeAlarmEnded;
+
   /// No description provided for @alertTypeRemoteAlarm.
   ///
   /// In en, this message translates to:
@@ -1939,6 +1945,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No notices yet.'**
   String get alertsEmptyNoticesMessage;
+
+  /// No description provided for @clearAllNoticesButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all'**
+  String get clearAllNoticesButton;
+
+  /// No description provided for @clearAllNoticesConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all notices on this phone?'**
+  String get clearAllNoticesConfirmTitle;
+
+  /// No description provided for @clearAllNoticesConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'They stay on the server.'**
+  String get clearAllNoticesConfirmBody;
+
+  /// No description provided for @clearButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearButtonLabel;
 
   /// No description provided for @iveSeenItButton.
   ///
@@ -2269,6 +2299,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stop alarm'**
   String get stopAlarmButtonLabel;
+
+  /// No description provided for @callAlarmGuardianButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {name}'**
+  String callAlarmGuardianButton(String name);
 
   /// No description provided for @stopAlarmFailedSnackbar.
   ///
@@ -4460,6 +4496,12 @@ abstract class AppLocalizations {
   /// **'New password'**
   String get newPasswordLabel;
 
+  /// No description provided for @confirmNewPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get confirmNewPasswordLabel;
+
   /// No description provided for @newPasswordRule1.
   ///
   /// In en, this message translates to:
@@ -4705,12 +4747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Humsafar is a Final Year Project prototype built by a university team. It connects a Guardian with the person they look after for health vitals, reminders, location and emergency alerts.'**
   String get aboutAppDescription;
-
-  /// No description provided for @callAlarmGuardianButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Call {name}'**
-  String callAlarmGuardianButton(String name);
 }
 
 class _AppLocalizationsDelegate

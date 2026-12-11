@@ -983,6 +983,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get alertTypeAlarmStopped => 'الارم بند ہوگیا';
 
   @override
+  String get alertTypeAlarmEnded => 'الارم ختم ہوگیا';
+
+  @override
   String get alertTypeRemoteAlarm => 'ریموٹ الارم بجا';
 
   @override
@@ -1050,6 +1053,19 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get alertsEmptyNoticesMessage => 'ابھی تک کوئی اطلاع نہیں ہے۔';
+
+  @override
+  String get clearAllNoticesButton => 'سب صاف کریں';
+
+  @override
+  String get clearAllNoticesConfirmTitle =>
+      'اس فون پر موجود تمام اطلاعات صاف کر دیں؟';
+
+  @override
+  String get clearAllNoticesConfirmBody => 'یہ سرور پر محفوظ رہیں گی۔';
+
+  @override
+  String get clearButtonLabel => 'صاف کریں';
 
   @override
   String get iveSeenItButton => 'میں نے دیکھ لیا';
@@ -1246,6 +1262,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get stopAlarmButtonLabel => 'الارم بند کریں';
+
+  @override
+  String callAlarmGuardianButton(String name) {
+    return '$name کو کال کریں';
+  }
 
   @override
   String get stopAlarmFailedSnackbar =>
@@ -2432,6 +2453,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get newPasswordLabel => 'نیا پاس ورڈ';
 
   @override
+  String get confirmNewPasswordLabel => 'نئے پاس ورڈ کی تصدیق کریں';
+
+  @override
   String get newPasswordRule1 => 'کم از کم 8 حروف۔';
 
   @override
@@ -2572,9 +2596,4 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get aboutAppDescription =>
       'ہمسفر ایک فائنل ایئر پروجیکٹ پروٹوٹائپ ہے جسے یونیورسٹی کی ایک ٹیم نے بنایا ہے۔ یہ سرپرست کو اس شخص سے جوڑتا ہے جس کی وہ دیکھ بھال کرتے ہیں — ہیلتھ وائٹلز، یاد دہانیاں، مقام اور ایمرجنسی الرٹس کے ذریعے۔';
-
-  @override
-  String callAlarmGuardianButton(String name) {
-    return '$name کو کال کریں';
-  }
 }
