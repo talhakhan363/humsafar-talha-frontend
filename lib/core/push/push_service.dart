@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/api_exception.dart';
 import '../network/providers.dart';
@@ -278,12 +279,28 @@ class PushService {
     // gap needs a backend decision (send a stop push on timeout too, or
     // don't mark the notification `ongoing` in the first place), not a
     // client-side guess.
-    if (type == 'remote_alarm_stop') {
-      final alarmId = (message.data['alarm_id'] as String?)?.hashCode;
+    // Bug fix (N-22, this sweep): the backend's own alarm-timeout expiry
+    // job (Abdullah, 10 Dec) sends this same alarm_contract.md shape with
+    // type `remote_alarm_ended` for a timed-out alarm, instead of (or in
+    // addition to) `remote_alarm_stop` — but only `remote_alarm_stop` was
+    // ever wired to cancel the original ongoing `remote_alarm` tray entry,
+    // so a timed-out alarm's notification could still go uncancelled even
+    // with this expiry push arriving successfully. Same `alarm_id` key,
+    // same guard: a no-op if the field isn't present on a given push.
+    if (type == 'remote_alarm_stop' || type == 'remote_alarm_ended') {
+      final rawAlarmId = message.data['alarm_id'] as String?;
+      final alarmId = rawAlarmId?.hashCode;
       if (alarmId != null) await _localNotifications.cancel(alarmId);
+      // Bug fix (N-22, this sweep): keeps the resume-time reconciliation
+      // marker (see rememberRemoteAlarmId's doc comment) accurate the
+      // moment a stop/end push actually does arrive, instead of leaving
+      // it to be cleaned up later by dependent_home_screen.dart's own
+      // check — a no-op if this isn't the alarm currently remembered.
+      await forgetRememberedRemoteAlarmId(rawAlarmId);
       return;
     }
-    if (type == 'remote_alarm' || type == 'incoming_call') {
+    final isAlarmOrCall = type == 'remote_alarm' || type == 'incoming_call';
+    if (isAlarmOrCall) {
       final context = rootNavigatorKey.currentContext;
       if (context != null && context.mounted) {
         final alreadyThere = type == 'remote_alarm'
@@ -293,6 +310,55 @@ class PushService {
           navigateForNotificationTap(context, message.data);
         }
       }
+      // Bug fix (N-22/N-26 parity, Sarim's "stuck notification" reports,
+      // this sweep): this used to fall straight through to the generic
+      // standard/critical show() below once the direct-navigate above had
+      // fired — which meant `ongoing: true` (can't be swiped away
+      // mid-alarm/mid-call) and the `timeoutAfter` OS-level auto-dismiss
+      // backstop (see firebaseMessagingBackgroundHandler's matching N-22
+      // comment) only ever applied when this push arrived while the app
+      // was backgrounded. An alarm/call that first arrived while the app
+      // was open in the foreground got neither — so if the matching
+      // remote_alarm_stop/call-end push was then lost, nothing would ever
+      // clear it. Mirrors firebaseMessagingBackgroundHandler's own block
+      // field-for-field so both paths behave identically regardless of
+      // which one happens to fire first.
+      final isCall = type == 'incoming_call';
+      final title = message.notification?.title ??
+          (message.data['title'] as String?) ??
+          (isCall ? 'Incoming call' : 'Remote alarm');
+      final body = message.notification?.body ??
+          (message.data['body'] as String?) ??
+          (isCall ? 'Someone is calling you.' : 'Someone is trying to reach you.');
+      final timeoutAfter = _alarmTimeoutDuration(message.data);
+      await _localNotifications.show(
+        (message.data['event_id'] as String?)?.hashCode ??
+            (message.data['notification_id'] as String?)?.hashCode ??
+            (message.data['call_id'] as String?)?.hashCode ??
+            (message.data['alarm_id'] as String?)?.hashCode ??
+            message.hashCode,
+        title,
+        body,
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            criticalChannelId,
+            'Critical alerts',
+            importance: Importance.max,
+            priority: Priority.max,
+            category: isCall ? AndroidNotificationCategory.call : AndroidNotificationCategory.alarm,
+            fullScreenIntent: true,
+            ongoing: !isCall,
+            autoCancel: isCall,
+            sound: _criticalChannelSound,
+            timeoutAfter: timeoutAfter?.inMilliseconds,
+          ),
+        ),
+        payload: jsonEncode(message.data),
+      );
+      // Bug fix (N-22, this sweep): see rememberRemoteAlarmId's doc
+      // comment — never for a call, only an alarm needs this backstop.
+      if (!isCall) await rememberRemoteAlarmId(message.data['alarm_id'] as String?);
+      return;
     }
 
     final notification = message.notification;
@@ -355,6 +421,53 @@ class PushService {
   Future<String?> getToken() => _messaging.getToken();
 
   Stream<String> get onTokenRefresh => _messaging.onTokenRefresh;
+}
+
+/// Bug fix (N-22, Sarim's 11 Dec report — "clearing a notification depends
+/// on a push arriving; if that push is lost, the notification stays, and
+/// that is app logic, not only a phone limit"): `remote_alarm_stop`/
+/// `remote_alarm_ended` already cancel the matching tray notification when
+/// their push actually arrives (see both handlers' own N-22 comments
+/// below), but that is still push-based — if THAT push is also lost,
+/// nothing else ever re-checks. This is the pull-based backstop Sarim
+/// asked for: the app remembers the `alarm_id` of whichever `remote_alarm`
+/// notification it last posted ([rememberRemoteAlarmId], called right
+/// after `.show()` in both push paths below), and
+/// `dependent_home_screen.dart` re-checks it against
+/// `GET /dependents/{id}/alarm` on every app open/resume, cancelling
+/// locally if the server says the alarm's no longer active — independent
+/// of whether any further push ever arrives at all.
+const _lastRemoteAlarmIdPrefsKey = 'humsafar_last_remote_alarm_id';
+
+/// Called right after a `remote_alarm` notification is shown (never for
+/// `incoming_call` — that type already self-clears via `autoCancel`/its
+/// own screen). A no-op if the push carried no `alarm_id`, same
+/// defensive shape as every other best-effort read in this file.
+Future<void> rememberRemoteAlarmId(String? alarmId) async {
+  if (alarmId == null || alarmId.isEmpty) return;
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString(_lastRemoteAlarmIdPrefsKey, alarmId);
+}
+
+/// Called right after a `remote_alarm_stop`/`remote_alarm_ended` push
+/// actually cancels a notification (so the persisted marker never outlives
+/// the thing it's tracking), and by `dependent_home_screen.dart`'s own
+/// resume-time reconciliation once it cancels locally instead. Only clears
+/// the stored value if it still matches [alarmId] — a stale cancel for an
+/// already-superseded alarm must never wipe out a newer alarm's marker.
+Future<void> forgetRememberedRemoteAlarmId(String? alarmId) async {
+  if (alarmId == null) return;
+  final prefs = await SharedPreferences.getInstance();
+  if (prefs.getString(_lastRemoteAlarmIdPrefsKey) == alarmId) {
+    await prefs.remove(_lastRemoteAlarmIdPrefsKey);
+  }
+}
+
+/// Read by `dependent_home_screen.dart` on app open/resume — see
+/// [rememberRemoteAlarmId]'s doc comment for the full picture.
+Future<String?> readLastRememberedRemoteAlarmId() async {
+  final prefs = await SharedPreferences.getInstance();
+  return prefs.getString(_lastRemoteAlarmIdPrefsKey);
 }
 
 /// Bug fix (N-22's named limitation, Abdullah's 1 Dec alarm-timeout
@@ -478,9 +591,17 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // foreground is, if anything, the more common case this needs to
   // handle, since an alarm is most often stopped from the Guardian's
   // side while the Dependent's phone sits backgrounded or locked).
-  if (type == 'remote_alarm_stop') {
-    final alarmId = (message.data['alarm_id'] as String?)?.hashCode;
+  // Bug fix (N-22, this sweep): see _showForegroundNotification's matching
+  // comment — `remote_alarm_ended` (the server's alarm-timeout expiry
+  // push) was never wired to cancel the original ongoing notification the
+  // way `remote_alarm_stop` already was, same `alarm_id` key either way.
+  if (type == 'remote_alarm_stop' || type == 'remote_alarm_ended') {
+    final rawAlarmId = message.data['alarm_id'] as String?;
+    final alarmId = rawAlarmId?.hashCode;
     if (alarmId != null) await FlutterLocalNotificationsPlugin().cancel(alarmId);
+    // Bug fix (N-22, this sweep): see _showForegroundNotification's
+    // matching comment.
+    await forgetRememberedRemoteAlarmId(rawAlarmId);
     return;
   }
   if (type != 'remote_alarm' && type != 'incoming_call') return;
@@ -571,6 +692,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     // root-cause writeup, which applies to this notification too.
     payload: jsonEncode(message.data),
   );
+  // Bug fix (N-22, this sweep): see rememberRemoteAlarmId's doc comment —
+  // never for a call, only an alarm needs this backstop.
+  if (!isCall) await rememberRemoteAlarmId(message.data['alarm_id'] as String?);
 }
 
 /// Maps a push's `data.type` (notification_contract.md's full `type`

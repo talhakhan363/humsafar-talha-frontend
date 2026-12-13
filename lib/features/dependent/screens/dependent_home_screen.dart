@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
@@ -14,6 +15,7 @@ import '../../../core/location/location_polling_service.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/platform/secure_screen.dart';
+import '../../../core/push/push_service.dart' show forgetRememberedRemoteAlarmId, readLastRememberedRemoteAlarmId;
 // providers.dart (above) also carries authRepositoryProvider, used by
 // _logout below.
 import '../../../core/scheduling/schedule_helpers.dart';
@@ -125,6 +127,10 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
     _loadUpcoming();
     _loadUnreadMessages();
     _loadUnseenNotices();
+    // (N-22 fix) see _reconcileStuckAlarmNotification's own doc comment.
+    // Covers the cold-open case; didChangeAppLifecycleState below covers
+    // every resume after that.
+    unawaited(_reconcileStuckAlarmNotification());
   }
 
   @override
@@ -149,6 +155,13 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
       // _loadUpcoming())` calls below) - resuming the app from the
       // background is the same kind of "might be stale now" moment.
       _loadUpcoming();
+      // (N-22 fix) same "might be stale now" reasoning as _loadUpcoming
+      // just above, applied to Sarim's 11 Dec ask: a push-based cancel
+      // (remote_alarm_stop/remote_alarm_ended) only clears a stuck alarm
+      // notification if that push actually arrives — this re-checks the
+      // server directly every time the person comes back to the app, so
+      // a lost push is no longer the only way this ever gets cleared.
+      unawaited(_reconcileStuckAlarmNotification());
     } else {
       _locationService?.stop();
     }
@@ -161,6 +174,38 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
     final status = await _locationService!.start();
     if (!mounted) return;
     setState(() => _permissionStatus = status);
+  }
+
+  /// Bug fix (N-22, Sarim's 11 Dec report — "clearing a notification
+  /// depends on a push arriving; if that push is lost, the notification
+  /// stays, and that is app logic, not only a phone limit"): a pull-based
+  /// backstop alongside the existing push-based cancel
+  /// (`remote_alarm_stop`/`remote_alarm_ended`, see push_service.dart's
+  /// own N-22 comments) — this phone's last-shown `remote_alarm`
+  /// notification (if any, see `rememberRemoteAlarmId`) is checked
+  /// against the server directly, every time this screen first loads or
+  /// the app comes back to the foreground, with no dependency on any
+  /// further push ever arriving.
+  ///
+  /// Deliberately conservative: a failed status check (network error,
+  /// 403, anything) leaves the notification exactly as it was rather than
+  /// risk cancelling one for an alarm that might still genuinely be
+  /// active — this only ever acts on an explicit `active: false` from the
+  /// server, never on "couldn't tell."
+  Future<void> _reconcileStuckAlarmNotification() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    final alarmId = await readLastRememberedRemoteAlarmId();
+    if (alarmId == null) return;
+    try {
+      final response = await ref.read(apiClientProvider).get<Map<String, dynamic>>('/dependents/${user.userId}/alarm');
+      if (!mounted) return;
+      if (response.data?['active'] == true) return; // still genuinely ringing — leave it alone
+    } on ApiException {
+      return; // best-effort only, see this method's own doc comment
+    }
+    await FlutterLocalNotificationsPlugin().cancel(alarmId.hashCode);
+    await forgetRememberedRemoteAlarmId(alarmId);
   }
 
   void _openSettings() {
