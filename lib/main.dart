@@ -10,6 +10,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import 'core/auth/current_user_provider.dart';
 import 'core/localization/app_locale_provider.dart';
 import 'core/platform/full_screen_intent_access.dart';
+import 'core/platform/lock_screen_display.dart';
 import 'core/push/push_service.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/accessibility_mode.dart';
@@ -103,6 +104,24 @@ class _HumsafarAppState extends ConsumerState<HumsafarApp> {
       });
     } catch (_) {
       // best-effort, see doc comment above
+    }
+    // Bug fix (F-13/F-29, this sweep — see MainActivity.onCreate()'s own
+    // doc comment for the native half): that native code optimistically
+    // sets "show over lock screen" before Flutter even starts, so a
+    // genuine alarm/call cold start isn't launched behind a still-locked
+    // keyguard waiting for AlarmScreen/IncomingCallScreen's own `initState`
+    // to catch up. This is the other half — for every launch that ISN'T
+    // actually one of those two screens (no notification involved at all,
+    // or one that opens some other screen entirely), turn that optimistic
+    // flag back off right away, well before this app would ever show
+    // anything past its splash screen. `onColdStartTap` above (part of
+    // the same `initializeChannelsAndHandlers` call just awaited) has
+    // already set `pendingColdStartNotificationProvider` by this point if
+    // a notification really did cold-start this launch — reading its
+    // `type` here is enough, with no new plumbing.
+    final pendingType = ref.read(pendingColdStartNotificationProvider)?['type'] as String?;
+    if (pendingType != 'remote_alarm' && pendingType != 'incoming_call') {
+      unawaited(LockScreenDisplay.disableIfNotActive());
     }
     // Bug fix (F-13, Sarim's 26 Nov retest): see
     // full_screen_intent_access.dart's class doc comment. Deliberately

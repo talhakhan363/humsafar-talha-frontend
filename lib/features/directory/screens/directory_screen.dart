@@ -68,14 +68,29 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
       if (_showOrganizations) {
         final response = await apiClient.get<Map<String, dynamic>>(
           '/directory/organizations',
-          queryParameters: {if (_query.isNotEmpty) 'q': _query, if (_lat != null) 'lat': _lat, if (_lng != null) 'lng': _lng},
+          // Bug fix (N-27/D-19, Abdullah's 12 Dec reply): the server's own
+          // default page size is 20 (the national emergency numbers plus
+          // ~20 demo organizations already exceeds that), capped at 100 —
+          // this screen never sent `limit` at all, so it silently got the
+          // server's small default instead of everything there actually
+          // is. No "load more" UI exists (or is needed) for a directory
+          // this size, per Abdullah's own fix note, so asking for the
+          // server's own max in one call is the whole fix.
+          queryParameters: {
+            if (_query.isNotEmpty) 'q': _query,
+            if (_lat != null) 'lat': _lat,
+            if (_lng != null) 'lng': _lng,
+            'limit': 100,
+          },
         );
         if (!mounted) return;
         setState(() => _organizations = (response.data?['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>());
       } else {
         final response = await apiClient.get<Map<String, dynamic>>(
           '/directory/providers',
-          queryParameters: {if (_query.isNotEmpty) 'q': _query},
+          // (N-27 fix) same server-side default cap applies here — see
+          // the organizations call just above.
+          queryParameters: {if (_query.isNotEmpty) 'q': _query, 'limit': 100},
         );
         if (!mounted) return;
         setState(() => _providers = (response.data?['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>());

@@ -63,6 +63,26 @@ class LockScreenDisplay {
     }
   }
 
+  /// Bug fix (F-13/F-29, this sweep — see MainActivity.onCreate()'s own
+  /// doc comment for the native half of this fix): `MainActivity` now
+  /// sets the native flag optimistically, before Flutter even starts, so
+  /// a genuine alarm/call cold start isn't launched behind a still-locked
+  /// keyguard waiting for [enable] (AlarmScreen/IncomingCallScreen's own
+  /// `initState`) to catch up. Called exactly once, very early in
+  /// `main.dart`'s startup, for every launch that turns out NOT to be a
+  /// genuine alarm/call cold start — undoes that optimistic default.
+  ///
+  /// A no-op whenever [_activeCount] is already above zero — if
+  /// `enable()` has genuinely been called by the time this runs, this
+  /// must never fight it. In practice that only happens if this
+  /// particular ordering assumption about Flutter's own startup ever
+  /// changes; today, `main.dart` always calls this before either screen
+  /// could possibly have mounted yet.
+  static Future<void> disableIfNotActive() async {
+    if (_activeCount > 0) return;
+    await _invoke('disable');
+  }
+
   static Future<void> _invoke(String method) async {
     try {
       await _channel.invokeMethod(method);
