@@ -7,6 +7,7 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
+import 'scan_dependent_qr_screen.dart';
 
 /// New screen for Task 2.5 Step E. A verified Primary Guardian enters a
 /// Dependent's user_id (the Dependent sees/shares this from their own KYC
@@ -46,6 +47,24 @@ class _LinkDependentScreenState extends ConsumerState<LinkDependentScreen> {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_messageFor(e))));
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
+    }
+  }
+
+  // Bug fix (NEW-2, Sarim's 14 Dec design-check list, "Link a
+  // Dependent" row; Talha's 14 Dec decision, "بالکل صحیح بات ہے، ایسا
+  // کرنا چاہیے ہمیں" - approved adding a camera QR-scan option here):
+  // pushes scan_dependent_qr_screen.dart with a plain Navigator.push
+  // (not a go_router route) since it's only ever reached from here and
+  // only ever returns to here - no URL needs to address it directly.
+  // On a scanned value, fills the same field manual entry already
+  // uses rather than auto-submitting, so the Guardian still sees and
+  // can correct what was scanned before tapping Link.
+  Future<void> _scanQrCode() async {
+    final scanned = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const ScanDependentQrScreen()),
+    );
+    if (scanned != null && scanned.isNotEmpty && mounted) {
+      setState(() => _dependentIdController.text = scanned);
     }
   }
 
@@ -92,6 +111,12 @@ class _LinkDependentScreenState extends ConsumerState<LinkDependentScreen> {
                 controller: _dependentIdController,
                 decoration: InputDecoration(labelText: l10n.dependentIdLabel),
                 validator: (value) => (value == null || value.trim().isEmpty) ? l10n.fieldRequiredError : null,
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _scanQrCode,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(l10n.scanQrCodeButtonLabel),
               ),
               const SizedBox(height: 24),
               ElevatedButton(

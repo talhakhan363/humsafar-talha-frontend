@@ -182,6 +182,26 @@ dependencies:
   # Talha's installed 3.32.1.
   qr_flutter: ^4.1.0
 
+  # NEW-2 fix (Sarim's 14 Dec design-check list, "Link a Dependent"
+  # row; Talha's 14 Dec approval) — the QR half of qr_flutter above:
+  # mobile_scanner reads back the same plain-string Dependent ID that
+  # qr_flutter renders on the Share-My-ID screen, so a Guardian can
+  # point the camera at it instead of typing the ID in by hand
+  # (scan_dependent_qr_screen.dart). Picked over the older/unmaintained
+  # `qr_code_scanner` package specifically because it declares no
+  # `camera` or `permission_handler` dependency of its own (it drives
+  # CameraX/AVFoundation and the native permission prompt directly) —
+  # this app has already hit real pub version conflicts pinning
+  # zego_uikit_prebuilt_call/file_picker (see their own comments
+  # above), and a scanner package that pulled in its own
+  # permission_handler range would risk the exact same thing against
+  # the `permission_handler: ^12.0.3` pin below. NOT YET run through a
+  # real `flutter pub get`/`analyze`/`test` as of this fix — same
+  # unverified-until-Talha's-real-build status as every other pin
+  # added without his own terminal output to confirm it, flagged here
+  # same as fl_chart's own two real-build fixes above.
+  mobile_scanner: ^7.4.2
+
   # Task 7.3 — Analytics dashboard. fl_chart draws the adherence bar
   # chart and the vitals trend line chart. Same "pure Dart, no platform
   # channel" reasoning as qr_flutter above (its only runtime
