@@ -394,13 +394,27 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get linkDependentInstructions =>
-      'زیرِ نگہداشت فرد سے ان کی تصدیقی اسکرین پر دکھائی گئی ID مانگیں، پھر اسے نیچے درج کریں۔';
+      'زیرِ نگہداشت فرد سے ان کی \"میری آئی ڈی\" اسکرین پر دکھائی گئی ID مانگیں، پھر اسے نیچے درج کریں، یا ان کا QR کوڈ اسکین کریں۔';
 
   @override
   String get dependentIdLabel => 'زیرِ نگہداشت فرد کی ID';
 
   @override
   String get linkButton => 'لنک کریں';
+
+  @override
+  String get scanQrCodeButtonLabel => 'QR کوڈ اسکین کریں';
+
+  @override
+  String get scanDependentQrTitle => 'زیرِ نگہداشت فرد کا QR کوڈ اسکین کریں';
+
+  @override
+  String get scanDependentQrInstructions =>
+      'زیرِ نگہداشت فرد کی \"میری آئی ڈی\" اسکرین پر موجود QR کوڈ کی طرف کیمرہ کریں۔';
+
+  @override
+  String get cameraPermissionDeniedMessage =>
+      'QR کوڈ اسکین کرنے کے لیے کیمرے کی اجازت درکار ہے۔';
 
   @override
   String get linkedSuccessSnackbar =>
@@ -1474,6 +1488,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get removeAttachedFileTooltip => 'منسلک فائل ہٹائیں';
+
+  @override
+  String get discardChangesDialogTitle => 'تبدیلیاں مسترد کریں؟';
+
+  @override
+  String get discardChangesDialogBody =>
+      'اس ریکارڈ میں کچھ تبدیلیاں محفوظ نہیں ہوئیں۔ اگر آپ ابھی گئے تو یہ ضائع ہو جائیں گی۔';
+
+  @override
+  String get discardChangesButtonLabel => 'مسترد کریں';
 
   @override
   String get takePhotoButtonLabel => 'تصویر لیں';

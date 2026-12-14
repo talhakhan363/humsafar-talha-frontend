@@ -797,7 +797,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkDependentInstructions.
   ///
   /// In en, this message translates to:
-  /// **'Ask the Dependent for the ID shown on their verification screen, then enter it below.'**
+  /// **'Ask the Dependent for the ID shown on their My ID screen, then enter it below, or scan their QR code.'**
   String get linkDependentInstructions;
 
   /// No description provided for @dependentIdLabel.
@@ -811,6 +811,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link'**
   String get linkButton;
+
+  /// No description provided for @scanQrCodeButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan QR Code'**
+  String get scanQrCodeButtonLabel;
+
+  /// No description provided for @scanDependentQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Dependent\'s QR Code'**
+  String get scanDependentQrTitle;
+
+  /// No description provided for @scanDependentQrInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Point the camera at the QR code on the Dependent\'s My ID screen.'**
+  String get scanDependentQrInstructions;
+
+  /// No description provided for @cameraPermissionDeniedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera permission is needed to scan a QR code.'**
+  String get cameraPermissionDeniedMessage;
 
   /// No description provided for @linkedSuccessSnackbar.
   ///
@@ -2683,6 +2707,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove attached file'**
   String get removeAttachedFileTooltip;
+
+  /// No description provided for @discardChangesDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes?'**
+  String get discardChangesDialogTitle;
+
+  /// No description provided for @discardChangesDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes on this record. If you leave now, they\'ll be lost.'**
+  String get discardChangesDialogBody;
+
+  /// No description provided for @discardChangesButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardChangesButtonLabel;
 
   /// No description provided for @takePhotoButtonLabel.
   ///

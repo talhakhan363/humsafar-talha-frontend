@@ -388,13 +388,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get linkDependentInstructions =>
-      'Ask the Dependent for the ID shown on their verification screen, then enter it below.';
+      'Ask the Dependent for the ID shown on their My ID screen, then enter it below, or scan their QR code.';
 
   @override
   String get dependentIdLabel => 'Dependent\'s ID';
 
   @override
   String get linkButton => 'Link';
+
+  @override
+  String get scanQrCodeButtonLabel => 'Scan QR Code';
+
+  @override
+  String get scanDependentQrTitle => 'Scan Dependent\'s QR Code';
+
+  @override
+  String get scanDependentQrInstructions =>
+      'Point the camera at the QR code on the Dependent\'s My ID screen.';
+
+  @override
+  String get cameraPermissionDeniedMessage =>
+      'Camera permission is needed to scan a QR code.';
 
   @override
   String get linkedSuccessSnackbar =>
@@ -1460,6 +1474,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get removeAttachedFileTooltip => 'Remove attached file';
+
+  @override
+  String get discardChangesDialogTitle => 'Discard changes?';
+
+  @override
+  String get discardChangesDialogBody =>
+      'You have unsaved changes on this record. If you leave now, they\'ll be lost.';
+
+  @override
+  String get discardChangesButtonLabel => 'Discard';
 
   @override
   String get takePhotoButtonLabel => 'Take Photo';
