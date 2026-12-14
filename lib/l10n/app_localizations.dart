@@ -3770,6 +3770,78 @@ abstract class AppLocalizations {
   /// **'A Guardian is watching your camera right now'**
   String get cameraBeingViewedBanner;
 
+  /// No description provided for @cameraModeMenuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this phone as camera'**
+  String get cameraModeMenuLabel;
+
+  /// No description provided for @cameraModeScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera mode'**
+  String get cameraModeScreenTitle;
+
+  /// No description provided for @cameraModeIntroMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn this phone into a camera that Guardians can watch. Keep it plugged in, connected to Wi-Fi, and left open on this screen.'**
+  String get cameraModeIntroMessage;
+
+  /// No description provided for @cameraModeNameFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera name (optional)'**
+  String get cameraModeNameFieldLabel;
+
+  /// No description provided for @cameraModeNameFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Living room'**
+  String get cameraModeNameFieldHint;
+
+  /// No description provided for @cameraModePairButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pair this phone as camera'**
+  String get cameraModePairButton;
+
+  /// No description provided for @cameraModePairedIdleStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Paired. Waiting for a Guardian to watch.'**
+  String get cameraModePairedIdleStatus;
+
+  /// No description provided for @cameraModeVideoPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Live video isn\'t wired up yet - this screen tracks the pairing and watch status; sending the picture itself is a later step.'**
+  String get cameraModeVideoPendingNote;
+
+  /// No description provided for @cameraModeStopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop being this Dependent\'s camera'**
+  String get cameraModeStopButton;
+
+  /// No description provided for @cameraModeStopConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop camera mode?'**
+  String get cameraModeStopConfirmTitle;
+
+  /// No description provided for @cameraModeStopConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone will stop being paired as a camera. Any Guardian currently watching will be disconnected.'**
+  String get cameraModeStopConfirmBody;
+
+  /// No description provided for @cameraModeKeepOpenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this screen open while this phone is acting as the camera.'**
+  String get cameraModeKeepOpenHint;
+
   /// No description provided for @analyticsButtonLabel.
   ///
   /// In en, this message translates to:

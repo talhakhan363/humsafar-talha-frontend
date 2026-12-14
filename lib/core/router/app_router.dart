@@ -53,6 +53,7 @@ import '../../features/kyc/screens/dependent_kyc_screen.dart';
 import '../../features/dependent/screens/share_id_screen.dart';
 import '../../features/camera/screens/camera_screen.dart';
 import '../../features/camera/screens/camera_clips_screen.dart';
+import '../../features/camera/screens/camera_mode_screen.dart';
 import '../../features/analytics/screens/analytics_screen.dart';
 import '../../features/calls/screens/outgoing_call_screen.dart';
 import '../../features/calls/screens/incoming_call_screen.dart';
@@ -610,6 +611,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'share-id',
         pageBuilder: (context, state) =>
             NoTransitionPage(key: state.pageKey, child: ShareIdScreen(dependentId: state.extra as String)),
+      ),
+      // Task 6.10 — reached from the Dependent home screen's "More"
+      // list, same plain `dependentId` extra pattern as `/dependent/
+      // share-id` just above (this screen makes its own `/camera` calls
+      // with that id; nothing sensitive travels through the route extra).
+      GoRoute(
+        path: '/dependent/camera-mode',
+        name: 'camera-mode',
+        pageBuilder: (context, state) =>
+            NoTransitionPage(key: state.pageKey, child: CameraModeScreen(dependentId: state.extra as String)),
       ),
       // Task 6.9 — same `DependentSummary` extra as `/guardian/live-map`
       // (both need dependentId + email for the AppBar title).

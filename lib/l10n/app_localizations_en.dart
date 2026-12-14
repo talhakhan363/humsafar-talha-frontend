@@ -2047,6 +2047,47 @@ class AppLocalizationsEn extends AppLocalizations {
       'A Guardian is watching your camera right now';
 
   @override
+  String get cameraModeMenuLabel => 'Use this phone as camera';
+
+  @override
+  String get cameraModeScreenTitle => 'Camera mode';
+
+  @override
+  String get cameraModeIntroMessage =>
+      'Turn this phone into a camera that Guardians can watch. Keep it plugged in, connected to Wi-Fi, and left open on this screen.';
+
+  @override
+  String get cameraModeNameFieldLabel => 'Camera name (optional)';
+
+  @override
+  String get cameraModeNameFieldHint => 'e.g. Living room';
+
+  @override
+  String get cameraModePairButton => 'Pair this phone as camera';
+
+  @override
+  String get cameraModePairedIdleStatus =>
+      'Paired. Waiting for a Guardian to watch.';
+
+  @override
+  String get cameraModeVideoPendingNote =>
+      'Live video isn\'t wired up yet - this screen tracks the pairing and watch status; sending the picture itself is a later step.';
+
+  @override
+  String get cameraModeStopButton => 'Stop being this Dependent\'s camera';
+
+  @override
+  String get cameraModeStopConfirmTitle => 'Stop camera mode?';
+
+  @override
+  String get cameraModeStopConfirmBody =>
+      'This phone will stop being paired as a camera. Any Guardian currently watching will be disconnected.';
+
+  @override
+  String get cameraModeKeepOpenHint =>
+      'Keep this screen open while this phone is acting as the camera.';
+
+  @override
   String get analyticsButtonLabel => 'Analytics';
 
   @override

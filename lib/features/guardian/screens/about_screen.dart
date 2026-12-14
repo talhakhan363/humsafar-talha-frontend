@@ -39,7 +39,15 @@ class AboutScreen extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text('Humsafar', style: Theme.of(context).textTheme.headlineSmall),
                   const SizedBox(height: 4),
-                  Text('${l10n.aboutVersionLabel} v1.0', style: Theme.of(context).textTheme.bodySmall),
+                  // Bug fix (NEW-1, Sarim's release-apk-1.0 test, 14 Dec): was
+                  // hardcoded 'v1.0', not matching Android's own versionName
+                  // ('0.1.0', read from pubspec.yaml's `version:` field) that
+                  // Settings/App info shows for this exact build — confusing
+                  // side by side. Matched to the real build number rather
+                  // than bumping pubspec.yaml's version (which would also
+                  // move the Android versionCode/versionName used elsewhere),
+                  // so this fix touches only this one label.
+                  Text('${l10n.aboutVersionLabel} v0.1.0', style: Theme.of(context).textTheme.bodySmall),
                 ],
               ),
             ),

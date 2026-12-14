@@ -585,6 +585,14 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/dependent/share-id', extra: user.userId),
               ),
+              // Task 6.10 — same "More" row pattern as My ID above.
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.videocam_outlined),
+                title: Text(l10n.cameraModeMenuLabel),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/dependent/camera-mode', extra: user.userId),
+              ),
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.logout),

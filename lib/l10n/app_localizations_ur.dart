@@ -2055,6 +2055,47 @@ class AppLocalizationsUr extends AppLocalizations {
       'ایک سرپرست ابھی آپ کا کیمرہ دیکھ رہا ہے';
 
   @override
+  String get cameraModeMenuLabel => 'اس فون کو کیمرے کے طور پر استعمال کریں';
+
+  @override
+  String get cameraModeScreenTitle => 'کیمرہ موڈ';
+
+  @override
+  String get cameraModeIntroMessage =>
+      'اس فون کو ایک کیمرے میں بدلیں جسے سرپرست دیکھ سکیں۔ اسے چارجر سے لگا رکھیں، وائی فائی سے جڑا رکھیں، اور اسی اسکرین پر کھلا چھوڑ دیں۔';
+
+  @override
+  String get cameraModeNameFieldLabel => 'کیمرے کا نام (اختیاری)';
+
+  @override
+  String get cameraModeNameFieldHint => 'مثلاً لاؤنج';
+
+  @override
+  String get cameraModePairButton => 'اس فون کو کیمرے کے طور پر جوڑیں';
+
+  @override
+  String get cameraModePairedIdleStatus =>
+      'جوڑا جا چکا ہے۔ کسی سرپرست کے دیکھنے کا انتظار ہے۔';
+
+  @override
+  String get cameraModeVideoPendingNote =>
+      'لائیو ویڈیو ابھی تک فعال نہیں ہے - یہ اسکرین صرف جوڑے اور دیکھے جانے کی حالت ٹریک کرتی ہے؛ تصویر بھیجنا بعد میں شامل ہوگا۔';
+
+  @override
+  String get cameraModeStopButton => 'اس ڈیپنڈنٹ کا کیمرہ بننا بند کریں';
+
+  @override
+  String get cameraModeStopConfirmTitle => 'کیمرہ موڈ بند کریں؟';
+
+  @override
+  String get cameraModeStopConfirmBody =>
+      'یہ فون کیمرے کے طور پر جوڑا جانا بند ہو جائے گا۔ ابھی دیکھنے والا کوئی بھی سرپرست منقطع ہو جائے گا۔';
+
+  @override
+  String get cameraModeKeepOpenHint =>
+      'جب تک یہ فون کیمرے کا کام کر رہا ہے، اس اسکرین کو کھلا رکھیں۔';
+
+  @override
   String get analyticsButtonLabel => 'تجزیہ';
 
   @override
