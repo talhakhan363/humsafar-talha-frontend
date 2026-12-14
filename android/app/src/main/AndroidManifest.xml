@@ -162,6 +162,42 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="standard_alerts" />
+        <!-- Bug fix (SEC-22, Sarim's 14 Dec security retest, second half):
+             confirmed via a real release build's own merged manifest
+             (build/app/intermediates/merged_manifests/release/processReleaseManifest/
+             AndroidManifest.xml) — two of ZegoCloud's own push-notification
+             (ZPNs) components ship from the AAR with android:exported="true"
+             and no permission gate at all, so any other app on the device
+             could send them a broadcast/launch intent:
+             im.zego.zpns_flutter.internal.ZPNsPluginEventHandler (the
+             receiver for Zego's own offline/call-invitation push channel)
+             and im.zego.zpns.ZPNsOpenClickedActivity (opened when someone
+             taps a Zego-channel push). This app doesn't use that channel at
+             all — Task 4.7's own doc comment records the deliberate choice
+             to route incoming-call signalling through this app's existing
+             Firebase/FCM pipeline instead of Zego's Call Invitation/offline-
+             push layer — so nothing legitimate ever needs to reach either
+             component from outside this app. `tools:replace="android:exported"`
+             only overrides that one attribute (not `tools:node="replace"`,
+             which would also drop the library's own intent-filter children
+             under the receiver). `ZPNsFCMReceiver`, the third Zego push
+             component in the same merged manifest, is NOT touched here — it
+             is already exported="true" but gated by Android/Google's own
+             `com.google.android.c2dm.permission.SEND` (only the Play
+             Services framework holds it), so it was never part of this
+             finding. **Not yet re-verified against a fresh merged manifest**
+             — the only check possible without a real build, same disclosed
+             limit as every other manifest fix in this project; confirming
+             both now actually read exported="false" in the next release
+             build's own merged manifest is the real close on this. -->
+        <receiver
+            android:name="im.zego.zpns_flutter.internal.ZPNsPluginEventHandler"
+            android:exported="false"
+            tools:replace="android:exported" />
+        <activity
+            android:name="im.zego.zpns.ZPNsOpenClickedActivity"
+            android:exported="false"
+            tools:replace="android:exported" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and
