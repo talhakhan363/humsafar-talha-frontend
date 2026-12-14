@@ -67,7 +67,26 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
   // editing if they could already see it).
   Set<String> _visibleCategories = const {'prescription', 'lab_report', 'xray', 'other'};
 
+  // Bug fix (Talha's 14 Dec approval, "should add discard changes
+  // thing"): a snapshot of the fields' starting values, taken once in
+  // initState right after they're set (pre-filled from [existing] on
+  // an edit, or plain defaults on a new record). _hasUnsavedChanges
+  // below compares the live controllers/fields against this, so an
+  // edit only counts as dirty once something actually changed, not
+  // just because it opened pre-filled.
+  late final String _initialTitle;
+  late final String _initialNotes;
+  late final String _initialCategory;
+  late final DateTime _initialRecordDate;
+
   bool get _isEdit => widget.existing != null;
+
+  bool get _hasUnsavedChanges =>
+      _titleController.text != _initialTitle ||
+      _notesController.text != _initialNotes ||
+      _category != _initialCategory ||
+      _recordDate != _initialRecordDate ||
+      _pickedFile != null; // never part of an edit's initial snapshot - see _isEdit's own notes.
 
   @override
   void initState() {
@@ -78,11 +97,42 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
     _category = existing?['category'] as String? ?? 'prescription';
     final existingDate = DateTime.tryParse(existing?['record_date'] as String? ?? '');
     if (existingDate != null) _recordDate = existingDate;
+    _initialTitle = _titleController.text;
+    _initialNotes = _notesController.text;
+    _initialCategory = _category;
+    _initialRecordDate = _recordDate;
     // (P-11 fix) only meaningful for a NEW record's category picker —
     // an edit's category list is handled by _isEdit's own doc comment
     // above, and this screen isn't even reachable to edit a record the
     // caller couldn't already see.
     if (!_isEdit) _loadVisibleCategories();
+  }
+
+  // Bug fix (Talha's 14 Dec approval, "should add discard changes
+  // thing"): wraps the AppBar's own back action (BackButton keeps the
+  // platform-correct arrow/chevron and icon-only tap target - this
+  // only swaps what onPressed does). The programmatic pop after a
+  // successful save (_save, above) calls Navigator.pop directly and
+  // never goes through this, so a completed save is never second-
+  // guessed by this prompt.
+  Future<void> _handleBackPressed() async {
+    if (!_hasUnsavedChanges) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final l10n = AppLocalizations.of(context)!;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.discardChangesDialogTitle),
+        content: Text(l10n.discardChangesDialogBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.cancelButton)),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: Text(l10n.discardChangesButtonLabel)),
+        ],
+      ),
+    );
+    if (discard == true && mounted) Navigator.of(context).pop();
   }
 
   /// (P-11 fix) see medical_vault_screen.dart's
@@ -240,6 +290,7 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
     final languageCode = Localizations.localeOf(context).languageCode;
     return Scaffold(
       appBar: AppBar(
+        leading: BackButton(onPressed: _handleBackPressed),
         title: Text(_isEdit ? l10n.editRecordTitle : l10n.addRecordTitle),
         actions: const [LanguageSwitchButton(), AccessibilityToggleButton()],
       ),
