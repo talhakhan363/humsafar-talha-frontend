@@ -23,11 +23,24 @@ List<GoRoute> _hostedRoutes() => [
       ..._routes(),
     ];
 
+// UI-29 fix (11 Dec Design-vs-App report, "Connect band is a manual
+// form, not a scan list"): the manual address/name fields and the Pair
+// button are no longer shown by default — the screen opens on the scan
+// state, same as a real phone no fake Bluetooth scan can complete in a
+// widget test. Every test below needs the manual-entry fallback, so it
+// taps that link first, same as a real person without a working scan
+// would.
+Future<void> _openManualEntry(WidgetTester tester) async {
+  await tester.tap(find.text('Enter the address manually instead'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('TC-5.8-01: an empty address blocks Pair, no POST', (tester) async {
     final fakeClient = FakeApiClient();
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/connect-band-under-test', routes: _routes()));
     await tester.pumpAndSettle();
+    await _openManualEntry(tester);
 
     await tester.tap(find.widgetWithText(ElevatedButton, 'Pair'));
     await tester.pumpAndSettle();
@@ -40,6 +53,7 @@ void main() {
     final fakeClient = FakeApiClient(postHandler: (_) => <String, dynamic>{});
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/host', routes: _hostedRoutes()));
     await tester.pumpAndSettle();
+    await _openManualEntry(tester);
 
     await tester.enterText(find.widgetWithText(TextField, 'Bluetooth Address'), 'C4:5B:BE:12:34:56');
     await tester.enterText(find.widgetWithText(TextField, 'Band Name (optional)'), 'Dad\'s band');
@@ -55,6 +69,7 @@ void main() {
     final fakeClient = FakeApiClient(postHandler: (_) => <String, dynamic>{});
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/host', routes: _hostedRoutes()));
     await tester.pumpAndSettle();
+    await _openManualEntry(tester);
 
     await tester.enterText(find.widgetWithText(TextField, 'Bluetooth Address'), 'C4:5B:BE:12:34:56');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Pair'));
@@ -67,6 +82,7 @@ void main() {
     final fakeClient = FakeApiClient(postError: const ApiException(code: 'BAND_ALREADY_PAIRED', message: 'raw'));
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/connect-band-under-test', routes: _routes()));
     await tester.pumpAndSettle();
+    await _openManualEntry(tester);
 
     await tester.enterText(find.widgetWithText(TextField, 'Bluetooth Address'), 'C4:5B:BE:12:34:56');
     await tester.tap(find.widgetWithText(ElevatedButton, 'Pair'));
