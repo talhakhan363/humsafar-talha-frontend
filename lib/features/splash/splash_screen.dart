@@ -12,6 +12,7 @@ import '../../core/auth/current_user_provider.dart';
 import '../../core/auth/pending_dependent_registration_provider.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/network/providers.dart';
+import '../../core/platform/camera_mode_state.dart';
 import '../../core/push/push_service.dart';
 import '../../core/theme/humsafar_colors.dart';
 
@@ -199,7 +200,27 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
       if (goToGuardian) {
         context.go(verified ? '/guardian' : '/kyc/guardian');
       } else {
-        context.go('/dependent');
+        // (Task 6.10 fix, Abdullah's 16 Dec spec: "camera mode persists
+        // across app restart") If this phone was last known to be acting
+        // as this Dependent's camera, go straight back into camera mode
+        // instead of the normal Dependent home. Self-healing, not a
+        // trap: CameraModeScreen's own _loadStatus() re-confirms pairing
+        // with the server the moment it opens, and clears this flag if
+        // the server says otherwise (camera_mode_state.dart) — so a
+        // stale local flag from an unpair that happened on another
+        // session/device can't strand this phone in camera mode forever.
+        final cameraModeActive = await isCameraModeActive();
+        // Bug fix (flutter analyze, use_build_context_synchronously): the
+        // await just above is a real async gap this State can be
+        // unmounted across — same guard every other await-then-context
+        // call in this method already uses (see _minimumDisplayCompleter
+        // above).
+        if (!mounted) return;
+        if (cameraModeActive) {
+          context.go('/dependent/camera-mode', extra: user.userId);
+        } else {
+          context.go('/dependent');
+        }
       }
       // Bug fix (F-24, Sarim's 9 Nov report): applies a cold-start
       // notification tap only now, AFTER the context.go(...) above has
