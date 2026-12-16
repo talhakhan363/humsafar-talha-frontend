@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -232,12 +233,22 @@ class _MyBandScreenState extends ConsumerState<MyBandScreen> {
           label: Text(l10n.liveReadingsButtonLabel),
         ),
         const SizedBox(height: 12),
-        ElevatedButton.icon(
-          onPressed: _isActing ? null : _generateDemoData,
-          icon: const Icon(Icons.auto_awesome),
-          label: Text(l10n.generateDemoDataButtonLabel),
-        ),
-        const SizedBox(height: 12),
+        // (NEW-4 fix, Sarim's design answer, 16 Dec): the real band
+        // purchase (Task 5.5) now exists, so this debug-only convenience
+        // shouldn't be in front of real users in a release build — it
+        // only ever existed to unblock this screen before the purchase,
+        // per this file's own class doc comment. `kDebugMode` rather than
+        // a server flag: this is a build-time developer convenience, not
+        // a per-account or per-environment setting, so there's nothing
+        // for the server to tell the app about.
+        if (kDebugMode) ...[
+          ElevatedButton.icon(
+            onPressed: _isActing ? null : _generateDemoData,
+            icon: const Icon(Icons.auto_awesome),
+            label: Text(l10n.generateDemoDataButtonLabel),
+          ),
+          const SizedBox(height: 12),
+        ],
         OutlinedButton.icon(
           onPressed: _isActing ? null : _unpair,
           icon: const Icon(Icons.link_off),
