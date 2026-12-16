@@ -351,6 +351,29 @@ class PushService {
             autoCancel: isCall,
             sound: _criticalChannelSound,
             timeoutAfter: timeoutAfter?.inMilliseconds,
+            // Bug fix (N-24 investigation, 16 Dec): Abdullah confirmed the
+            // backend sends exactly one push for remote_alarm/incoming_call
+            // (data-only, one `ok` in the Render log) — so a device
+            // sounding/showing this twice is purely client-side.
+            // `firebaseMessagingBackgroundHandler` (the background-isolate
+            // path, below in this same file) calls `.show()` with this
+            // exact same id-hashing logic for the exact same two types; a
+            // known firebase_messaging/FCM timing quirk can hand one
+            // message to BOTH the background handler and this foreground
+            // `onMessage` listener when it arrives right around an app
+            // state transition (screen unlock, backgrounded <->
+            // foregrounded). Without `onlyAlertOnce`, Android re-alerts
+            // (replays sound/vibration, and can re-fire the full-screen
+            // intent) on every `.show()` call for a given notification id,
+            // even though the same hash already collapses both calls onto
+            // one tray entry — matching Sarim's exact report ("two
+            // notifications, different sounds/timing") for what is
+            // structurally one event. This makes a second `.show()` for
+            // the same id a silent content update instead of a second
+            // alert. Flagged as a hypothesis fix, not confirmed — there's
+            // no way to reproduce the real foreground/background race from
+            // here; needs a real-device retest.
+            onlyAlertOnce: true,
           ),
         ),
         payload: jsonEncode(message.data),
@@ -682,6 +705,11 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
         // missed on the first pass; `_alarmTimeoutDuration` stays
         // `Duration?` since that reads clearly at its own call site above.
         timeoutAfter: timeoutAfter?.inMilliseconds,
+        // Bug fix (N-24 investigation, 16 Dec): see
+        // _showForegroundNotification's matching `onlyAlertOnce` comment —
+        // same fix here, the other of the two code paths that can both
+        // end up calling `.show()` with this same id for one real push.
+        onlyAlertOnce: true,
       ),
     ),
     // Bug fix (F-13/F-24/F-29, Sarim's 24 Nov + 1.9.5 retests): without a
