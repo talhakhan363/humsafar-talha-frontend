@@ -1018,6 +1018,8 @@
   "bandScanningMessage": "Scanning for your Humsafar Band…",
   "bandScanTimeoutMessage": "Couldn't find a nearby Humsafar Band. Make sure it's turned on and close to your phone, or enter its address below.",
   "bandBluetoothOffMessage": "Bluetooth is turned off. Turn it on, then tap Scan again.",
+  "liveBandBlockedByCameraModeMessage": "This phone is acting as a camera right now, so it can't also run a live band session.",
+  "cameraModeRecordingClipStatus": "Recording a clip for your Guardian…",
   "bandTapToConnectHint": "Tap to connect",
   "bandScanAgainLinkLabel": "Not your band? Scan again",
   "bandEnterManuallyLinkLabel": "Enter the address manually instead",

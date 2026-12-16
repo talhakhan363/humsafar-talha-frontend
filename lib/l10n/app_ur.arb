@@ -752,6 +752,8 @@
   "bandScanningMessage": "آپ کا ہمسفر بینڈ تلاش کیا جا رہا ہے…",
   "bandScanTimeoutMessage": "قریب میں ہمسفر بینڈ نہیں ملا۔ یقینی بنائیں کہ یہ آن ہے اور آپ کے فون کے قریب ہے، یا نیچے اس کا ایڈریس خود درج کریں۔",
   "bandBluetoothOffMessage": "بلوٹوتھ بند ہے۔ اسے آن کریں، پھر دوبارہ اسکین پر ٹیپ کریں۔",
+  "liveBandBlockedByCameraModeMessage": "یہ فون ابھی کیمرے کے طور پر کام کر رہا ہے، اس لیے یہ لائیو بینڈ سیشن نہیں چلا سکتا۔",
+  "cameraModeRecordingClipStatus": "آپ کے سرپرست کے لیے کلپ ریکارڈ کیا جا رہا ہے…",
   "bandTapToConnectHint": "جڑنے کے لیے ٹیپ کریں",
   "bandScanAgainLinkLabel": "یہ آپ کا بینڈ نہیں؟ دوبارہ اسکین کریں",
   "bandEnterManuallyLinkLabel": "ایڈریس خود درج کریں",

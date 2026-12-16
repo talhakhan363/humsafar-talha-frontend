@@ -4532,6 +4532,18 @@ abstract class AppLocalizations {
   /// **'Bluetooth is turned off. Turn it on, then tap Scan again.'**
   String get bandBluetoothOffMessage;
 
+  /// No description provided for @liveBandBlockedByCameraModeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone is acting as a camera right now, so it can\'t also run a live band session.'**
+  String get liveBandBlockedByCameraModeMessage;
+
+  /// No description provided for @cameraModeRecordingClipStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording a clip for your Guardian…'**
+  String get cameraModeRecordingClipStatus;
+
   /// No description provided for @bandTapToConnectHint.
   ///
   /// In en, this message translates to:

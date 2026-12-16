@@ -2465,6 +2465,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Bluetooth is turned off. Turn it on, then tap Scan again.';
 
   @override
+  String get liveBandBlockedByCameraModeMessage =>
+      'This phone is acting as a camera right now, so it can\'t also run a live band session.';
+
+  @override
+  String get cameraModeRecordingClipStatus =>
+      'Recording a clip for your Guardian…';
+
+  @override
   String get bandTapToConnectHint => 'Tap to connect';
 
   @override

@@ -2476,6 +2476,14 @@ class AppLocalizationsUr extends AppLocalizations {
       'بلوٹوتھ بند ہے۔ اسے آن کریں، پھر دوبارہ اسکین پر ٹیپ کریں۔';
 
   @override
+  String get liveBandBlockedByCameraModeMessage =>
+      'یہ فون ابھی کیمرے کے طور پر کام کر رہا ہے، اس لیے یہ لائیو بینڈ سیشن نہیں چلا سکتا۔';
+
+  @override
+  String get cameraModeRecordingClipStatus =>
+      'آپ کے سرپرست کے لیے کلپ ریکارڈ کیا جا رہا ہے…';
+
+  @override
   String get bandTapToConnectHint => 'جڑنے کے لیے ٹیپ کریں';
 
   @override
