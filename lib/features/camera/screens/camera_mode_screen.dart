@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/camera_mode_state.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
@@ -41,28 +43,18 @@ import '../../../shared/widgets/language_switch_button.dart';
 ///    watching.
 ///
 /// **Named, not hidden: this screen does NOT yet publish real video.**
-/// `camera_contract.md` says video goes through "a hosted video room
-/// (same provider as calls)" — ZegoCloud — but actually publishing a
-/// stream from here needs one more decision this session flagged rather
-/// than guessed: `zego_uikit_prebuilt_call` (already in this app, pinned
-/// 4.24.5) and the raw `zego_express_engine` SDK share one underlying
-/// native engine, and ZegoCloud's own Call Kit docs warn against a
-/// second app-created engine instance alongside the prebuilt kit
-/// (calling `createEngineWithProfile`/`loginRoom` directly isn't
-/// supported once the Call UIKit is also in the app) — while
-/// `zego_uikit_prebuilt_live_streaming` (a separate, sibling prebuilt
-/// kit built for exactly this host/audience shape) looks like the
-/// safer fit, but its own quick-start uses one `liveID` field where
-/// `camera_contract.md`'s `join` gives a *pair* of ids (`room_id` AND
-/// `stream_id`) — worth confirming with Abdullah which client shape his
-/// contract was actually built against before adding either package,
-/// rather than risking the already-working call feature or building
-/// against the wrong one. Until that's confirmed, this screen is
-/// exactly what Task 6.9's `CameraScreen` already shipped as on the
-/// Guardian side for the same reason: the full real lifecycle (pairing,
-/// adaptive heartbeat, should_publish/viewers_now state, unpairing),
-/// with the video send itself named as the one remaining step rather
-/// than faked.
+/// Abdullah's 16 Dec roadmap resolved the open question this doc comment
+/// used to flag (which Zego client to add alongside the already-pinned
+/// `zego_uikit_prebuilt_call`): publish via the raw **Zego Express
+/// Engine** SDK, explicitly *not* `zego_uikit_prebuilt_live_streaming`.
+/// Not yet wired here — Talha's own task list treats the actual publish
+/// call as the one step that needs live Zego keys to test against (not
+/// live yet), so everything else in this screen's real lifecycle
+/// (pairing, adaptive heartbeat, should_publish/viewers_now state,
+/// unpairing) is built and real; the video send itself stays the one
+/// remaining, named step rather than faked. This screen is exactly what
+/// Task 6.9's `CameraScreen` already shipped as on the Guardian side for
+/// the same reason.
 ///
 /// Not automated-tested as a full screen — same category as
 /// `camera_screen.dart` and `dependent_home_screen.dart`: this one also
@@ -108,6 +100,10 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
   void dispose() {
     _heartbeatTimer?.cancel();
     _nameController.dispose();
+    // (Task 6.10 fix) release the screen-on lock whenever this screen
+    // itself goes away, regardless of why — leaving it held past the
+    // screen's own lifetime would keep the phone awake for no reason.
+    unawaited(WakelockPlus.disable());
     super.dispose();
   }
 
@@ -125,7 +121,14 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
         _isPaired = paired;
         _isLoadingStatus = false;
       });
-      if (paired) _scheduleHeartbeat(Duration.zero);
+      // (Task 6.10 fix) reopening this screen on an already-paired phone
+      // (app restart, screen re-entry) must re-apply both effects, not
+      // just the first time `_pair()` itself runs.
+      unawaited(setCameraModeActive(paired));
+      if (paired) {
+        unawaited(WakelockPlus.enable());
+        _scheduleHeartbeat(Duration.zero);
+      }
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -151,7 +154,13 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
         _isPaired = true;
         _isPairing = false;
       });
+      // (Task 6.10 fix) see camera_mode_state.dart's doc comment — must
+      // be set the moment pairing actually succeeds, not only on the
+      // next `_loadStatus()` re-check.
+      unawaited(setCameraModeActive(true));
+      unawaited(WakelockPlus.enable());
       _scheduleHeartbeat(Duration.zero);
+      unawaited(_ensureExitPinIsSet());
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -159,6 +168,101 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
         _pairError = e.message;
       });
     }
+  }
+
+  /// (Task 6.10 — "leaving camera mode requires a PIN", Abdullah's 16 Dec
+  /// spec) Prompts to set a PIN right after a successful pairing, if this
+  /// phone doesn't already have one (a fresh pairing, or one from before
+  /// this fix shipped). An accident guard, not a security boundary — see
+  /// camera_mode_state.dart's doc comment.
+  Future<void> _ensureExitPinIsSet() async {
+    final existing = await readCameraModeExitPin();
+    if (existing != null || !mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    String? chosenPin;
+    while (chosenPin == null && mounted) {
+      final controller = TextEditingController();
+      final entered = await showDialog<String>(
+        context: context,
+        barrierDismissible: false,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.cameraModeSetPinTitle),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            obscureText: true,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            decoration: InputDecoration(hintText: l10n.cameraModePinFieldHint),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: Text(l10n.cameraModeSetPinButton),
+            ),
+          ],
+        ),
+      );
+      if (entered != null && entered.length == 4 && int.tryParse(entered) != null) {
+        chosenPin = entered;
+      }
+      // A cancelled/invalid entry just re-shows the same dialog — this is
+      // deliberately not skippable (exactly the point of the PIN), same
+      // "not skippable" reasoning as the stop-confirm dialog below.
+    }
+    if (chosenPin != null) await setCameraModeExitPin(chosenPin);
+  }
+
+  /// (Task 6.10 fix) Required before `_confirmAndUnpair` actually calls
+  /// the unpair API — see camera_mode_state.dart's doc comment. Returns
+  /// false (and shows an inline error) on a wrong PIN rather than
+  /// throwing, so a mistyped PIN just means "try again," not a crash.
+  Future<bool> _promptForExitPin() async {
+    final correctPin = await readCameraModeExitPin();
+    // No PIN stored at all (shouldn't happen once _ensureExitPinIsSet has
+    // run, but a phone paired before this fix shipped has no PIN yet) —
+    // nothing to check against, so don't block the exit on a PIN that was
+    // never actually set.
+    if (correctPin == null || !mounted) return true;
+    final l10n = AppLocalizations.of(context)!;
+    final controller = TextEditingController();
+    String? error;
+    return await showDialog<bool>(
+          context: context,
+          builder: (dialogContext) => StatefulBuilder(
+            builder: (dialogContext, setDialogState) => AlertDialog(
+              title: Text(l10n.cameraModeEnterPinTitle),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 4,
+                    decoration: InputDecoration(hintText: l10n.cameraModePinFieldHint),
+                  ),
+                  if (error != null) Text(error!, style: const TextStyle(color: HumsafarColors.warning)),
+                ],
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: Text(l10n.cancelButton)),
+                TextButton(
+                  onPressed: () {
+                    if (controller.text.trim() == correctPin) {
+                      Navigator.of(dialogContext).pop(true);
+                    } else {
+                      setDialogState(() => error = l10n.cameraModeWrongPinError);
+                    }
+                  },
+                  child: Text(l10n.cameraModeStopButton),
+                ),
+              ],
+            ),
+          ),
+        ) ??
+        false;
   }
 
   void _scheduleHeartbeat(Duration delay) {
@@ -211,6 +315,10 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
       ),
     );
     if (confirmed != true) return;
+    // (Task 6.10 fix) the PIN check, not just the plain confirm above —
+    // see _promptForExitPin's own doc comment.
+    final pinOk = await _promptForExitPin();
+    if (!pinOk || !mounted) return;
     setState(() => _isUnpairing = true);
     try {
       await ref.read(apiClientProvider).delete('/dependents/${widget.dependentId}/camera');
@@ -220,6 +328,13 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
       // server still thinks this phone is paired.
     } finally {
       _heartbeatTimer?.cancel();
+      // (Task 6.10 fix) this phone is no longer acting as a camera —
+      // release everything camera-mode-only, regardless of whether the
+      // delete call above actually succeeded (see the ApiException
+      // comment just above: leaving either way).
+      unawaited(setCameraModeActive(false));
+      unawaited(WakelockPlus.disable());
+      unawaited(clearCameraModeExitPin());
       if (mounted) {
         setState(() {
           _isPaired = false;

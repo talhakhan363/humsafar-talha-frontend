@@ -2141,6 +2141,21 @@ class AppLocalizationsUr extends AppLocalizations {
       'جب تک یہ فون کیمرے کا کام کر رہا ہے، اس اسکرین کو کھلا رکھیں۔';
 
   @override
+  String get cameraModeSetPinTitle => 'اس کیمرے کے لیے پن سیٹ کریں';
+
+  @override
+  String get cameraModePinFieldHint => '4 ہندسوں کا پن';
+
+  @override
+  String get cameraModeSetPinButton => 'پن سیٹ کریں';
+
+  @override
+  String get cameraModeEnterPinTitle => 'کیمرہ موڈ بند کرنے کے لیے پن درج کریں';
+
+  @override
+  String get cameraModeWrongPinError => 'غلط پن۔ دوبارہ کوشش کریں۔';
+
+  @override
   String get analyticsButtonLabel => 'تجزیہ';
 
   @override

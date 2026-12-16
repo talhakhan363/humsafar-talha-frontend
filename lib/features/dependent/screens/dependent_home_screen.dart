@@ -14,6 +14,7 @@ import '../../../core/location/device_location_source.dart';
 import '../../../core/location/location_polling_service.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/camera_mode_state.dart';
 import '../../../core/platform/secure_screen.dart';
 import '../../../core/push/push_service.dart' show forgetRememberedRemoteAlarmId, readLastRememberedRemoteAlarmId;
 // providers.dart (above) also carries authRepositoryProvider, used by
@@ -170,6 +171,14 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
   Future<void> _startLocationSharing() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
+    // (Task 6.10 fix, Abdullah's 16 Dec camera-mode requirement) — see
+    // camera_mode_state.dart's doc comment for why this specific check
+    // exists: this phone must not send its own location once it's acting
+    // as this Dependent's camera, or it overwrites Ammi's real location.
+    if (await isCameraModeActive()) {
+      _locationService?.stop();
+      return;
+    }
     _locationService ??= LocationPollingService(apiClient: ref.read(apiClientProvider), dependentId: user.userId);
     final status = await _locationService!.start();
     if (!mounted) return;

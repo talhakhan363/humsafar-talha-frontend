@@ -313,6 +313,20 @@ dependencies:
   # `flutter analyze` disagrees, send the real error.
   permission_handler: ^12.0.3
 
+  # Task 6.10 (Abdullah's 16 Dec spec): "screen stays on, app stays
+  # foreground" while this phone is acting as a Dependent's camera —
+  # otherwise Android's own screen timeout turns the display off a minute
+  # or two in and the camera phone goes dark/locked on its own.
+  # wakelock_plus (the maintained successor to the now-discontinued
+  # `wakelock` package) is the standard Flutter way to hold that —
+  # handles the Android `FLAG_KEEP_SCREEN_ON`/WAKE_LOCK wiring itself, no
+  # manual AndroidManifest permission needed. Version unverified against
+  # a real `flutter pub get` on Talha's installed Flutter/Dart — same
+  # named risk as every other first-use pin in this file (google_fonts,
+  # fl_chart, zego_uikit_prebuilt_call above); if this line fails to
+  # resolve, send the real error and an adjusted pin is a quick follow-up.
+  wakelock_plus: ^1.2.8
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -903,6 +903,11 @@
   "cameraModeStopConfirmTitle": "Stop camera mode?",
   "cameraModeStopConfirmBody": "This phone will stop being paired as a camera. Any Guardian currently watching will be disconnected.",
   "cameraModeKeepOpenHint": "Keep this screen open while this phone is acting as the camera.",
+  "cameraModeSetPinTitle": "Set a PIN for this camera",
+  "cameraModePinFieldHint": "4-digit PIN",
+  "cameraModeSetPinButton": "Set PIN",
+  "cameraModeEnterPinTitle": "Enter PIN to stop camera mode",
+  "cameraModeWrongPinError": "Wrong PIN. Try again.",
 
   "analyticsButtonLabel": "Analytics",
   "analyticsScreenTitle": "Analytics",

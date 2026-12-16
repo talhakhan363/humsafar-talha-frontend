@@ -2132,6 +2132,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep this screen open while this phone is acting as the camera.';
 
   @override
+  String get cameraModeSetPinTitle => 'Set a PIN for this camera';
+
+  @override
+  String get cameraModePinFieldHint => '4-digit PIN';
+
+  @override
+  String get cameraModeSetPinButton => 'Set PIN';
+
+  @override
+  String get cameraModeEnterPinTitle => 'Enter PIN to stop camera mode';
+
+  @override
+  String get cameraModeWrongPinError => 'Wrong PIN. Try again.';
+
+  @override
   String get analyticsButtonLabel => 'Analytics';
 
   @override

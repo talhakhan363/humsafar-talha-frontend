@@ -3920,6 +3920,36 @@ abstract class AppLocalizations {
   /// **'Keep this screen open while this phone is acting as the camera.'**
   String get cameraModeKeepOpenHint;
 
+  /// No description provided for @cameraModeSetPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a PIN for this camera'**
+  String get cameraModeSetPinTitle;
+
+  /// No description provided for @cameraModePinFieldHint.
+  ///
+  /// In en, this message translates to:
+  /// **'4-digit PIN'**
+  String get cameraModePinFieldHint;
+
+  /// No description provided for @cameraModeSetPinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set PIN'**
+  String get cameraModeSetPinButton;
+
+  /// No description provided for @cameraModeEnterPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN to stop camera mode'**
+  String get cameraModeEnterPinTitle;
+
+  /// No description provided for @cameraModeWrongPinError.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Try again.'**
+  String get cameraModeWrongPinError;
+
   /// No description provided for @analyticsButtonLabel.
   ///
   /// In en, this message translates to:
