@@ -6,6 +6,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/camera_mode_state.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../core/wearable/ble_band_service.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
@@ -80,6 +81,21 @@ class _LiveBandScreenState extends ConsumerState<LiveBandScreen> {
   Future<void> _connect() async {
     if (!mounted) return;
     setState(() => _errorCode = null);
+    // (Task 6.10 fix, Abdullah's 16 Dec camera-mode requirement) — see
+    // camera_mode_state.dart's doc comment. A spare phone acting as a
+    // Dependent's camera shouldn't also be running a live band session
+    // (this screen is reached from the normal Dependent flows, not from
+    // camera mode itself, but nothing stops someone from navigating here
+    // on the camera phone too — same defense-in-depth reasoning as
+    // DependentHomeScreen's location gate).
+    if (await isCameraModeActive()) {
+      if (!mounted) return;
+      setState(() {
+        _phase = BandConnectionPhase.error;
+        _errorCode = 'camera_mode_active';
+      });
+      return;
+    }
     final granted = await _service.requestPermissions();
     if (!mounted) return;
     if (!granted) {
@@ -323,6 +339,8 @@ class _LiveBandScreenState extends ConsumerState<LiveBandScreen> {
         return l10n.liveBandNotFoundMessage;
       case 'bluetooth_off':
         return l10n.bandBluetoothOffMessage;
+      case 'camera_mode_active':
+        return l10n.liveBandBlockedByCameraModeMessage;
       default:
         return l10n.liveBandConnectFailedMessage;
     }

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../network/api_exception.dart';
 import '../network/providers.dart';
+import '../platform/camera_mode_state.dart';
 import '../router/app_router.dart';
 
 /// Task 3.14 — the Firebase Cloud Messaging client, grounded in
@@ -301,6 +302,14 @@ class PushService {
     }
     final isAlarmOrCall = type == 'remote_alarm' || type == 'incoming_call';
     if (isAlarmOrCall) {
+      // (Task 6.10 fix, Abdullah's 16 Dec camera-mode requirement) — see
+      // camera_mode_state.dart's doc comment. This phone is acting as a
+      // Dependent's camera right now, not as the Dependent's own
+      // everyday phone — Ammi isn't the one holding it, so a full-screen
+      // alarm/call takeover here would just be noise (and would cover
+      // the camera-mode screen itself). The real Dependent's own phone
+      // (where this flag is false) still gets the real thing normally.
+      if (await isCameraModeActive()) return;
       final context = rootNavigatorKey.currentContext;
       if (context != null && context.mounted) {
         final alreadyThere = type == 'remote_alarm'
@@ -628,6 +637,9 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     return;
   }
   if (type != 'remote_alarm' && type != 'incoming_call') return;
+  // (Task 6.10 fix) see _showForegroundNotification's matching comment —
+  // same fix, background/terminated path.
+  if (await isCameraModeActive()) return;
   final isCall = type == 'incoming_call';
 
   final title = message.notification?.title ??
