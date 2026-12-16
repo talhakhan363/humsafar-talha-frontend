@@ -29,6 +29,13 @@ const _kAllowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
 /// `_clientId` — one random id for the whole add attempt, reused if
 /// the person retries after a network failure, per the contract's safe
 /// retry rule.
+///
+/// UI-30 (Sarim's 11 Dec Design-vs-App report, debug-apk-1.9.8): "Add
+/// record helper text and chips" — the category chips already existed;
+/// what was missing was any explanatory text under the category picker,
+/// title, notes and file-attach controls. Added as plain `helperText`
+/// on each field, the same InputDecoration property register_screen.dart
+/// already uses for its invite-code field, rather than a new pattern.
 class AddRecordScreen extends ConsumerStatefulWidget {
   const AddRecordScreen({super.key, required this.dependentId, this.existing});
 
@@ -299,6 +306,9 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).viewPadding.bottom),
         children: [
           Text(l10n.recordCategoryFieldLabel, style: Theme.of(context).textTheme.bodyMedium),
+          const SizedBox(height: 4),
+          Text(l10n.recordCategoryHelperText, style: Theme.of(context).textTheme.bodySmall),
+          const SizedBox(height: 8),
           Wrap(
             spacing: 8,
             // (P-11 fix) see _visibleCategories's own doc comment.
@@ -313,7 +323,10 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
             }).toList(),
           ),
           const SizedBox(height: 16),
-          TextField(controller: _titleController, decoration: InputDecoration(labelText: l10n.recordTitleFieldLabel)),
+          TextField(
+            controller: _titleController,
+            decoration: InputDecoration(labelText: l10n.recordTitleFieldLabel, helperText: l10n.recordTitleHelperText),
+          ),
           const SizedBox(height: 12),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -324,7 +337,7 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
           const SizedBox(height: 12),
           TextField(
             controller: _notesController,
-            decoration: InputDecoration(labelText: l10n.recordNotesFieldLabel),
+            decoration: InputDecoration(labelText: l10n.recordNotesFieldLabel, helperText: l10n.recordNotesHelperText),
             maxLines: 4,
           ),
           if (!_isEdit) ...[
@@ -349,6 +362,8 @@ class _AddRecordScreenState extends ConsumerState<AddRecordScreen> with SecureSc
                 ),
               ],
             ),
+            const SizedBox(height: 4),
+            Text(l10n.attachFileHelperText, style: Theme.of(context).textTheme.bodySmall),
             // Bug fix (P-09, Sarim's 1.9.7 retest: "no way to remove a
             // wrongly attached file before saving"): once a file was
             // picked/photographed, there was no way back short of

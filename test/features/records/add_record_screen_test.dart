@@ -40,14 +40,38 @@ List<GoRoute> _hostedRoutes({Map<String, dynamic>? existing}) => [
 Finder _outlinedButtonWithText(String text) =>
     find.ancestor(of: find.text(text), matching: find.byWidgetPredicate((widget) => widget is OutlinedButton));
 
+// UI-30 fix (11 Dec Design-vs-App report) added helper text under the
+// category chips, Title, Notes and the file-attach row — enough extra
+// height that the Save button can land just past the default 800x600
+// test surface, so a plain `tester.tap()` misses it (a real device just
+// scrolls; the test harness doesn't move the viewport on its own).
+// `ensureVisible` scrolls the ListView first, same as a real finger would.
+Future<void> _tapSave(WidgetTester tester) async {
+  final saveButton = find.widgetWithText(ElevatedButton, 'Save');
+  // TC-5.6-13 fix: with a file attached, the extra filename/size/remove
+  // row pushes Save far enough down that it isn't built yet at all (past
+  // the ListView's cache extent), not just visually cut off — plain
+  // `ensureVisible` needs the element to already exist and threw "Bad
+  // state: No element" here. `dragUntilVisible` drags first until the
+  // finder actually resolves to something, then scrolls it fully into
+  // view, so it covers both the "built but cut off" and "not built yet"
+  // cases without needing two different calls depending on which test.
+  // `find.byType(Scrollable)` is ambiguous here — the TextFields' own
+  // internal EditableText scrollables match too, 3 total. The screen's
+  // one actual ListView is the thing we want to drag.
+  await tester.dragUntilVisible(saveButton, find.byType(ListView), const Offset(0, -300));
+  await tester.pumpAndSettle();
+  await tester.tap(saveButton);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('TC-5.6-09: empty title blocks Save with an inline error, no POST', (tester) async {
     final fakeClient = FakeApiClient();
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/add-record-under-test', routes: _routes()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester);
 
     expect(find.text('This field is required'), findsOneWidget);
     expect(fakeClient.postCalls, 0);
@@ -59,8 +83,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Checkup notes');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester);
 
     expect(find.text('Add a file or some notes before saving.'), findsOneWidget);
     expect(fakeClient.postCalls, 0);
@@ -73,8 +96,7 @@ void main() {
 
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Checkup notes');
     await tester.enterText(find.widgetWithText(TextField, 'Notes'), 'Felt fine, BP normal.');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester);
 
     expect(fakeClient.postCalls, 1);
     expect(fakeClient.lastPostPath, '/dependents/dep-1/records');
@@ -119,8 +141,7 @@ void main() {
     expect(find.text('scan.pdf'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'Scan');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester);
 
     expect(fakeClient.postCalls, 1);
     final formData = fakeClient.lastPostData as FormData;
@@ -146,8 +167,7 @@ void main() {
     expect(find.text('Edit Record'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Title'), 'New title');
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Save'));
-    await tester.pumpAndSettle();
+    await _tapSave(tester);
 
     expect(fakeClient.patchCalls, 1);
     expect(fakeClient.lastPatchPath, '/dependents/dep-1/records/rec-9');
