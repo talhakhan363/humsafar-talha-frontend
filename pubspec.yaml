@@ -327,6 +327,20 @@ dependencies:
   # resolve, send the real error and an adjusted pin is a quick follow-up.
   wakelock_plus: ^1.2.8
 
+  # Task 6.10 (Abdullah's 16 Dec spec, step 6): records the 20-second clip
+  # a heartbeat response flags, for upload to
+  # `POST /dependents/{id}/camera/clips/{clip_id}`. This is the
+  # official Flutter community `camera` plugin (plugins.flutter.dev's own
+  # federated-plugin package, not a third-party clone) — CAMERA/
+  # RECORD_AUDIO are already declared in AndroidManifest.xml (zego_uikit_
+  # prebuilt_call already needs both for video calls), so no manifest
+  # change should be needed on top of this line. Version unverified
+  # against a real `flutter pub get` on Talha's installed Flutter/Dart —
+  # same named risk as every other first-use pin in this file; if this
+  # line fails to resolve, send the real error and an adjusted pin is a
+  # quick follow-up.
+  camera: ^0.11.0+2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:camera/camera.dart';
+import 'package:dio/dio.dart' show FormData, MultipartFile;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/network/api_exception.dart';
@@ -89,6 +92,11 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
   int? _viewerCount;
   bool _clipRequestPending = false;
   String? _heartbeatError;
+
+  // (Task 6.10 — clip record+upload)
+  bool _isRecordingClip = false;
+  String? _lastHandledClipId;
+  String? _clipError;
 
   @override
   void initState() {
@@ -287,17 +295,90 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
       if (!mounted) return;
       final data = response.data ?? const {};
       final nextPollS = data['next_poll_s'] as int?;
+      // Named guess, not read from camera_contract.md (not in this repo)
+      // — see _recordAndUploadClip's own doc comment.
+      final clipData = data['clip'] as Map<String, dynamic>?;
+      final clipId = clipData?['clip_id'] as String?;
       setState(() {
         _shouldPublish = (data['should_publish'] as bool?) ?? false;
         _viewerCount = data['viewers_now'] as int?;
-        _clipRequestPending = data['clip'] != null;
+        _clipRequestPending = clipData != null;
         _heartbeatError = null;
       });
+      // (Task 6.10 fix) a new clip request this phone hasn't already
+      // handled, and not already mid-recording for a previous one —
+      // `_lastHandledClipId` only updates on a confirmed successful
+      // upload (see below), so a failed attempt is retried on the next
+      // heartbeat rather than silently dropped.
+      if (clipId != null && clipId != _lastHandledClipId && !_isRecordingClip) {
+        unawaited(_recordAndUploadClip(clipId));
+      }
       _scheduleHeartbeat(nextPollS != null ? Duration(seconds: nextPollS) : _defaultPollInterval);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _heartbeatError = e.message);
       _scheduleHeartbeat(_defaultPollInterval);
+    }
+  }
+
+  /// (Task 6.10 — "clip upload via POST /dependents/{id}/camera/clips/
+  /// {clip_id}... when heartbeat flags a clip request", Abdullah's 16 Dec
+  /// spec, step 6) Records a 20-second video clip and uploads it.
+  ///
+  /// **Named, not hidden: the upload body shape below is a best guess,
+  /// not read from `camera_contract.md`.** That file isn't in this repo
+  /// (no `docs/` folder at all) to check against — and this exact kind of
+  /// guess has already caused two real, reported bugs in this feature
+  /// before (`camera_screen.dart`/`camera_clips_screen.dart`'s own
+  /// "Field-name fix" doc comments, both from building off a written
+  /// contract summary instead of the real file). Multipart with field
+  /// name `file` mirrors `add_record_screen.dart`'s own file upload — the
+  /// closest precedent in this app for "send a binary file to this
+  /// backend" — but `voice_recorder_sheet.dart`'s own upload uses a
+  /// DIFFERENT field name (`audio`) for a different content type, so this
+  /// is a plausible guess, not a safe one. Confirm the real shape against
+  /// `camera_contract.md` before trusting this against the real backend.
+  ///
+  /// Also unverified: the ≤30MB contract limit. `ResolutionPreset.medium`
+  /// for 20 seconds should land well under that on a phone camera, but
+  /// this doesn't measure the file and refuse/compress an oversized one —
+  /// a real-device check of the actual file size is still needed.
+  Future<void> _recordAndUploadClip(String clipId) async {
+    if (!mounted) return;
+    setState(() {
+      _isRecordingClip = true;
+      _clipError = null;
+    });
+    CameraController? controller;
+    try {
+      final cameraGranted = await Permission.camera.request();
+      final micGranted = await Permission.microphone.request();
+      if (!cameraGranted.isGranted || !micGranted.isGranted) {
+        throw Exception('Camera/microphone permission not granted.');
+      }
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) throw Exception('No camera available on this phone.');
+      controller = CameraController(cameras.first, ResolutionPreset.medium, enableAudio: true);
+      await controller.initialize();
+      await controller.startVideoRecording();
+      await Future.delayed(const Duration(seconds: 20));
+      final file = await controller.stopVideoRecording();
+      await controller.dispose();
+      controller = null;
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(file.path, filename: 'clip.mp4'),
+      });
+      await ref
+          .read(apiClientProvider)
+          .post('/dependents/${widget.dependentId}/camera/clips/$clipId', data: formData);
+      _lastHandledClipId = clipId;
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _clipError = e.message);
+    } catch (e) {
+      if (mounted) setState(() => _clipError = e.toString());
+    } finally {
+      await controller?.dispose();
+      if (mounted) setState(() => _isRecordingClip = false);
     }
   }
 
@@ -424,6 +505,13 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Text(_heartbeatError!, style: const TextStyle(color: HumsafarColors.warning)),
           ),
+        if (_clipError != null)
+          Container(
+            width: double.infinity,
+            color: HumsafarColors.warningTint,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            child: Text(_clipError!, style: const TextStyle(color: HumsafarColors.warning)),
+          ),
         Expanded(
           child: Container(
             width: double.infinity,
@@ -447,7 +535,12 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
                   const SizedBox(height: 12),
                   Text(l10n.cameraViewerCountLabel(_viewerCount!), style: const TextStyle(color: Colors.white)),
                 ],
-                if (_clipRequestPending) ...[
+                if (_isRecordingClip) ...[
+                  const SizedBox(height: 12),
+                  const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 20),
+                  const SizedBox(height: 4),
+                  Text(l10n.cameraModeRecordingClipStatus, style: const TextStyle(color: Colors.white70)),
+                ] else if (_clipRequestPending) ...[
                   const SizedBox(height: 12),
                   const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 20),
                 ],
