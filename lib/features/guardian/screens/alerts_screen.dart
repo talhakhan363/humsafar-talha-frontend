@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -82,6 +84,30 @@ Future<void> _writeGuardianNoticesClearedAtNow() async {
   await prefs.setString(_noticesClearedAtPrefsKey, DateTime.now().toUtc().toIso8601String());
 }
 
+/// (N-19 fix, part 2 — single-notice swipe-dismiss) Sarim's spec asked for
+/// both: "Clear all" (above) AND a swipe-to-dismiss on one notice at a
+/// time. The two are independent phone-local mechanisms, not one
+/// reimplemented in terms of the other, because a single dismiss has no
+/// sensible "before this time" meaning (the notices before and after it
+/// in the list must stay). Same phone-local, survives-logout,
+/// nothing-server-side reasoning as `_noticesClearedAtPrefsKey` — just
+/// keyed by `notification_id` (the same stable id `_acknowledge` already
+/// trusts) instead of a timestamp. Pruned against the server's own list on
+/// every load so this never grows forever: an id the server stops
+/// returning (old enough to fall out of its own retention) is dropped
+/// from here too, rather than silently accumulating dead ids.
+const _dismissedNoticeIdsPrefsKey = 'humsafar_guardian_dismissed_notice_ids';
+
+Future<Set<String>> _readDismissedNoticeIds() async {
+  final prefs = await SharedPreferences.getInstance();
+  return (prefs.getStringList(_dismissedNoticeIdsPrefsKey) ?? const <String>[]).toSet();
+}
+
+Future<void> _writeDismissedNoticeIds(Set<String> ids) async {
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setStringList(_dismissedNoticeIdsPrefsKey, ids.toList());
+}
+
 enum _AlertsTab { open, seen, notices }
 
 class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeoutMixin<AlertsScreen> {
@@ -147,16 +173,28 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeou
       // navigation round-trip, and re-reading here keeps a single source
       // of truth instead of two copies that could drift.
       final clearedAt = await _readGuardianNoticesClearedAt();
+      // (N-19 fix, part 2) same reasoning, for the per-notice dismiss set.
+      final dismissedIds = await _readDismissedNoticeIds();
       if (!mounted) return;
+      // Prune dismissed ids the server has already stopped returning
+      // entirely (its own retention aged them out) — keeps the stored set
+      // from growing forever. Written in the background; doesn't block
+      // this load.
+      final liveIds = notices.map((n) => n['notification_id'] as String?).whereType<String>().toSet();
+      final prunedDismissedIds = dismissedIds.intersection(liveIds);
+      if (prunedDismissedIds.length != dismissedIds.length) {
+        unawaited(_writeDismissedNoticeIds(prunedDismissedIds));
+      }
       setState(() {
         _open = items.where((n) => n['is_acknowledged'] != true).toList();
         _seen = items.where((n) => n['is_acknowledged'] == true).toList();
-        _notices = clearedAt == null
-            ? notices
-            : notices.where((n) {
-                final sentAt = DateTime.tryParse(n['sent_at'] as String? ?? '');
-                return sentAt == null || sentAt.isAfter(clearedAt);
-              }).toList();
+        _notices = notices.where((n) {
+          final id = n['notification_id'] as String?;
+          if (id != null && prunedDismissedIds.contains(id)) return false;
+          if (clearedAt == null) return true;
+          final sentAt = DateTime.tryParse(n['sent_at'] as String? ?? '');
+          return sentAt == null || sentAt.isAfter(clearedAt);
+        }).toList();
         _dependentNameById = {for (final d in dependents) d.dependentId: d.displayName};
       });
     } on ApiException catch (e) {
@@ -223,6 +261,20 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeou
       _notices = [];
       _isClearingNotices = false;
     });
+  }
+
+  /// (N-19 fix, part 2) Swipe-to-dismiss one notice. Removes it from the
+  /// list immediately (the swipe gesture already animated it away —
+  /// re-fetching here would just put it back until the next load), then
+  /// persists it so it stays gone across app restarts and screen
+  /// re-entries, same "phone preference, not an account one" reasoning as
+  /// `_clearAllNotices`. Notices tab only — Open/Seen rows are never
+  /// wrapped in a `Dismissible`, see `_buildBody`.
+  Future<void> _dismissNotice(String notificationId) async {
+    setState(() => _notices.removeWhere((n) => n['notification_id'] == notificationId));
+    final dismissed = await _readDismissedNoticeIds();
+    dismissed.add(notificationId);
+    await _writeDismissedNoticeIds(dismissed);
   }
 
   @override
@@ -338,13 +390,43 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> with SkeletonTimeou
               : ListView(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                   children: [
-                    ...rows.map((n) => _AlertCard(
-                          notification: n,
-                          dependentEmail: _dependentNameById[n['dependent_id']],
-                          showAckButton: _tab == _AlertsTab.open,
-                          isPending: _pendingAck.contains(n['notification_id']),
-                          onAcknowledge: () => _acknowledge(n),
-                        )),
+                    ...rows.map((n) {
+                      final card = _AlertCard(
+                        notification: n,
+                        dependentEmail: _dependentNameById[n['dependent_id']],
+                        showAckButton: _tab == _AlertsTab.open,
+                        isPending: _pendingAck.contains(n['notification_id']),
+                        onAcknowledge: () => _acknowledge(n),
+                      );
+                      // (N-19 fix, part 2) Notices tab only, per Sarim's
+                      // spec — Open/Seen rows stay plain, non-dismissible
+                      // cards. A row with no notification_id (shouldn't
+                      // happen per the contract, but this screen already
+                      // treats every field as possibly absent elsewhere)
+                      // falls back to the plain card rather than risk a
+                      // swipe nothing can actually persist.
+                      final id = n['notification_id'] as String?;
+                      if (_tab != _AlertsTab.notices || id == null) return card;
+                      return Dismissible(
+                        key: ValueKey(id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: HumsafarColors.warning,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Semantics(
+                            label: l10n.deleteButtonLabel,
+                            child: const Icon(Icons.delete_outline, color: Colors.white),
+                          ),
+                        ),
+                        onDismissed: (_) => _dismissNotice(id),
+                        child: card,
+                      );
+                    }),
                     if (_tab == _AlertsTab.open && _open.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       Card(
