@@ -278,6 +278,18 @@ abstract class AppLocalizations {
   /// **'Confirm Password'**
   String get confirmPasswordLabel;
 
+  /// No description provided for @showPasswordTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPasswordTooltip;
+
+  /// No description provided for @hidePasswordTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePasswordTooltip;
+
   /// No description provided for @registeringAsLabel.
   ///
   /// In en, this message translates to:
@@ -2702,6 +2714,12 @@ abstract class AppLocalizations {
   /// **'Attach File'**
   String get attachFileButtonLabel;
 
+  /// No description provided for @attachFileHelperText.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF, JPG or PNG, up to 10 MB.'**
+  String get attachFileHelperText;
+
   /// No description provided for @removeAttachedFileTooltip.
   ///
   /// In en, this message translates to:
@@ -3344,6 +3362,12 @@ abstract class AppLocalizations {
   /// **'Category'**
   String get recordCategoryFieldLabel;
 
+  /// No description provided for @recordCategoryHelperText.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose what kind of record this is.'**
+  String get recordCategoryHelperText;
+
   /// No description provided for @recordCategoryLabReport.
   ///
   /// In en, this message translates to:
@@ -3398,11 +3422,23 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get recordNotesFieldLabel;
 
+  /// No description provided for @recordNotesHelperText.
+  ///
+  /// In en, this message translates to:
+  /// **'Required if you\'re not attaching a file.'**
+  String get recordNotesHelperText;
+
   /// No description provided for @recordTitleFieldLabel.
   ///
   /// In en, this message translates to:
   /// **'Title'**
   String get recordTitleFieldLabel;
+
+  /// No description provided for @recordTitleHelperText.
+  ///
+  /// In en, this message translates to:
+  /// **'A short name you\'ll recognize later, e.g. \"Dr. Ahmed - blood test\".'**
+  String get recordTitleHelperText;
 
   /// No description provided for @recordValidationErrorMessage.
   ///
@@ -4465,6 +4501,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bluetooth is turned off. Turn it on, then tap Scan again.'**
   String get bandBluetoothOffMessage;
+
+  /// No description provided for @bandTapToConnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to connect'**
+  String get bandTapToConnectHint;
+
+  /// No description provided for @bandScanAgainLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Not your band? Scan again'**
+  String get bandScanAgainLinkLabel;
+
+  /// No description provided for @bandEnterManuallyLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address manually instead'**
+  String get bandEnterManuallyLinkLabel;
+
+  /// No description provided for @bandBackToScanLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan for my band instead'**
+  String get bandBackToScanLinkLabel;
 
   /// No description provided for @liveReadingsButtonLabel.
   ///
