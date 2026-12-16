@@ -32,6 +32,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isSubmitting = false;
+  // UI-28 (Sarim's 11 Dec Design-vs-App report, debug-apk-1.9.8): none of
+  // this app's password fields had a show/hide eye icon. Added here and on
+  // register_screen.dart/change_password_screen.dart.
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -177,8 +181,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _passwordController,
-                  obscureText: true,
-                  decoration: InputDecoration(labelText: l10n.passwordLabel),
+                  obscureText: _obscurePassword,
+                  decoration: InputDecoration(
+                    labelText: l10n.passwordLabel,
+                    suffixIcon: IconButton(
+                      icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      tooltip: _obscurePassword ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
+                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    ),
+                  ),
                   validator: (value) => (value == null || value.isEmpty) ? l10n.fieldRequiredError : null,
                 ),
                 const SizedBox(height: 24),

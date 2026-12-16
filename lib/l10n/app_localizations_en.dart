@@ -102,6 +102,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmPasswordLabel => 'Confirm Password';
 
   @override
+  String get showPasswordTooltip => 'Show password';
+
+  @override
+  String get hidePasswordTooltip => 'Hide password';
+
+  @override
   String get registeringAsLabel => 'Registering as';
 
   @override
@@ -1473,6 +1479,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attachFileButtonLabel => 'Attach File';
 
   @override
+  String get attachFileHelperText => 'PDF, JPG or PNG, up to 10 MB.';
+
+  @override
   String get removeAttachedFileTooltip => 'Remove attached file';
 
   @override
@@ -1818,6 +1827,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordCategoryFieldLabel => 'Category';
 
   @override
+  String get recordCategoryHelperText => 'Choose what kind of record this is.';
+
+  @override
   String get recordCategoryLabReport => 'Lab Report';
 
   @override
@@ -1847,7 +1859,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordNotesFieldLabel => 'Notes';
 
   @override
+  String get recordNotesHelperText =>
+      'Required if you\'re not attaching a file.';
+
+  @override
   String get recordTitleFieldLabel => 'Title';
+
+  @override
+  String get recordTitleHelperText =>
+      'A short name you\'ll recognize later, e.g. \"Dr. Ahmed - blood test\".';
 
   @override
   String get recordValidationErrorMessage =>
@@ -2428,6 +2448,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bandBluetoothOffMessage =>
       'Bluetooth is turned off. Turn it on, then tap Scan again.';
+
+  @override
+  String get bandTapToConnectHint => 'Tap to connect';
+
+  @override
+  String get bandScanAgainLinkLabel => 'Not your band? Scan again';
+
+  @override
+  String get bandEnterManuallyLinkLabel => 'Enter the address manually instead';
+
+  @override
+  String get bandBackToScanLinkLabel => 'Scan for my band instead';
 
   @override
   String get liveReadingsButtonLabel => 'Live Readings';

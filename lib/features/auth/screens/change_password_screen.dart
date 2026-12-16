@@ -25,11 +25,13 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// at all). If a Dependent-side entry point is ever added, the gate
 /// belongs there, not here.
 ///
-/// Named scope cut from mockup 30d: no password-visibility (eye icon)
-/// toggle — this app has no such toggle anywhere else either (register_
-/// screen.dart's password fields are plain `obscureText: true`), so this
-/// follows that existing convention rather than introducing a new pattern
-/// for one screen.
+/// UI-28 (Sarim's 11 Dec Design-vs-App report, debug-apk-1.9.8): added the
+/// password-visibility (eye icon) toggle to all three fields here, and to
+/// login_screen.dart/register_screen.dart. This supersedes the screen's
+/// earlier named scope cut (no toggle, to match the rest of the app, which
+/// also had none) — Sarim's report asked for it explicitly, and all auth
+/// screens now have it together, so the convention argument no longer
+/// applies.
 ///
 /// State handling (30e, exact per the contract's own table):
 /// - `200`: replace the stored access/refresh tokens with the new pair in
@@ -67,6 +69,11 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   String? _newFieldError;
   int _lockedOutSeconds = 0;
   Timer? _lockoutTimer;
+
+  // UI-28: show/hide eye icon for all three password fields.
+  bool _obscureCurrent = true;
+  bool _obscureNew = true;
+  bool _obscureConfirm = true;
 
   @override
   void dispose() {
@@ -200,10 +207,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _currentController,
-                  obscureText: true,
+                  obscureText: _obscureCurrent,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.lock_outline),
                     errorText: _currentFieldError,
+                    suffixIcon: IconButton(
+                      icon: Icon(_obscureCurrent ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      tooltip: _obscureCurrent ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
+                      onPressed: () => setState(() => _obscureCurrent = !_obscureCurrent),
+                    ),
                   ),
                   validator: (value) => (value == null || value.isEmpty) ? l10n.fieldRequiredError : null,
                   onChanged: (_) {
@@ -215,10 +227,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _newController,
-                  obscureText: true,
+                  obscureText: _obscureNew,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.lock_outline),
                     errorText: _newFieldError,
+                    suffixIcon: IconButton(
+                      icon: Icon(_obscureNew ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      tooltip: _obscureNew ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
+                      onPressed: () => setState(() => _obscureNew = !_obscureNew),
+                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) return l10n.fieldRequiredError;
@@ -249,8 +266,15 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _confirmController,
-                  obscureText: true,
-                  decoration: const InputDecoration(prefixIcon: Icon(Icons.lock_outline)),
+                  obscureText: _obscureConfirm,
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.lock_outline),
+                    suffixIcon: IconButton(
+                      icon: Icon(_obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                      tooltip: _obscureConfirm ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
+                      onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
+                    ),
+                  ),
                   validator: (value) => (value == null || value.isEmpty) ? l10n.fieldRequiredError : null,
                 ),
                 const SizedBox(height: 24),

@@ -49,6 +49,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _inviteTokenController = TextEditingController();
   late AppMode _selectedRole = widget.initialRole ?? AppMode.guardian;
   bool _isSubmitting = false;
+  // UI-28 (Sarim's 11 Dec Design-vs-App report, debug-apk-1.9.8): show/hide
+  // eye icon for both password fields, see login_screen.dart's own note.
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
 
   // Bug fix (Sarim's 23 Nov Privacy/Terms spec): the two tappable words in
   // the new consent line below the button. Built once and disposed in
@@ -306,8 +310,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _passwordController,
-                obscureText: true,
-                decoration: InputDecoration(labelText: l10n.passwordLabel),
+                obscureText: _obscurePassword,
+                decoration: InputDecoration(
+                  labelText: l10n.passwordLabel,
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    tooltip: _obscurePassword ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
+                    onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                  ),
+                ),
                 validator: (value) {
                   if (value == null || value.isEmpty) return l10n.fieldRequiredError;
                   if (value.length < 8) return l10n.passwordTooShortError;
@@ -320,8 +331,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _confirmPasswordController,
-                obscureText: true,
-                decoration: InputDecoration(labelText: l10n.confirmPasswordLabel),
+                obscureText: _obscureConfirmPassword,
+                decoration: InputDecoration(
+                  labelText: l10n.confirmPasswordLabel,
+                  suffixIcon: IconButton(
+                    icon: Icon(_obscureConfirmPassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                    tooltip: _obscureConfirmPassword ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
+                    onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+                  ),
+                ),
                 validator: (value) => value != _passwordController.text ? l10n.passwordsDoNotMatchError : null,
               ),
               const SizedBox(height: 16),

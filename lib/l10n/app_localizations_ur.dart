@@ -101,6 +101,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get confirmPasswordLabel => 'پاس ورڈ کی تصدیق کریں';
 
   @override
+  String get showPasswordTooltip => 'پاس ورڈ دکھائیں';
+
+  @override
+  String get hidePasswordTooltip => 'پاس ورڈ چھپائیں';
+
+  @override
   String get registeringAsLabel => 'بطور رجسٹر ہو رہے ہیں';
 
   @override
@@ -1487,6 +1493,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String get attachFileButtonLabel => 'فائل منسلک کریں';
 
   @override
+  String get attachFileHelperText =>
+      'پی ڈی ایف، جے پی جی یا پی این جی، 10 ایم بی تک۔';
+
+  @override
   String get removeAttachedFileTooltip => 'منسلک فائل ہٹائیں';
 
   @override
@@ -1828,6 +1838,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get recordCategoryFieldLabel => 'قسم';
 
   @override
+  String get recordCategoryHelperText => 'یہ ریکارڈ کس قسم کا ہے منتخب کریں۔';
+
+  @override
   String get recordCategoryLabReport => 'لیب رپورٹ';
 
   @override
@@ -1857,7 +1870,15 @@ class AppLocalizationsUr extends AppLocalizations {
   String get recordNotesFieldLabel => 'نوٹس';
 
   @override
+  String get recordNotesHelperText =>
+      'اگر فائل منسلک نہیں کر رہے تو یہ ضروری ہے۔';
+
+  @override
   String get recordTitleFieldLabel => 'عنوان';
+
+  @override
+  String get recordTitleHelperText =>
+      'ایک مختصر نام جو آپ بعد میں پہچان سکیں، مثلاً \"ڈاکٹر احمد - بلڈ ٹیسٹ\"۔';
 
   @override
   String get recordValidationErrorMessage =>
@@ -2438,6 +2459,18 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get bandBluetoothOffMessage =>
       'بلوٹوتھ بند ہے۔ اسے آن کریں، پھر دوبارہ اسکین پر ٹیپ کریں۔';
+
+  @override
+  String get bandTapToConnectHint => 'جڑنے کے لیے ٹیپ کریں';
+
+  @override
+  String get bandScanAgainLinkLabel => 'یہ آپ کا بینڈ نہیں؟ دوبارہ اسکین کریں';
+
+  @override
+  String get bandEnterManuallyLinkLabel => 'ایڈریس خود درج کریں';
+
+  @override
+  String get bandBackToScanLinkLabel => 'اس کے بجائے میرا بینڈ اسکین کریں';
 
   @override
   String get liveReadingsButtonLabel => 'لائیو ریڈنگز';
