@@ -16,11 +16,11 @@ import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/platform/camera_mode_state.dart';
 import '../../../core/platform/secure_screen.dart';
+import '../../../core/theme/humsafar_colors.dart';
 import '../../../core/push/push_service.dart' show forgetRememberedRemoteAlarmId, readLastRememberedRemoteAlarmId;
 // providers.dart (above) also carries authRepositoryProvider, used by
 // _logout below.
 import '../../../core/scheduling/schedule_helpers.dart';
-import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
 import '../../../shared/widgets/logout_confirmation_sheet.dart';
@@ -601,6 +601,44 @@ class _DependentHomeScreenState extends ConsumerState<DependentHomeScreen>
                 title: Text(l10n.cameraModeMenuLabel),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => context.push('/dependent/camera-mode', extra: user.userId),
+              ),
+              // Bug fix (NEW-5, Sarim's 14 Dec finding: "Dependent has no
+              // Change password, About or Close my account"): About and
+              // Close my account reuse the exact same generic screens/
+              // routes the Guardian's account menu already uses — neither
+              // screen has any Guardian-only assumption baked in
+              // (`CloseMyAccountScreen` just posts `/account/close` for
+              // whichever account is currently signed in, per
+              // `account_contract.md` Task 6.7; `AboutScreen` is static).
+              //
+              // Change password (17 Dec, Talha's explicit decision):
+              // `change_password_screen.dart`'s doc comment had recorded an
+              // earlier design note — "the Dependent has no password screen
+              // in My settings 32; a Guardian helps if the Dependent forgets
+              // it" — as the reason this was left out alongside the other
+              // two. Talha reviewed that note and explicitly chose to
+              // reverse it rather than leave the gap, so this row is added
+              // too; see that screen's own doc comment for the same update.
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.lock_outline),
+                title: Text(l10n.changePasswordScreenTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/account/change-password'),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.info_outline),
+                title: Text(l10n.aboutScreenTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/account/about'),
+              ),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.person_remove_outlined, color: HumsafarColors.danger),
+                title: Text(l10n.closeMyAccountButtonLabel, style: const TextStyle(color: HumsafarColors.danger)),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/account/close'),
               ),
               ListTile(
                 contentPadding: EdgeInsets.zero,

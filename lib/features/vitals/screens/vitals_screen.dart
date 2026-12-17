@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +27,13 @@ import '../../../shared/widgets/skeleton_loader.dart';
 // same name — that one correctly still excludes `heart_rate`, since the
 // contract reserves it for the band and refuses a manual entry for it.)
 const _allMetrics = ['blood_pressure', 'blood_sugar', 'spo2', 'temperature', 'heart_rate'];
+
+// UI-06 fix (17 Dec): the mockup promotes blood_pressure to its own hero
+// card with a trend chart (see _buildBloodPressureHero below) instead of
+// one tile among five equal ones — this is the remaining four for the
+// regular tile grid. `_allMetrics` is unchanged and still used by the
+// history filter chips further down this screen.
+const _secondaryMetrics = ['blood_sugar', 'spo2', 'temperature', 'heart_rate'];
 
 String metricLabel(AppLocalizations l10n, String metric) {
   switch (metric) {
@@ -105,11 +113,31 @@ String _valueLine(AppLocalizations l10n, Map<String, dynamic>? reading) {
 /// as `/messages`/`/records`): a Guardian opens it with a linked
 /// Dependent's id, the Dependent opens it with their own.
 ///
-/// **Named scope cut:** no charts/trend lines — `vitals_contract.md`
-/// itself says there is no high/low/normal judgement on screen, and a
-/// trend visualization is a design call nothing in this task's own
-/// wording ("vitals entry UI") asked for; flagged rather than built
-/// small, same reasoning as every other named cut this batch.
+/// **UI-06 design check (17 Dec, Talha's "build what Sarim's design
+/// has" decision) — reverses this class's own earlier scope cut:**
+/// this used to say "no charts/trend lines" here, reasoning that a
+/// trend visualization was a design call nothing in this task's own
+/// wording asked for. Compared live against `Humsafar_Design_26_
+/// Vitals_v0.3.png`, which does show one (a 7-day blood-pressure
+/// sparkline on a hero card) — and the concern that scope cut was
+/// really guarding against (a new dependency, a heavier screen) turned
+/// out not to apply: `fl_chart` is already a dependency
+/// (`analytics_screen.dart`, Task 7.3), so this reuses that, not a new
+/// one. Only blood_pressure gets the hero/chart treatment, matching
+/// the mockup; the other four metrics stay as equal tiles, same as
+/// before. Also added here for the same reason: the Today/7 days/30
+/// days range chips (`vitals_contract.md`'s own `from`/`to` query
+/// params — this screen just never sent them before) and the
+/// mockup's "Numbers only. Ask the doctor what they mean." note.
+///
+/// **Left alone, on purpose:** the mockup's full-width "+ Add reading"
+/// button and "Export vitals PDF" text link, in place of this screen's
+/// FloatingActionButton and AppBar share icon. Functionally identical
+/// either way (same `_openAdd`/export call), so this is a placement
+/// preference, not a missing feature — and swapping out an existing,
+/// already-tested entry point for a cosmetic rearrangement isn't worth
+/// the risk without a real `flutter test` run to check against first.
+/// Flagged rather than silently done or silently skipped.
 class VitalsScreen extends ConsumerStatefulWidget {
   const VitalsScreen({super.key, required this.dependentId});
 
@@ -131,6 +159,10 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
   bool _isLoading = true;
   String? _loadError;
   final Set<String> _pendingDelete = {};
+  // UI-06 fix: Today/7 days/30 days range for the blood-pressure trend
+  // chart (see the class doc comment). 0 means "today".
+  int _rangeDays = 7;
+  List<Map<String, dynamic>> _bpTrend = [];
 
   @override
   void initState() {
@@ -160,10 +192,27 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
         '/dependents/${widget.dependentId}/vitals',
         queryParameters: {if (_metricFilter != null) 'metric_type': _metricFilter},
       );
+      // UI-06 fix: a separate call for the hero chart's own data — it
+      // always wants blood_pressure specifically and the selected
+      // Today/7/30-day range, independent of the history list's own
+      // `_metricFilter` chips above.
+      final range = _currentRange();
+      final trendResponse = await apiClient.get<Map<String, dynamic>>(
+        '/dependents/${widget.dependentId}/vitals',
+        queryParameters: {
+          'metric_type': 'blood_pressure',
+          'from': range.from.toUtc().toIso8601String(),
+          'to': range.to.toUtc().toIso8601String(),
+          'limit': 200,
+        },
+      );
       if (!mounted) return;
+      final trendItems = (trendResponse.data?['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>()
+        ..sort((a, b) => (a['recorded_at'] as String? ?? '').compareTo(b['recorded_at'] as String? ?? ''));
       setState(() {
         _latest = latestResponse.data?['latest'] as Map<String, dynamic>?;
         _history = (historyResponse.data?['items'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+        _bpTrend = trendItems;
       });
     } on ApiException catch (e) {
       if (!mounted) return;
@@ -194,6 +243,21 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
     } finally {
       if (mounted) setState(() => _pendingDelete.remove(readingId));
     }
+  }
+
+  // UI-06 fix: "today" means the start of the local day; 7/30 means a
+  // rolling window back from now — matches vitals_contract.md's own
+  // `from`/`to` being "with a time zone", sent as UTC instants either way.
+  ({DateTime from, DateTime to}) _currentRange() {
+    final now = DateTime.now();
+    final from = _rangeDays == 0 ? DateTime(now.year, now.month, now.day) : now.subtract(Duration(days: _rangeDays));
+    return (from: from, to: now);
+  }
+
+  void _selectRange(int days) {
+    if (days == _rangeDays) return;
+    setState(() => _rangeDays = days);
+    _load();
   }
 
   Future<void> _openAdd() async {
@@ -259,21 +323,49 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
     // region below checks it on its own instead.
     final highContrast = ref.watch(accessibilityModeProvider) == AccessibilityMode.highContrast;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      // UI-06 fix: real root cause of the TC-5.7-04 test failure, not
+      // just a test problem — this screen's FloatingActionButton always
+      // sits in the same fixed bottom-right spot, and with the extra
+      // content UI-06 added above the history list, a *short* history
+      // (one or two readings — exactly what a newly-onboarded Dependent
+      // has) can end with its last row's delete icon landing directly
+      // behind the FAB, with no reserved space to scroll it clear. Extra
+      // bottom padding (roughly the FAB's own footprint) fixes this for
+      // real devices with a short list, not only for the test.
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
       children: [
+        // UI-06 fix: Today/7 days/30 days — drives both the blood-pressure
+        // hero chart below and (via `_load()`) its own fetch. Unrelated to
+        // the metric filter chips further down (those keep `_metricFilter`).
+        Wrap(
+          spacing: 8,
+          children: [
+            ChoiceChip(label: Text(l10n.vitalsRangeTodayLabel), selected: _rangeDays == 0, onSelected: (_) => _selectRange(0)),
+            ChoiceChip(label: Text(l10n.vitalsRangeSevenDaysLabel), selected: _rangeDays == 7, onSelected: (_) => _selectRange(7)),
+            ChoiceChip(label: Text(l10n.vitalsRangeThirtyDaysLabel), selected: _rangeDays == 30, onSelected: (_) => _selectRange(30)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _isLoading
+            ? SkeletonShimmer(
+                highContrast: highContrast,
+                child: const SkeletonListCard(leadingIsCircle: false, showTrailing: false),
+              )
+            : _buildBloodPressureHero(l10n),
+        const SizedBox(height: 12),
         _isLoading
             ? SkeletonShimmer(
                 highContrast: highContrast,
                 child: Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: List.generate(_allMetrics.length, (_) => const SkeletonMetricTile()),
+                  children: List.generate(_secondaryMetrics.length, (_) => const SkeletonMetricTile()),
                 ),
               )
             : Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: _allMetrics.map((metric) {
+                children: _secondaryMetrics.map((metric) {
                   final reading = _latest?[metric] as Map<String, dynamic>?;
                   return SizedBox(
                     width: 150,
@@ -296,6 +388,12 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
                   );
                 }).toList(),
               ),
+        const SizedBox(height: 12),
+        // UI-06 fix: the mockup's own disclaimer line, missing before.
+        Text(
+          l10n.vitalsNumbersDisclaimerNote,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: HumsafarColors.muted),
+        ),
         const SizedBox(height: 20),
         Text(l10n.vitalsHistoryHeader, style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
@@ -362,6 +460,77 @@ class _VitalsScreenState extends ConsumerState<VitalsScreen>
             );
           }),
       ],
+    );
+  }
+
+  // UI-06 fix: blood_pressure's own hero card (big value + timestamp +
+  // who recorded it + a trend chart), matching the mockup — see the
+  // class doc comment.
+  Widget _buildBloodPressureHero(AppLocalizations l10n) {
+    final reading = _latest?['blood_pressure'] as Map<String, dynamic>?;
+    final recordedAt = reading == null ? null : DateTime.tryParse(reading['recorded_at'] as String? ?? '')?.toLocal();
+    final recordedByName = reading?['recorded_by_name'] as String?;
+    final languageCode = Localizations.localeOf(context).languageCode;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(metricLabel(l10n, 'blood_pressure'), style: Theme.of(context).textTheme.bodySmall),
+                      const SizedBox(height: 4),
+                      Text(_valueLine(l10n, reading), style: Theme.of(context).textTheme.headlineSmall),
+                    ],
+                  ),
+                ),
+                if (recordedAt != null)
+                  Text(
+                    '${formatDateDisplay(recordedAt, languageCode)} · ${formatClockTime(recordedAt)}'
+                    '${recordedByName == null ? '' : '\n${l10n.addedByLabel(recordedByName)}'}',
+                    textAlign: TextAlign.right,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: HumsafarColors.muted),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            if (_bpTrend.length < 2)
+              Text(l10n.noVitalsTrendDataMessage, style: Theme.of(context).textTheme.bodySmall)
+            else
+              SizedBox(height: 90, child: _buildBloodPressureChart()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBloodPressureChart() {
+    final primary = Theme.of(context).colorScheme.primary;
+    return LineChart(
+      LineChartData(
+        titlesData: const FlTitlesData(show: false),
+        borderData: FlBorderData(show: false),
+        gridData: const FlGridData(show: false),
+        lineBarsData: [
+          LineChartBarData(
+            // Systolic (top number) only, same named simplification
+            // analytics_screen.dart's own blood-pressure chart already
+            // makes ("a second line for diastolic is a nice-to-have").
+            spots: [
+              for (var i = 0; i < _bpTrend.length; i++) FlSpot(i.toDouble(), (_bpTrend[i]['value'] as num? ?? 0).toDouble()),
+            ],
+            isCurved: false,
+            color: primary,
+            dotData: const FlDotData(show: true),
+          ),
+        ],
+      ),
     );
   }
 

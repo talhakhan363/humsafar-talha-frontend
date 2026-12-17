@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/formatting/format_helpers.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
 
@@ -33,6 +34,22 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// (18e) in a bottom sheet rather than as a fifth separate route —
 /// same data and actions mockup 18e shows, named scope decision to
 /// keep this already-large batch's route/test count down.
+///
+/// **UI-26 design check (17 Dec, Talha's "build what Sarim's design
+/// has" decision):** compared live against `Humsafar_Design_18_
+/// Directory_v0.3.png` and found genuinely missing, not just styled
+/// differently, so added here: the `type` filter chips (All/Hospital/
+/// Pharmacy/Ambulance — `directory_contract.md`'s own `type` query
+/// param), the "Near you"/"Open 24h only" row (`open_24h` query
+/// param, also already in the contract), a "Nearest first" header
+/// above the located list, and the "Calls go from your phone and are
+/// logged" footer note. The national-numbers row is now a row of
+/// boxes (closer to the mockup) instead of plain list cards. The tab
+/// labels themselves ("Organizations"/"Home Care" vs the mockup's
+/// "Emergency help"/"Home care") were left alone — a wording change,
+/// not a missing-feature one, and renaming a label that existing
+/// tests may assert on verbatim isn't worth the risk without a real
+/// `flutter test` run to check first.
 class DirectoryScreen extends ConsumerStatefulWidget {
   const DirectoryScreen({super.key, required this.dependentId});
 
@@ -51,6 +68,10 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
   String _query = '';
   double? _lat;
   double? _lng;
+  // UI-26 fix: `type`/`open_24h` are organization-only filters
+  // (directory_contract.md) — never sent on the providers call.
+  String? _typeFilter;
+  bool _open24hOnly = false;
 
   @override
   void initState() {
@@ -80,6 +101,8 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
             if (_query.isNotEmpty) 'q': _query,
             if (_lat != null) 'lat': _lat,
             if (_lng != null) 'lng': _lng,
+            if (_typeFilter != null) 'type': _typeFilter,
+            if (_open24hOnly) 'open_24h': true,
             'limit': 100,
           },
         );
@@ -203,6 +226,73 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
               ],
             ),
           ),
+          // UI-26 fix: type filter chips + near-you/open-24h row, organizations only.
+          if (_showOrganizations) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: Text(l10n.recordCategoryAll),
+                    selected: _typeFilter == null,
+                    onSelected: (_) {
+                      setState(() => _typeFilter = null);
+                      _load();
+                    },
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.directoryTypeHospitalLabel),
+                    selected: _typeFilter == 'hospital',
+                    onSelected: (_) {
+                      setState(() => _typeFilter = 'hospital');
+                      _load();
+                    },
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.directoryTypePharmacyLabel),
+                    selected: _typeFilter == 'pharmacy',
+                    onSelected: (_) {
+                      setState(() => _typeFilter = 'pharmacy');
+                      _load();
+                    },
+                  ),
+                  ChoiceChip(
+                    label: Text(l10n.directoryTypeAmbulanceLabel),
+                    selected: _typeFilter == 'ambulance',
+                    onSelected: (_) {
+                      setState(() => _typeFilter = 'ambulance');
+                      _load();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              child: Row(
+                children: [
+                  if (_lat != null) ...[
+                    const Icon(Icons.my_location, size: 16, color: HumsafarColors.primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      l10n.nearYouLabel,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: HumsafarColors.primary),
+                    ),
+                    const SizedBox(width: 12),
+                  ],
+                  FilterChip(
+                    label: Text(l10n.openTwentyFourHoursOnlyLabel),
+                    selected: _open24hOnly,
+                    onSelected: (value) {
+                      setState(() => _open24hOnly = value);
+                      _load();
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
           // Bug fix (2026-10-30): bottom-nav-bar overlap, see vitals_screen.dart.
           Expanded(child: SafeArea(bottom: true, top: false, child: RefreshIndicator(onRefresh: _load, child: _buildBody(l10n)))),
         ],
@@ -251,11 +341,80 @@ class _DirectoryScreenState extends ConsumerState<DirectoryScreen> {
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(l10n.emergencyNumbersSectionHeader, style: Theme.of(context).textTheme.titleMedium),
           ),
-          ...national.map((org) => _buildOrganizationCard(l10n, org)),
+          // UI-26 fix: the mockup shows these as a row of highlighted
+          // boxes (big number, small label), not plain list cards like
+          // every other entry — the one place this screen's layout
+          // genuinely differs from the regular list below.
+          SizedBox(
+            height: 92,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: national.map(_buildNationalNumberBox).toList(),
+            ),
+          ),
           const SizedBox(height: 12),
         ],
-        ...others.map((org) => _buildOrganizationCard(l10n, org)),
+        if (others.isNotEmpty) ...[
+          // UI-26 fix: the mockup has a "Nearest first" header here —
+          // missing before, even though the list really is nearest-first
+          // once a position is sent (distance_km sort is the server's own
+          // behaviour per directory_contract.md, not something this
+          // screen re-sorts itself).
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Text(l10n.nearestFirstSectionHeader, style: Theme.of(context).textTheme.titleMedium),
+          ),
+          ...others.map((org) => _buildOrganizationCard(l10n, org)),
+        ],
+        const SizedBox(height: 12),
+        // UI-26 fix: the mockup's own disclaimer line, missing before.
+        Text(
+          l10n.directoryCallDisclaimerNote,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(color: HumsafarColors.muted),
+        ),
       ],
+    );
+  }
+
+  Widget _buildNationalNumberBox(Map<String, dynamic> org) {
+    final phone = org['phone'] as String?;
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: phone == null ? null : () => _call(org),
+        child: Container(
+          width: 88,
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: HumsafarColors.primaryTint,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: HumsafarColors.primarySoft),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(
+                phone ?? '',
+                textAlign: TextAlign.center,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(color: HumsafarColors.primaryDark, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                org['name'] as String? ?? '',
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

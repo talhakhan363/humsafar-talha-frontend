@@ -78,6 +78,18 @@ void main() {
     await tester.pumpWidget(wrapWithRouter(fakeClient: fakeClient, initialLocation: '/vitals-under-test', routes: _routes()));
     await tester.pumpAndSettle();
 
+    // UI-06 fix (17 Dec): the blood-pressure hero card/chart and the
+    // Today/7/30-day range chips added above the history list push this
+    // row down far enough that its trailing delete icon now lands right
+    // behind the screen's FloatingActionButton (same fixed bottom-right
+    // spot every time) — `ensureVisible` alone didn't fix it: the row
+    // already counted as "visible" (inside the viewport bounds), so it
+    // never actually scrolled; the real problem was the FAB sitting on
+    // top of it, not the row being off-screen. Dragging the list itself
+    // (not the icon — its center is also under the FAB) well past that
+    // moves the row clear of the FAB before tapping.
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.delete_outline));
     await tester.pumpAndSettle();
 
