@@ -1662,6 +1662,19 @@ class AppLocalizationsUr extends AppLocalizations {
   String get directoryScreenTitle => 'ڈائریکٹری';
 
   @override
+  String get directoryTypeHospitalLabel => 'ہسپتال';
+
+  @override
+  String get directoryTypePharmacyLabel => 'فارمیسی';
+
+  @override
+  String get directoryTypeAmbulanceLabel => 'ایمبولینس';
+
+  @override
+  String get directoryCallDisclaimerNote =>
+      'کالز آپ کے فون سے کی جاتی ہیں اور ان کا ریکارڈ رکھا جاتا ہے۔';
+
+  @override
   String get doctorLinkShareIntro =>
       'طبی ریکارڈز دیکھنے کے لیے یہ ایک محفوظ لنک ہے:';
 
@@ -1767,6 +1780,15 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get nearMeButtonLabel => 'میرے قریب';
+
+  @override
+  String get nearYouLabel => 'آپ کے قریب';
+
+  @override
+  String get nearestFirstSectionHeader => 'قریب ترین پہلے';
+
+  @override
+  String get openTwentyFourHoursOnlyLabel => 'صرف 24 گھنٹے کھلا';
 
   @override
   String get noActivityMessage => 'ابھی تک کوئی سرگرمی نہیں۔';
@@ -1987,6 +2009,25 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get vitalsScreenTitle => 'وائٹلز';
+
+  @override
+  String get vitalsRangeTodayLabel => 'آج';
+
+  @override
+  String get vitalsRangeSevenDaysLabel => '7 دن';
+
+  @override
+  String get vitalsRangeThirtyDaysLabel => '30 دن';
+
+  @override
+  String get vitalsNumbersDisclaimerNote =>
+      'صرف نمبرز۔ ڈاکٹر سے پوچھیں کہ ان کا مطلب کیا ہے۔';
+
+  @override
+  String get addReadingButtonLabel => '+ ریڈنگ شامل کریں';
+
+  @override
+  String get exportVitalsPdfLinkLabel => 'وائٹلز پی ڈی ایف برآمد کریں';
 
   @override
   String get wearableBandButton => 'پہننے والا بینڈ';

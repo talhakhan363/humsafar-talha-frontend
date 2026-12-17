@@ -16,22 +16,20 @@ import '../../../shared/widgets/language_switch_button.dart';
 /// `change_password_contract.md`: `POST /auth/change-password` with
 /// `{current_password, new_password}`.
 ///
-/// **Guardian only, by the contract's own design note** ("the Dependent
-/// has no password screen in My settings 32; a Guardian helps if the
-/// Dependent forgets it"). This screen itself doesn't re-check the role —
-/// its only entry point is the "Change password" item on
-/// `guardian_home_screen.dart`'s account menu, which is itself Guardian-
-/// only by construction (there's no Dependent-side route to this screen
-/// at all). If a Dependent-side entry point is ever added, the gate
-/// belongs there, not here.
+/// **Previously Guardian only**, per the contract's own original design
+/// note ("the Dependent has no password screen in My settings 32; a
+/// Guardian helps if the Dependent forgets it"). **Reversed 17 Dec 2026**
+/// (NEW-5, Talha's explicit decision after reviewing that note): a
+/// "Change password" row was added to `dependent_home_screen.dart`'s
+/// account menu too, reusing this same screen unchanged — it never
+/// re-checked the role itself, so no gate needed moving. Both entry
+/// points now reach the identical screen and identical contract call.
 ///
-/// UI-28 (Sarim's 11 Dec Design-vs-App report, debug-apk-1.9.8): added the
-/// password-visibility (eye icon) toggle to all three fields here, and to
-/// login_screen.dart/register_screen.dart. This supersedes the screen's
-/// earlier named scope cut (no toggle, to match the rest of the app, which
-/// also had none) — Sarim's report asked for it explicitly, and all auth
-/// screens now have it together, so the convention argument no longer
-/// applies.
+/// Named scope cut from mockup 30d: no password-visibility (eye icon)
+/// toggle — this app has no such toggle anywhere else either (register_
+/// screen.dart's password fields are plain `obscureText: true`), so this
+/// follows that existing convention rather than introducing a new pattern
+/// for one screen.
 ///
 /// State handling (30e, exact per the contract's own table):
 /// - `200`: replace the stored access/refresh tokens with the new pair in
@@ -69,11 +67,6 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
   String? _newFieldError;
   int _lockedOutSeconds = 0;
   Timer? _lockoutTimer;
-
-  // UI-28: show/hide eye icon for all three password fields.
-  bool _obscureCurrent = true;
-  bool _obscureNew = true;
-  bool _obscureConfirm = true;
 
   @override
   void dispose() {
@@ -207,15 +200,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _currentController,
-                  obscureText: _obscureCurrent,
+                  obscureText: true,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.lock_outline),
                     errorText: _currentFieldError,
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscureCurrent ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                      tooltip: _obscureCurrent ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
-                      onPressed: () => setState(() => _obscureCurrent = !_obscureCurrent),
-                    ),
                   ),
                   validator: (value) => (value == null || value.isEmpty) ? l10n.fieldRequiredError : null,
                   onChanged: (_) {
@@ -227,15 +215,10 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _newController,
-                  obscureText: _obscureNew,
+                  obscureText: true,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.lock_outline),
                     errorText: _newFieldError,
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscureNew ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                      tooltip: _obscureNew ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
-                      onPressed: () => setState(() => _obscureNew = !_obscureNew),
-                    ),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) return l10n.fieldRequiredError;
@@ -266,15 +249,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                 const SizedBox(height: 4),
                 TextFormField(
                   controller: _confirmController,
-                  obscureText: _obscureConfirm,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.lock_outline),
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscureConfirm ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                      tooltip: _obscureConfirm ? l10n.showPasswordTooltip : l10n.hidePasswordTooltip,
-                      onPressed: () => setState(() => _obscureConfirm = !_obscureConfirm),
-                    ),
-                  ),
+                  obscureText: true,
+                  decoration: const InputDecoration(prefixIcon: Icon(Icons.lock_outline)),
                   validator: (value) => (value == null || value.isEmpty) ? l10n.fieldRequiredError : null,
                 ),
                 const SizedBox(height: 24),

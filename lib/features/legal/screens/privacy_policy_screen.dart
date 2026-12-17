@@ -19,12 +19,15 @@ import '../widgets/legal_section.dart';
 ///
 /// **Draft, not final text** (flagged here deliberately, not hidden): the
 /// source PDF's own banner says "Not legal advice. To be read by the
-/// supervisor and, before any public release, by a lawyer." Two items in
-/// the body below are still open `[square-bracket]` placeholders exactly
-/// as the source PDF has them — the photo-deletion wording (pending
-/// Abdullah's confirmation) and the contact email (pending the team) —
-/// deliberately NOT invented or silently resolved here. Both need a real
-/// value before this ships past an internal debug APK.
+/// supervisor and, before any public release, by a lawyer."
+///
+/// Housekeeping (17 Dec, backlog sweep): the two `[square-bracket]`
+/// placeholders this comment used to flag as open — the photo-deletion
+/// wording and the contact email — are both filled in now
+/// (`privacyWhatWeCollectBody` / `privacyContactBody` in `app_en.arb` /
+/// `app_ur.arb`): no stored photo (liveness-check only) and
+/// `humsafar.app.pk@gmail.com`. Leaving this note only to stop a future
+/// read of the old wording from reporting a gap that's already closed.
 class PrivacyPolicyScreen extends StatelessWidget {
   const PrivacyPolicyScreen({super.key});
 

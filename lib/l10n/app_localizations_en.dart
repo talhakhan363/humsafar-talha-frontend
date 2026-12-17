@@ -1648,6 +1648,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get directoryScreenTitle => 'Directory';
 
   @override
+  String get directoryTypeHospitalLabel => 'Hospital';
+
+  @override
+  String get directoryTypePharmacyLabel => 'Pharmacy';
+
+  @override
+  String get directoryTypeAmbulanceLabel => 'Ambulance';
+
+  @override
+  String get directoryCallDisclaimerNote =>
+      'Calls go from your phone and are logged.';
+
+  @override
   String get doctorLinkShareIntro =>
       'Here is a secure link to view the medical records:';
 
@@ -1754,6 +1767,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get nearMeButtonLabel => 'Near Me';
+
+  @override
+  String get nearYouLabel => 'Near you';
+
+  @override
+  String get nearestFirstSectionHeader => 'Nearest first';
+
+  @override
+  String get openTwentyFourHoursOnlyLabel => 'Open 24 h only';
 
   @override
   String get noActivityMessage => 'No activity yet.';
@@ -1978,6 +2000,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vitalsScreenTitle => 'Vitals';
+
+  @override
+  String get vitalsRangeTodayLabel => 'Today';
+
+  @override
+  String get vitalsRangeSevenDaysLabel => '7 days';
+
+  @override
+  String get vitalsRangeThirtyDaysLabel => '30 days';
+
+  @override
+  String get vitalsNumbersDisclaimerNote =>
+      'Numbers only. Ask the doctor what they mean.';
+
+  @override
+  String get addReadingButtonLabel => '+ Add reading';
+
+  @override
+  String get exportVitalsPdfLinkLabel => 'Export vitals PDF';
 
   @override
   String get wearableBandButton => 'Wearable Band';

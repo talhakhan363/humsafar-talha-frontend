@@ -3026,6 +3026,30 @@ abstract class AppLocalizations {
   /// **'Directory'**
   String get directoryScreenTitle;
 
+  /// No description provided for @directoryTypeHospitalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hospital'**
+  String get directoryTypeHospitalLabel;
+
+  /// No description provided for @directoryTypePharmacyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pharmacy'**
+  String get directoryTypePharmacyLabel;
+
+  /// No description provided for @directoryTypeAmbulanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ambulance'**
+  String get directoryTypeAmbulanceLabel;
+
+  /// No description provided for @directoryCallDisclaimerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls go from your phone and are logged.'**
+  String get directoryCallDisclaimerNote;
+
   /// No description provided for @doctorLinkShareIntro.
   ///
   /// In en, this message translates to:
@@ -3229,6 +3253,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Near Me'**
   String get nearMeButtonLabel;
+
+  /// No description provided for @nearYouLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get nearYouLabel;
+
+  /// No description provided for @nearestFirstSectionHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest first'**
+  String get nearestFirstSectionHeader;
+
+  /// No description provided for @openTwentyFourHoursOnlyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Open 24 h only'**
+  String get openTwentyFourHoursOnlyLabel;
 
   /// No description provided for @noActivityMessage.
   ///
@@ -3643,6 +3685,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vitals'**
   String get vitalsScreenTitle;
+
+  /// No description provided for @vitalsRangeTodayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get vitalsRangeTodayLabel;
+
+  /// No description provided for @vitalsRangeSevenDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get vitalsRangeSevenDaysLabel;
+
+  /// No description provided for @vitalsRangeThirtyDaysLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'30 days'**
+  String get vitalsRangeThirtyDaysLabel;
+
+  /// No description provided for @vitalsNumbersDisclaimerNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers only. Ask the doctor what they mean.'**
+  String get vitalsNumbersDisclaimerNote;
+
+  /// No description provided for @addReadingButtonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Add reading'**
+  String get addReadingButtonLabel;
+
+  /// No description provided for @exportVitalsPdfLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Export vitals PDF'**
+  String get exportVitalsPdfLinkLabel;
 
   /// No description provided for @wearableBandButton.
   ///
