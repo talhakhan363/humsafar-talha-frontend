@@ -44,7 +44,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+  // (6.10 fix, 17 Dec, Talha's explicit decision — not a QR/no-password
+  // pairing flow, which would need a new backend endpoint from Abdullah;
+  // this is pure frontend, same login call, different destination on
+  // success) Before this, nothing distinguished "this is the Dependent's
+  // own everyday phone" from "this is just a spare phone acting as their
+  // camera" — both used the exact same login. [cameraOnly] is only ever
+  // true when the new "Set up this phone as a camera" button below was
+  // the one tapped, not the normal Log In button.
+  Future<void> _submit({bool cameraOnly = false}) async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isSubmitting = true);
 
@@ -56,6 +64,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
 
       if (user.isGuardian) {
+        // A Guardian account has nothing to pair as a camera — tell them
+        // plainly rather than silently ignoring the button they tapped,
+        // then fall through to their normal Guardian routing below, same
+        // as the regular Log In button would have done.
+        if (cameraOnly) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(AppLocalizations.of(context)!.cameraOnlyLoginGuardianError)));
+        }
         bool verified = false;
         try {
           final response = await ref.read(apiClientProvider).get<Map<String, dynamic>>('/guardians/me/verification');
@@ -65,6 +81,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         }
         if (!mounted) return;
         context.go(verified ? '/guardian' : '/kyc/guardian');
+      } else if (cameraOnly) {
+        // Straight into camera mode, never the normal Dependent home —
+        // this is a `go()`, not a `push()`, so there is nothing to pop
+        // back to: camera_mode_screen.dart's AppBar won't even show a
+        // back arrow for this entry path (Flutter's own default
+        // `automaticallyImplyLeading` behavior, since `canPop()` is
+        // false here), while the normal push from Dependent home's
+        // "More" list still shows one, correctly, for that path.
+        context.go('/dependent/camera-mode', extra: user.userId);
       } else {
         context.go('/dependent');
       }
@@ -203,6 +228,27 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 TextButton(
                   onPressed: _isSubmitting ? null : () => context.push('/register'),
                   child: Text(l10n.dontHaveAccountPrompt),
+                ),
+                // (6.10 fix, 17 Dec) See _submit's own doc comment above
+                // for why this button exists and what makes it different
+                // from the one above it — same form, same credentials,
+                // different destination on success. Deliberately set
+                // apart (divider + caption + outlined style) so it reads
+                // as a distinct, deliberate choice, not a second way to
+                // do the same normal login.
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.cameraOnlyLoginHint,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  onPressed: _isSubmitting ? null : () => _submit(cameraOnly: true),
+                  icon: const Icon(Icons.videocam_outlined),
+                  label: Text(l10n.cameraOnlyLoginButton),
                 ),
               ],
             ),

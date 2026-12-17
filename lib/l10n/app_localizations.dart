@@ -4544,6 +4544,24 @@ abstract class AppLocalizations {
   /// **'Recording a clip for your Guardian…'**
   String get cameraModeRecordingClipStatus;
 
+  /// No description provided for @cameraOnlyLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Setting up a spare phone as a Dependent\'s camera?'**
+  String get cameraOnlyLoginHint;
+
+  /// No description provided for @cameraOnlyLoginButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up this phone as a camera'**
+  String get cameraOnlyLoginButton;
+
+  /// No description provided for @cameraOnlyLoginGuardianError.
+  ///
+  /// In en, this message translates to:
+  /// **'This option is only for a Dependent account.'**
+  String get cameraOnlyLoginGuardianError;
+
   /// No description provided for @bandTapToConnectHint.
   ///
   /// In en, this message translates to:

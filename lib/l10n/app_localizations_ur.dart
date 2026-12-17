@@ -2484,6 +2484,17 @@ class AppLocalizationsUr extends AppLocalizations {
       'آپ کے سرپرست کے لیے کلپ ریکارڈ کیا جا رہا ہے…';
 
   @override
+  String get cameraOnlyLoginHint =>
+      'کسی اضافی فون کو ڈپینڈنٹ کے کیمرے کے طور پر سیٹ اپ کر رہے ہیں؟';
+
+  @override
+  String get cameraOnlyLoginButton => 'اس فون کو کیمرے کے طور پر سیٹ اپ کریں';
+
+  @override
+  String get cameraOnlyLoginGuardianError =>
+      'یہ آپشن صرف ڈپینڈنٹ اکاؤنٹ کے لیے ہے۔';
+
+  @override
   String get bandTapToConnectHint => 'جڑنے کے لیے ٹیپ کریں';
 
   @override

@@ -2473,6 +2473,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recording a clip for your Guardian…';
 
   @override
+  String get cameraOnlyLoginHint =>
+      'Setting up a spare phone as a Dependent\'s camera?';
+
+  @override
+  String get cameraOnlyLoginButton => 'Set up this phone as a camera';
+
+  @override
+  String get cameraOnlyLoginGuardianError =>
+      'This option is only for a Dependent account.';
+
+  @override
   String get bandTapToConnectHint => 'Tap to connect';
 
   @override
