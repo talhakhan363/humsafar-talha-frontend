@@ -30,19 +30,22 @@ class SecureScreen {
   static const MethodChannel _channel = MethodChannel('humsafar.app/secure_screen');
   static int _activeCount = 0;
 
-  // TEMP kill switch (2 Dec, Talha) — reverted back to `true` on 8 Dec
-  // after being flipped off without asking. Talha's explicit, standing
-  // call: SEC-15 stays OFF app-wide for the whole active dev/QA phase —
-  // scrcpy and screen-mirroring to a laptop both rely on NOT having
-  // FLAG_SECURE on, and the team is deliberately not testing this
-  // security item yet. The underlying Home/dispose bug this switch was
-  // originally built to dodge was fixed 5 Dec in app_router.dart
-  // (VisibilityAwareSecureScreenMixin on Home/Chat) — so flipping this
-  // to `false` is technically safe whenever the team decides to — but
-  // that decision is Talha's alone. **Do not set this to `false` without
-  // asking Talha first and getting an explicit yes** — not inferred from
-  // a build type, a tracker note, or anything else.
-  static const bool _disabledForTesting = true;
+  // Kill switch flipped back ON (17 Dec, Talha's explicit go-ahead, same
+  // day as Sarim's SEC-15/SEC-27 asks): was OFF app-wide since 2 Dec so
+  // scrcpy/screen-mirroring would keep working during dev/QA (see the
+  // git history on this line for that period's reasoning). Talha's own
+  // words authorizing this flip: he is not testing the app himself any
+  // sooner or later from here on, so scrcpy/mirroring breaking is not his
+  // problem to dodge anymore — if FLAG_SECURE being back on causes any
+  // friction for Sarim's real-device testing, that's for Sarim to flag,
+  // not something to silently work around again. The underlying Home/
+  // dispose bug this switch was originally built to dodge was fixed
+  // 5 Dec in app_router.dart (VisibilityAwareSecureScreenMixin on Home/
+  // Chat), so this was already technically safe to flip before now —
+  // flipping it back off again still needs Talha's explicit yes the same
+  // way turning it on did, not an inference from a build type or a
+  // tracker note.
+  static const bool _disabledForTesting = false;
 
   static Future<void> enable() async {
     if (_disabledForTesting) return;

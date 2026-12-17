@@ -11,6 +11,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/platform/camera_mode_state.dart';
+import '../../../core/platform/secure_screen.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
@@ -74,7 +75,18 @@ class CameraModeScreen extends ConsumerStatefulWidget {
   ConsumerState<CameraModeScreen> createState() => _CameraModeScreenState();
 }
 
-class _CameraModeScreenState extends ConsumerState<CameraModeScreen> {
+// (SEC-27 fix, 17 Dec) This screen shows this phone's live camera-mode
+// status (pairing, who's watching, clip recording) — genuinely
+// screenshot/screen-recording-sensitive the same way the Guardian-side
+// camera screens and the PHI records screens already are. Reached via
+// a normal push from Dependent home's "More" list, but ALSO landed on
+// directly by splash_screen.dart's restart-persistence go() (this phone
+// coming straight back into camera mode after a restart, before Home
+// ever builds) — exactly the "root/shell screen reached by context.go(),
+// not always by push/pop" case SecureScreenMixin's own doc comment warns
+// about (same reasoning as Home/Chat), so this uses the visibility-aware
+// variant, not the plain push/pop-counted one.
+class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with VisibilityAwareSecureScreenMixin {
   static const _defaultPollInterval = Duration(seconds: 10);
 
   bool _isLoadingStatus = true;

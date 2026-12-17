@@ -7,6 +7,7 @@ import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
 import '../../../core/platform/camera_mode_state.dart';
+import '../../../core/platform/secure_screen.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../core/wearable/ble_band_service.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
@@ -34,7 +35,14 @@ class LiveBandScreen extends ConsumerStatefulWidget {
   ConsumerState<LiveBandScreen> createState() => _LiveBandScreenState();
 }
 
-class _LiveBandScreenState extends ConsumerState<LiveBandScreen> {
+// (SEC-27 fix, 17 Dec) This screen shows real, live heart-rate/SpO2
+// readings from the band — PHI the same way Vitals and Medical Vault
+// already are, which already carry this mixin. Reached only via a
+// normal push from `my_band_screen.dart`'s paired state (never a
+// go()-landed root screen the way camera mode can be), so the plain
+// push/pop-counted mixin is the right one here, not the visibility-
+// aware variant.
+class _LiveBandScreenState extends ConsumerState<LiveBandScreen> with SecureScreenMixin {
   final _service = BleBandService();
   StreamSubscription<BandConnectionStatus>? _statusSub;
   StreamSubscription<BandReading>? _readingsSub;

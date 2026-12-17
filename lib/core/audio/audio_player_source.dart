@@ -26,21 +26,57 @@ abstract class AudioPlayerSource {
 
 class AudioplayersSource implements AudioPlayerSource {
   final ap.AudioPlayer _player = ap.AudioPlayer();
+  // Bug fix (SEC-28, Sarim's 23 Nov security review): [playBytes] writes
+  // the decrypted voice message to a new, uniquely-named temp file every
+  // single time it's called (so a received message can be replayed
+  // without re-downloading), but nothing ever deleted that file — each
+  // playback left one more `humsafar_playback_*.m4a` sitting in temp
+  // storage indefinitely. Tracking the current one here so it can be
+  // removed (a) before the next playback starts, (b) when playback
+  // finishes on its own, (c) on an explicit [stop], and (d) on
+  // [dispose] — covers every path this file's lifetime can end on.
+  String? _currentPlaybackPath;
+
+  AudioplayersSource() {
+    _player.onPlayerComplete.listen((_) => _deleteCurrentPlaybackFile());
+  }
 
   @override
   Future<void> playBytes(Uint8List bytes) async {
+    _deleteCurrentPlaybackFile();
     final dir = await getTemporaryDirectory();
     final path = '${dir.path}/humsafar_playback_${DateTime.now().microsecondsSinceEpoch}.m4a';
     await File(path).writeAsBytes(bytes);
+    _currentPlaybackPath = path;
     await _player.play(ap.DeviceFileSource(path));
   }
 
   @override
-  Future<void> stop() => _player.stop();
+  Future<void> stop() async {
+    await _player.stop();
+    _deleteCurrentPlaybackFile();
+  }
+
+  void _deleteCurrentPlaybackFile() {
+    final path = _currentPlaybackPath;
+    _currentPlaybackPath = null;
+    if (path == null) return;
+    try {
+      final file = File(path);
+      if (file.existsSync()) file.deleteSync();
+    } catch (_) {
+      // Best-effort: a failed delete shouldn't crash playback or
+      // disposal — worst case this one file is left behind, not a
+      // regression from today's "never deleted" baseline.
+    }
+  }
 
   @override
   Stream<void> get onComplete => _player.onPlayerComplete;
 
   @override
-  void dispose() => _player.dispose();
+  void dispose() {
+    _deleteCurrentPlaybackFile();
+    _player.dispose();
+  }
 }
