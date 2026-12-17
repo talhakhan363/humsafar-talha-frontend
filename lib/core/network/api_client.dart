@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'api_config.dart';
 import 'api_exception.dart';
 import 'auth_interceptor.dart';
+import 'certificate_pinning.dart';
 
 /// Thin wrapper around Dio so every screen talks to one shared client
 /// instead of constructing its own — base URL and the auth interceptor
@@ -36,7 +37,11 @@ class ApiClient {
   })  : _readRefreshToken = readRefreshToken,
         _saveTokens = saveTokens,
         _onSessionRevoked = onSessionRevoked,
-        _dio = dio ?? Dio(BaseOptions(baseUrl: baseUrl)) {
+        // SEC-29 — only the real, default Dio (no `dio` injected, i.e. not
+        // a test's fake/mock client) gets the pinned adapter. Tests that
+        // pass their own `dio` are untouched, since they never make a real
+        // TLS connection for this to apply to in the first place.
+        _dio = dio ?? (Dio(BaseOptions(baseUrl: baseUrl))..httpClientAdapter = buildPinnedHttpClientAdapter()) {
     _dio.interceptors.add(AuthInterceptor(readAccessToken: readAccessToken));
   }
 
