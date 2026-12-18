@@ -341,6 +341,47 @@ dependencies:
   # quick follow-up.
   camera: ^0.11.0+2
 
+  # Task 6.10 steps 15-23 (Talha's master 27-step list, 18 Dec): the raw
+  # Zego Express Engine SDK, for the camera phone's actual video publish
+  # and the Guardian's actual video playback — the one piece
+  # camera_mode_screen.dart's own doc comment has named as not yet wired
+  # since 17 Dec. Deliberately NOT zego_uikit_prebuilt_live_streaming —
+  # Abdullah's 16 Dec decision, named in that screen's doc comment.
+  #
+  # **Flagged, not hidden: the single highest real risk in this whole
+  # task.** `pubspec.lock` shows `zego_uikit_prebuilt_call` (Task 4.7,
+  # above) already pulls in `zego_express_engine_for_uikit` — a
+  # separately-named package ZegoCloud ships specifically so their UIKit
+  # can own its own engine instance. ZegoCloud's own docs
+  # (zegocloud.com/docs/uikit/callkit-flutter/advanced-features/
+  # use-with-express-engine) say in as many words: "Please do not use
+  # these methods from ZegoExpressEngine" — and names exactly
+  # `createEngineWithProfile`, `loginRoom`, `logoutRoom`, `destroyEngine`,
+  # the four lifecycle calls this feature needs — once the UIKit is
+  # already in the app. That page is about adding express-engine code
+  # *alongside* an active call, not two fully separate, independently-
+  # alive rooms (an ongoing call plus a separately-running camera
+  # publish/view) — so it doesn't settle whether this exact shape (this
+  # app's actual need) is safe either way, only that the four calls below
+  # are the ones ZegoCloud itself warns against mixing with the UIKit.
+  #
+  # Built anyway, against the one fully-documented raw API available
+  # (zegocloud.com/docs/real-time-video-flutter/quick-start/
+  # implementing-video-call), because guessing a workaround through
+  # `zego_uikit`'s own undocumented internals would be the same mistake
+  # that already caused two real bugs in this feature (camera_screen.dart/
+  # camera_clips_screen.dart's "Field-name fix" doc comments) — this way
+  # at least rests on ZegoCloud's own published sample code. **The first
+  # real-device test of this feature must specifically watch for:** an
+  # Android build failure (duplicate class error between the two Zego
+  # native SDKs), a crash either on opening this screen alone (no call
+  # active) or when a call and camera-mode are used back to back, and any
+  # interference with an already-working call. If any of those happen,
+  # this is the first thing to suspect, not a red-herring elsewhere.
+  # Version unverified against a real `flutter pub get` — same named risk
+  # as every other first-use native pin in this file.
+  zego_express_engine: 3.22.1
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

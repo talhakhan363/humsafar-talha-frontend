@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
+import 'package:zego_express_engine/zego_express_engine.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
@@ -11,17 +12,15 @@ import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
 
-/// Task 6.9 — Guardian-side camera screen (mockups 19/19c), built as the
-/// UI-only slice Talha asked for: it exercises the real pairing/watch-
-/// session lifecycle against `camera_contract.md`, but does NOT render
-/// actual video. Real streaming needs ZegoCloud's Express/room-streaming
-/// SDK — a different integration than the Call UIKit Task 4.1/4.4 chose
-/// for voice/video calls — and the spare-phone publisher (mockup 29b,
-/// Task 6.10) to even test against, neither of which exist yet. Same
-/// reasoning Task 4.7 (calls) was kept as its own isolated, native-SDK
-/// delivery rather than batched in: wiring the actual video renderer is
-/// a follow-up task of its own once 6.10's hardware exists, not silently
-/// skipped — named here rather than hidden.
+/// Task 6.9 — Guardian-side camera screen (mockups 19/19c). Originally
+/// shipped as a UI-only slice (pairing/watch-session lifecycle against
+/// `camera_contract.md`, no real video). **6.10 steps 20-23 (Talha's
+/// master 27-step list, 18 Dec): video playback is now wired**, via the
+/// raw Zego Express Engine SDK — the same integration
+/// `camera_mode_screen.dart` now uses on the publisher side (see that
+/// screen's own doc comment, including the one real flagged risk of
+/// combining this with `zego_uikit_prebuilt_call`, Task 4.1/4.4's own
+/// SDK, in the same app).
 ///
 /// **Field-name fix, 2026-10-22 (real bug, found and reported by Sarim
 /// against the real `camera_contract.md` on `dev`):** this screen was
@@ -71,6 +70,13 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   int? _viewerCount;
   Timer? _renewTimer;
 
+  // (6.10 steps 20-23 — Zego Express Engine video playback)
+  bool _zegoEngineReady = false;
+  String? _viewRoomId;
+  String? _viewStreamId;
+  int? _remoteViewId;
+  Widget? _remoteVideoWidget;
+
   @override
   void initState() {
     super.initState();
@@ -80,6 +86,16 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   @override
   void dispose() {
     _renewTimer?.cancel();
+    // (6.10 steps 20-23) same "leave nothing running past this screen's
+    // own lifetime" reasoning as camera_mode_screen.dart's dispose(),
+    // same chained-not-parallel ordering reasoning too.
+    if (_isWatching) {
+      unawaited(_disconnectFromRoom().then((_) {
+        if (_zegoEngineReady) ZegoExpressEngine.destroyEngine();
+      }));
+    } else if (_zegoEngineReady) {
+      unawaited(ZegoExpressEngine.destroyEngine());
+    }
     super.dispose();
   }
 
@@ -127,7 +143,14 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       _watchError = null;
     });
     try {
-      await ref.read(apiClientProvider).get<Map<String, dynamic>>('/dependents/${widget.dependentId}/camera/stream');
+      final response =
+          await ref.read(apiClientProvider).get<Map<String, dynamic>>('/dependents/${widget.dependentId}/camera/stream');
+      if (!mounted) return;
+      // (6.10 steps 20-23) `join` is the viewer token, same shape
+      // `camera_mode_screen.dart`'s publisher side reads — confirmed
+      // from the real `camera_contract.md`, not guessed.
+      final join = response.data?['join'] as Map<String, dynamic>?;
+      if (join != null) await _connectToRoom(join);
       if (!mounted) return;
       setState(() => _isWatching = true);
       await _refreshViewerCount();
@@ -137,6 +160,77 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
       setState(() => _watchError = _messageFor(e));
     } finally {
       if (mounted) setState(() => _isStartingOrStopping = false);
+    }
+  }
+
+  /// (6.10 steps 20-23) Logs into the camera phone's Zego room as a
+  /// non-publishing viewer and subscribes to its stream — the viewer
+  /// counterpart to `camera_mode_screen.dart`'s `_startPublishing`, same
+  /// `join` shape (`{provider, app_id, room_id, stream_id, user_id,
+  /// token, expires_at}`), same token-only auth (no `appSign`). See that
+  /// screen's doc comment for the one real flagged integration risk
+  /// shared by both sides of this feature.
+  Future<void> _connectToRoom(Map<String, dynamic> join) async {
+    final rawAppId = join['app_id'];
+    final appId = rawAppId is int ? rawAppId : int.parse(rawAppId as String);
+    final roomId = join['room_id'] as String;
+    final streamId = join['stream_id'] as String;
+    final userId = join['user_id'] as String;
+    final token = join['token'] as String;
+
+    if (!_zegoEngineReady) {
+      await ZegoExpressEngine.createEngineWithProfile(ZegoEngineProfile(appId, ZegoScenario.Default));
+      _zegoEngineReady = true;
+    }
+    final roomConfig = ZegoRoomConfig.defaultConfig()..token = token;
+    await ZegoExpressEngine.instance.loginRoom(roomId, ZegoUser(userId, userId), config: roomConfig);
+    final remoteWidget = await ZegoExpressEngine.instance.createCanvasView((viewId) {
+      _remoteViewId = viewId;
+      unawaited(ZegoExpressEngine.instance.startPlayingStream(
+        streamId,
+        canvas: ZegoCanvas(viewId, viewMode: ZegoViewMode.AspectFill),
+      ));
+    });
+    _viewRoomId = roomId;
+    _viewStreamId = streamId;
+    if (mounted) setState(() => _remoteVideoWidget = remoteWidget);
+  }
+
+  /// Reverse of `_connectToRoom` — best-effort, same "leaving either
+  /// way" reasoning as every other cleanup call in this screen. Does
+  /// NOT destroy the engine itself; `dispose()` is the one place that
+  /// happens.
+  Future<void> _disconnectFromRoom() async {
+    // (Bug fix, found by Talha's real `flutter test` run: TC-6.9-06 threw
+    // "_lifecycleState != _ElementLifecycle.defunct" on dispose) `dispose()`
+    // chains this method with `.then(...)`, and when every `if` below is
+    // false (nothing to actually await — e.g. `_connectToRoom` was never
+    // reached), this whole `async` body runs SYNCHRONOUSLY inside the
+    // call to `dispose()` itself, before Flutter has cleared this State's
+    // `_element` — so `mounted` below would read true even though the
+    // element's lifecycle is already `defunct`, and `setState` throws.
+    // This `await` guarantees at least one real microtask gap, so by the
+    // time `mounted` is checked, `dispose()` has fully returned and
+    // `_element` is already cleared on the dispose-triggered path, while
+    // the live `_stopWatching` path (still mounted) is unaffected.
+    await Future<void>.value();
+    try {
+      if (_viewStreamId != null) {
+        await ZegoExpressEngine.instance.stopPlayingStream(_viewStreamId!);
+      }
+      if (_remoteViewId != null) {
+        await ZegoExpressEngine.instance.destroyCanvasView(_remoteViewId!);
+      }
+      if (_viewRoomId != null) {
+        await ZegoExpressEngine.instance.logoutRoom(_viewRoomId!);
+      }
+    } catch (_) {
+      // best-effort — see _renewWatching's own reasoning.
+    } finally {
+      _viewRoomId = null;
+      _viewStreamId = null;
+      _remoteViewId = null;
+      if (mounted) setState(() => _remoteVideoWidget = null);
     }
   }
 
@@ -162,7 +256,17 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
   /// background timer silently kicking the Guardian out.
   Future<void> _renewWatching() async {
     try {
-      await ref.read(apiClientProvider).get<Map<String, dynamic>>('/dependents/${widget.dependentId}/camera/stream');
+      final response =
+          await ref.read(apiClientProvider).get<Map<String, dynamic>>('/dependents/${widget.dependentId}/camera/stream');
+      // (6.10 steps 20-23) keep the Zego session itself alive across
+      // each 30s app-level renewal too, not just the backend's own
+      // session — a fresh `token` here is renewed into the room rather
+      // than left to expire under an otherwise-still-watching Guardian.
+      final joinData = response.data?['join'] as Map<String, dynamic>?;
+      final freshToken = joinData?['token'] as String?;
+      if (freshToken != null && _viewRoomId != null) {
+        unawaited(ZegoExpressEngine.instance.renewToken(_viewRoomId!, freshToken));
+      }
     } on ApiException {
       // best-effort, see doc comment above
     }
@@ -178,6 +282,7 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     } on ApiException {
       // Leaving either way — see _renewWatching's reasoning.
     } finally {
+      await _disconnectFromRoom();
       if (mounted) {
         setState(() {
           _isWatching = false;
@@ -283,26 +388,48 @@ class _CameraScreenState extends ConsumerState<CameraScreen> {
     return Column(
       children: [
         Expanded(
-          child: Container(
-            width: double.infinity,
-            color: Colors.black87,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.videocam, color: Colors.white54, size: 48),
-                const SizedBox(height: 12),
-                Text(
-                  l10n.cameraWatchingPlaceholderMessage,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70),
+          child: Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                height: double.infinity,
+                color: Colors.black87,
+                // (6.10 steps 20-23) once the Zego room is actually
+                // playing the camera's stream, show it here instead of
+                // the placeholder — the placeholder still covers the
+                // gap between "watching started" and the first frame
+                // arriving (or the camera phone not currently
+                // publishing at all).
+                child: _remoteVideoWidget ??
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.videocam, color: Colors.white54, size: 48),
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.cameraWatchingPlaceholderMessage,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+              ),
+              if (_viewerCount != null)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
+                    child: Text(l10n.cameraViewerCountLabel(_viewerCount!), style: const TextStyle(color: Colors.white)),
+                  ),
                 ),
-                if (_viewerCount != null) ...[
-                  const SizedBox(height: 12),
-                  Text(l10n.cameraViewerCountLabel(_viewerCount!), style: const TextStyle(color: Colors.white)),
-                ],
-              ],
-            ),
+            ],
           ),
         ),
         Padding(

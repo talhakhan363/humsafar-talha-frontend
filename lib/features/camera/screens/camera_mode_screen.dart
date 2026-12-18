@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:zego_express_engine/zego_express_engine.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
@@ -46,19 +47,31 @@ import '../../../shared/widgets/language_switch_button.dart';
 ///    confirmed first since it's disruptive to anyone currently
 ///    watching.
 ///
-/// **Named, not hidden: this screen does NOT yet publish real video.**
-/// Abdullah's 16 Dec roadmap resolved the open question this doc comment
-/// used to flag (which Zego client to add alongside the already-pinned
-/// `zego_uikit_prebuilt_call`): publish via the raw **Zego Express
-/// Engine** SDK, explicitly *not* `zego_uikit_prebuilt_live_streaming`.
-/// Not yet wired here — Talha's own task list treats the actual publish
-/// call as the one step that needs live Zego keys to test against (not
-/// live yet), so everything else in this screen's real lifecycle
-/// (pairing, adaptive heartbeat, should_publish/viewers_now state,
-/// unpairing) is built and real; the video send itself stays the one
-/// remaining, named step rather than faked. This screen is exactly what
-/// Task 6.9's `CameraScreen` already shipped as on the Guardian side for
-/// the same reason.
+/// **6.10 steps 15-19 (Talha's master 27-step list, 18 Dec): video
+/// publish is now wired**, via the raw **Zego Express Engine** SDK per
+/// Abdullah's 16 Dec decision, explicitly *not*
+/// `zego_uikit_prebuilt_live_streaming`. `_startPublishing`/
+/// `_stopPublishing` below log into the room `_sendHeartbeat`'s own
+/// `join` (publisher token) names and start/stop sending camera+mic the
+/// moment `should_publish` flips, using the exact `join` field names
+/// `camera_contract.md` documents (`provider, app_id, room_id,
+/// stream_id, user_id, token, expires_at`) — read from the real
+/// contract file this time, not a written summary (see this screen's
+/// own `_recordAndUploadClip` doc comment for what guessing that got
+/// wrong before).
+///
+/// **Flagged, not hidden: see `zego_express_engine`'s own pubspec.yaml
+/// comment for the one real open risk here** — ZegoCloud's docs warn
+/// against calling `ZegoExpressEngine`'s own `createEngineWithProfile`/
+/// `loginRoom`/`logoutRoom`/`destroyEngine` directly once
+/// `zego_uikit_prebuilt_call` (Task 4.7) is already in the app, and this
+/// screen does exactly that. Built anyway against ZegoCloud's own
+/// published raw-SDK sample, because guessing a workaround through
+/// `zego_uikit`'s undocumented internals isn't safer — but the first
+/// real-device test of this screen must specifically watch for a build
+/// failure or a crash, not assume this is settled. This screen is
+/// exactly what Task 6.9's `CameraScreen` now also does on the Guardian
+/// side (steps 20-23), for the same reason.
 ///
 /// Not automated-tested as a full screen — same category as
 /// `camera_screen.dart` and `dependent_home_screen.dart`: this one also
@@ -110,6 +123,16 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with Visibi
   String? _lastHandledClipId;
   String? _clipError;
 
+  // (6.10 steps 15-19 — Zego Express Engine video publish) The engine
+  // itself is created once per screen lifetime and reused across
+  // publish sessions; only loginRoom/startPublishingStream and their
+  // reverse happen per should_publish toggle.
+  bool _zegoEngineReady = false;
+  bool _isPublishing = false;
+  String? _publishRoomId;
+  int? _localPreviewViewId;
+  Widget? _localPreviewWidget;
+
   @override
   void initState() {
     super.initState();
@@ -124,6 +147,22 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with Visibi
     // itself goes away, regardless of why — leaving it held past the
     // screen's own lifetime would keep the phone awake for no reason.
     unawaited(WakelockPlus.disable());
+    // (6.10 steps 15-19) same "leave everything in a clean state
+    // regardless of why this screen is going away" reasoning — a
+    // screen pop/replace must not leave the engine logged into a room
+    // and publishing in the background. Chained (not fired in
+    // parallel) so destroyEngine can't race ahead of the stop/logout
+    // calls still in flight — `destroyEngine()` itself is documented to
+    // log out automatically, but running it concurrently with an
+    // in-progress `logoutRoom`/`stopPublishingStream` call is an
+    // avoidable ordering risk, not a necessary one.
+    if (_isPublishing) {
+      unawaited(_stopPublishing().then((_) {
+        if (_zegoEngineReady) ZegoExpressEngine.destroyEngine();
+      }));
+    } else if (_zegoEngineReady) {
+      unawaited(ZegoExpressEngine.destroyEngine());
+    }
     super.dispose();
   }
 
@@ -317,6 +356,17 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with Visibi
         _clipRequestPending = clipData != null;
         _heartbeatError = null;
       });
+      // (6.10 steps 15-19) `join` (the publisher token) is only present
+      // while `should_publish` is true, per camera_contract.md's own
+      // heartbeat row — start sending video the moment it appears, stop
+      // the moment should_publish flips back to false (a Guardian
+      // stopped watching, or the last one did).
+      final joinData = data['join'] as Map<String, dynamic>?;
+      if (_shouldPublish && joinData != null && !_isPublishing) {
+        unawaited(_startPublishing(joinData));
+      } else if (!_shouldPublish && _isPublishing) {
+        unawaited(_stopPublishing());
+      }
       // (Task 6.10 fix) a new clip request this phone hasn't already
       // handled, and not already mid-recording for a previous one —
       // `_lastHandledClipId` only updates on a confirmed successful
@@ -394,6 +444,111 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with Visibi
     }
   }
 
+  /// (6.10 steps 15-19) Starts actually sending video once a heartbeat
+  /// response says `should_publish: true` and hands a publisher `join`.
+  /// Field names read exactly as `camera_contract.md` documents the
+  /// `join` shape: `{provider, app_id, room_id, stream_id, user_id,
+  /// token, expires_at}` — the same shape `camera_screen.dart`'s
+  /// viewer-side `join` uses, confirmed from the real contract file (see
+  /// this class's own doc comment on why that specifically matters
+  /// here). `app_id` is read defensively as either an int or a numeric
+  /// string — `call_screen.dart`'s own history shows this backend has
+  /// sent it as a string before.
+  ///
+  /// Auth is token-only (`ZegoRoomConfig.token`), no `appSign` — the
+  /// Server Secret never ships in this app, same as every other Zego
+  /// auth path here. Shows the local camera preview in this screen's own
+  /// black status area while publishing, so Talha can visually confirm
+  /// the camera is actually capturing during a real-device test, not
+  /// just that the API calls didn't throw.
+  Future<void> _startPublishing(Map<String, dynamic> join) async {
+    if (_isPublishing) return;
+    try {
+      final rawAppId = join['app_id'];
+      final appId = rawAppId is int ? rawAppId : int.parse(rawAppId as String);
+      final roomId = join['room_id'] as String;
+      final streamId = join['stream_id'] as String;
+      final userId = join['user_id'] as String;
+      final token = join['token'] as String;
+
+      final cameraGranted = await Permission.camera.request();
+      final micGranted = await Permission.microphone.request();
+      if (!cameraGranted.isGranted || !micGranted.isGranted) {
+        if (mounted) setState(() => _heartbeatError = 'Camera/microphone permission not granted.');
+        return;
+      }
+
+      if (!_zegoEngineReady) {
+        await ZegoExpressEngine.createEngineWithProfile(ZegoEngineProfile(appId, ZegoScenario.Default));
+        _zegoEngineReady = true;
+      }
+      final roomConfig = ZegoRoomConfig.defaultConfig()..token = token;
+      await ZegoExpressEngine.instance.loginRoom(roomId, ZegoUser(userId, userId), config: roomConfig);
+
+      final previewWidget = await ZegoExpressEngine.instance.createCanvasView((viewId) {
+        _localPreviewViewId = viewId;
+        unawaited(
+          ZegoExpressEngine.instance.startPreview(canvas: ZegoCanvas(viewId, viewMode: ZegoViewMode.AspectFill)),
+        );
+      });
+      await ZegoExpressEngine.instance.startPublishingStream(streamId);
+
+      if (!mounted) return;
+      setState(() {
+        _isPublishing = true;
+        _publishRoomId = roomId;
+        _localPreviewWidget = previewWidget;
+      });
+    } catch (e) {
+      // Best-effort, same reasoning as the heartbeat loop that calls
+      // this — a failed publish attempt must not crash the screen or
+      // stop the heartbeat; the next heartbeat where should_publish is
+      // still true tries again on its own.
+      if (mounted) setState(() => _heartbeatError = e.toString());
+    }
+  }
+
+  /// Reverse of `_startPublishing` — stops sending video and leaves the
+  /// Zego room, but does NOT destroy the engine itself (that stays alive
+  /// for the rest of this screen's lifetime so the next should_publish
+  /// toggle doesn't have to recreate it; see `dispose()` for the one
+  /// place the engine itself is torn down).
+  Future<void> _stopPublishing() async {
+    if (!_isPublishing) return;
+    // (Bug fix — same mechanism Talha's real `flutter test` run caught in
+    // camera_screen.dart's `_disconnectFromRoom`, see its doc comment:
+    // `dispose()` chains this method with `.then(...)`, and when every
+    // `if` below is false, this whole `async` body would otherwise run
+    // synchronously inside `dispose()` itself, before `mounted` can be
+    // trusted. This screen has no automated widget test of its own (see
+    // the class doc comment), so this exact crash wouldn't have shown up
+    // in `flutter test` here — fixed proactively rather than waiting for
+    // a real-device repro of the same bug class.
+    await Future<void>.value();
+    try {
+      await ZegoExpressEngine.instance.stopPublishingStream();
+      await ZegoExpressEngine.instance.stopPreview();
+      if (_localPreviewViewId != null) {
+        await ZegoExpressEngine.instance.destroyCanvasView(_localPreviewViewId!);
+      }
+      if (_publishRoomId != null) {
+        await ZegoExpressEngine.instance.logoutRoom(_publishRoomId!);
+      }
+    } catch (_) {
+      // best-effort cleanup — see _confirmAndUnpair's own "leaving
+      // either way" reasoning.
+    } finally {
+      _localPreviewViewId = null;
+      _publishRoomId = null;
+      if (mounted) {
+        setState(() {
+          _isPublishing = false;
+          _localPreviewWidget = null;
+        });
+      }
+    }
+  }
+
   Future<void> _confirmAndUnpair() async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
@@ -421,6 +576,11 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with Visibi
       // server still thinks this phone is paired.
     } finally {
       _heartbeatTimer?.cancel();
+      // (6.10 steps 15-19) unpairing ends every viewer server-side
+      // (camera_contract.md's own DELETE row) — stop actually sending
+      // video too, regardless of whether the delete call above
+      // succeeded (same "leaving either way" reasoning).
+      if (_isPublishing) await _stopPublishing();
       // (Task 6.10 fix) this phone is no longer acting as a camera —
       // release everything camera-mode-only, regardless of whether the
       // delete call above actually succeeded (see the ApiException
@@ -525,39 +685,62 @@ class _CameraModeScreenState extends ConsumerState<CameraModeScreen> with Visibi
             child: Text(_clipError!, style: const TextStyle(color: HumsafarColors.warning)),
           ),
         Expanded(
-          child: Container(
-            width: double.infinity,
-            color: Colors.black87,
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  _shouldPublish ? Icons.videocam : Icons.videocam_outlined,
-                  color: _shouldPublish ? Colors.redAccent : Colors.white54,
-                  size: 48,
+          child: Stack(
+            children: [
+              Container(
+                width: double.infinity,
+                height: double.infinity,
+                color: Colors.black87,
+                // (6.10 steps 15-19) once actually publishing, show the
+                // real local camera preview instead of the icon — lets
+                // Talha visually confirm on a real device that the
+                // camera is genuinely capturing, not just that the API
+                // calls returned without throwing.
+                child: _isPublishing && _localPreviewWidget != null
+                    ? _localPreviewWidget!
+                    : Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              _shouldPublish ? Icons.videocam : Icons.videocam_outlined,
+                              color: _shouldPublish ? Colors.redAccent : Colors.white54,
+                              size: 48,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              _shouldPublish ? l10n.cameraModeVideoPendingNote : l10n.cameraModePairedIdleStatus,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(color: Colors.white70),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+              if (_viewerCount != null && _viewerCount! > 0)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(12)),
+                    child: Text(l10n.cameraViewerCountLabel(_viewerCount!), style: const TextStyle(color: Colors.white)),
+                  ),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  _shouldPublish ? l10n.cameraModeVideoPendingNote : l10n.cameraModePairedIdleStatus,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.white70),
+              if (_isRecordingClip || _clipRequestPending)
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Column(
+                    children: [
+                      const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 20),
+                      if (_isRecordingClip)
+                        Text(l10n.cameraModeRecordingClipStatus, style: const TextStyle(color: Colors.white70)),
+                    ],
+                  ),
                 ),
-                if (_viewerCount != null && _viewerCount! > 0) ...[
-                  const SizedBox(height: 12),
-                  Text(l10n.cameraViewerCountLabel(_viewerCount!), style: const TextStyle(color: Colors.white)),
-                ],
-                if (_isRecordingClip) ...[
-                  const SizedBox(height: 12),
-                  const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 20),
-                  const SizedBox(height: 4),
-                  Text(l10n.cameraModeRecordingClipStatus, style: const TextStyle(color: Colors.white70)),
-                ] else if (_clipRequestPending) ...[
-                  const SizedBox(height: 12),
-                  const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 20),
-                ],
-              ],
-            ),
+            ],
           ),
         ),
         Padding(
