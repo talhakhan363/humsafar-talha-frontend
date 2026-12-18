@@ -120,6 +120,25 @@ dependencies:
   firebase_messaging: ^15.1.6
   flutter_local_notifications: ^18.0.1
 
+  # SEC-30 (App Check / Play Integrity, Talha, 18 Dec). Proves outgoing
+  # API calls come from a genuine, unmodified build of this app, not a
+  # script hitting Abdullah's Render API directly — see api_client.dart's
+  # AppCheckInterceptor and main.dart's activate() call. **Pinned to this
+  # exact version, not a caret range — this is the real constraint, not
+  # guessed:** every firebase_app_check release from 0.4.0 onward requires
+  # firebase_core ^4.0.0+ (confirmed against pub.dev's own published
+  # pubspec constraints per version), which this app's firebase_core
+  # ^3.8.0 (resolved 3.15.2) cannot satisfy. 0.3.2+10 is the newest (and
+  # last-ever) release compatible with the firebase_core 3.x line this
+  # app is on, and its own constraint (`^3.15.2`) leaves zero margin —
+  # it only resolves because firebase_core is already pinned at exactly
+  # 3.15.2. Moving to the newer `providerAndroid`/`AndroidPlayIntegrityProvider`
+  # API (instead of this version's `androidProvider: AndroidProvider.*`
+  # enum, used in main.dart) is not possible without bumping firebase_core
+  # to 4.x+ first, which would need its own separate compatibility check
+  # against firebase_messaging too — out of scope for this task.
+  firebase_app_check: 0.3.2+10
+
   # Task 3.14 — the Alerts/Missed-dose/Alarm screens' "Call" buttons
   # (mockups 08b, 24) are this app's first phone-dialing feature. Opens
   # the device's own dialer via a tel: URI (ACTION_DIAL) rather than

@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import 'api_config.dart';
 import 'api_exception.dart';
+import 'app_check_interceptor.dart';
 import 'auth_interceptor.dart';
 import 'certificate_pinning.dart';
 
@@ -43,6 +44,10 @@ class ApiClient {
         // TLS connection for this to apply to in the first place.
         _dio = dio ?? (Dio(BaseOptions(baseUrl: baseUrl))..httpClientAdapter = buildPinnedHttpClientAdapter()) {
     _dio.interceptors.add(AuthInterceptor(readAccessToken: readAccessToken));
+    // SEC-30 (App Check / Play Integrity, Talha, 18 Dec) — see
+    // app_check_interceptor.dart's own doc comment for why this is a
+    // separate interceptor rather than folded into AuthInterceptor.
+    _dio.interceptors.add(AppCheckInterceptor());
   }
 
   final Dio _dio;

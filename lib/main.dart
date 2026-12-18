@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -44,6 +46,21 @@ Future<void> main() async {
   // are otherwise minimal.
   await Firebase.initializeApp();
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+
+  // SEC-30 (App Check / Play Integrity, Talha, 18 Dec). Must run before
+  // anything makes a real API call (ApiClient's AppCheckInterceptor reads
+  // FirebaseAppCheck.instance.getToken() on every request) — same
+  // "before runApp" reasoning as the Firebase init above. Debug builds
+  // use the Debug provider (Play Integrity doesn't reliably pass on an
+  // unsigned/sideloaded debug build); the debug token it prints to
+  // Logcat on first run must be added to Firebase console under App
+  // Check -> Manage debug tokens before debug builds will pass at all —
+  // see the pubspec.yaml comment on this dependency for the version/API
+  // constraint this call is written against.
+  await FirebaseAppCheck.instance.activate(
+    androidProvider: kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+    appleProvider: kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
+  );
 
   runApp(
     const ProviderScope(
