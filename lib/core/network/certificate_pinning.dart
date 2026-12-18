@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:dio/io.dart';
 
-/// SEC-29 — pins our Dio HTTP client to the backend's actual root CA
+/// SEC-29 — pins our Dio HTTP client to the backend's actual root CA(s)
 /// instead of trusting the device's full system trust store.
 ///
 /// Why the ROOT certificate, and not the leaf Render actually serves:
@@ -17,6 +17,27 @@ import 'package:dio/io.dart';
 /// only Render switching to a different CA *provider* entirely would move
 /// it, and that is a rare, real event we'd want a new build for anyway —
 /// failing closed and loudly, not failing open and silently.
+///
+/// **Backup pin added 18 Dec 2026 (Sarim's SEC-29 retest question).**
+/// Render's own docs (https://render.com/docs/tls, re-read 18 Dec) say in
+/// so many words: "Render uses Let's Encrypt and Google Trust Services to
+/// issue certificates for your custom domain" — two providers, not one,
+/// and the page never says which one a given domain gets or whether that
+/// can change. The live chain we confirmed 17 Dec happened to come from
+/// Google Trust Services; if Render ever serves `humsafar-api-s851
+/// .onrender.com` from the Let's Encrypt side instead, a single-root pin
+/// would fail closed exactly as described above. So this file now trusts
+/// BOTH roots from the start — Google's `GlobalSign ECC Root CA - R4`
+/// (below, unchanged) and Let's Encrypt's own self-signed root, `ISRG
+/// Root X1` (new, just below it) — so either provider's chain verifies.
+/// **Honest caveat for the team:** Render's docs state the two-provider
+/// sentence specifically for *custom domains*; our backend currently runs
+/// on the free `onrender.com` *subdomain*, and the docs never say whether
+/// that subdomain draws from the same two providers or is pinned to one.
+/// Trusting both costs nothing either way, so it's added defensively; it
+/// is not a confirmation that a switch is imminent or even possible on
+/// this subdomain. Still worth asking Render support directly if an exact
+/// answer ever matters more than "safe either way."
 ///
 /// Confirmed against the LIVE chain for `humsafar-api-s851.onrender.com`
 /// on 17 Dec 2026 (PowerShell `X509Chain` walk, run by Talha):
@@ -69,9 +90,47 @@ const String _pinnedRootCaPkcs12Base64 =
 
 const String _pinnedRootCaPkcs12Password = 'humsafar-sec29';
 
-/// Builds a Dio adapter that only trusts certificate chains rooted at the
-/// certificate documented above. Every other request-handling behavior
-/// (timeouts, redirects, etc.) is left at Dio/`HttpClient`'s own defaults.
+/// Backup root (SEC-29, 18 Dec 2026) — Let's Encrypt's self-signed root,
+/// the other of the two CA providers Render's own docs name
+/// (https://render.com/docs/tls). Downloaded directly from Let's Encrypt's
+/// own chain page (https://letsencrypt.org/certificates/), NOT typed or
+/// reconstructed from memory:
+///   https://letsencrypt.org/certs/isrgrootx1.der
+///
+/// Subject/issuer (self-signed root): C=US, O=Internet Security Research
+/// Group, CN=ISRG Root X1. Valid until 2035-06-04. A byte-identical copy
+/// also lives at `assets/certs/pinned_root_ca_letsencrypt.cer` in this
+/// repo for an independent check any time:
+///   openssl x509 -in assets/certs/pinned_root_ca_letsencrypt.cer -inform der -noout -fingerprint -sha256
+/// must print (computed from two independently-downloaded copies of the
+/// same file, both matching):
+///   SHA256 Fingerprint=96:BC:EC:06:26:49:76:F3:74:60:77:9A:CF:28:C5:A7:CF:E8:A3:C0:AA:E1:1A:8F:FC:EE:05:C0:BD:DF:08:C6
+const String _pinnedRootCaLetsEncryptBase64 =
+    'MIIFazCCA1OgAwIBAgIRAIIQz7DSQONZRGPgu2OCiwAwDQYJKoZIhvcNAQELBQAwTzELMAkGA1UEBhMCVVMxKTAnBgNVBAoTIEludGVybmV0IFNlY3VyaXR5IFJlc2VhcmNoIEdyb3VwMRUwEwYDVQQDEwxJU1JHIFJvb3QgWDEwHhcNMTUwNjA0MTEwNDM4WhcNMzUwNjA0MTEwNDM4WjBPMQswCQYDVQQGEwJVUzEpMCcGA1UEChMgSW50ZXJuZXQgU2VjdXJpdHkgUmVzZWFyY2ggR3JvdXAxFTATBgNVBAMTDElTUkcgUm9vdCBYMTCCAiIwDQYJKoZIhvcNAQEBBQADggIPADCCAgoCggIBAK3oJHP0FDfzm54rVygch77ct984kIxuPOZXoHj3dcKi/vVqbvYATyjb3miGbESTtrFj/RQSa78f0uoxmyF+0TM8ukj13Xnfs7j/EvEhmkvBioZxaUpmZmyPfjxwv60pIgbz5MDmgK7iS4+3mX6UA5/TR5d8mUgjU+g4rk8Kb4Mu0UlXjIB0ttov0DiNewNwIRt18jA8+o+u3dpjq+sWT8KOEUt+zwvo/7V3LvSye0rgTBIlDHCNAymg4VMk7BPZ7hm/ELNKjD+Jo2FR3qyHB5T0Y3HsLuJvW5iB4YlcNHlsdu87kGJ55tukmi8mxdAQ4Q7e2RCOFvu396j3x+UCB5iPNgiV5+I3lg02dZ77DnKxHZu8A/lJBdiB3QW0KtZB6awBdpUKD9jf1b0SHzUvKBds0pjBqAlkd25HN7rOrFleaJ1/ctaJxQZBKT5ZPt0m9STJEadao0xAH0ahmbWnOlFuhjuefXKnEgV4We0+UXgVCwOPjdAvBbI+e0ocS3MFEvzG6uBQE3xDk3SzynTnjh8BCNAw1FtxNrQHusEwMFxIt4I7mKZ9YIqioymCzLq9gwQbooMDQaHWBfEbwrbwqHyGO0aoSCqI3Haadr8faqU9GY/rOPNk3sgrDQoo//fb4hVC1CLQJ13hef4Y53CIrU7m2Ys6xt0nUW7/vGT1M0NPAgMBAAGjQjBAMA4GA1UdDwEB/wQEAwIBBjAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQWBBR5tFnme7bl5AFzgAiIyBpY9umbbjANBgkqhkiG9w0BAQsFAAOCAgEAVR9YqbyyqFDQDLHYGmkgJykIrGF1XIpu+ILlaS/V9lZLubhzEFnTIZd+50xx+7LSYK05qAvqFyFWhfFQDlnrzuBZ6brJFe+GnY+EgPbk6ZGQ3BebYhtF8GaV0nxvwuo77x/Py9auJ/GpsMiu/X1+mvoiBOv/2X/qkSsisRcOj/KKNFtY2PwByVS5uCbMiogziUwthDyC3+6WVwW6LLv3xLfHTjuCvjHIInNzktHCgKQ5ORAzI4JMPJ+GslWYHb4phowim57iaztXOoJwTdwJx4nLCgdNbOhdjsnvzqvHu7UrTkXWStAmzOVyyghqpZXjFaH3pO3JLF+l+/+sKAIuvtd7u+Nxe5AW0wdeRlN8NwdCjNPElpzVmbUq4JUagEiuTDkHzsxHpFKVK7q4+63SM1N95R1NbdWhscdCb+ZAJzVcoyi3B43njTOQ5yOf+1CceWxG1bQVs5ZufpsMljq4Ui0/1lvh+wjChP4kqKOJ2qxq4RgqsahDYVvTH9w7jXbyLeiNdd8XM2w9U/t7y0Ff/9yi0GE44Za4rF2LN9d11TPAmRGunUHBcnWEvgJBQl9nJEiU0Zsnvgc/ubhPgXRR4Xq37Z0j4r7g1SgEEzwxA57demyPxgcYxn/eR44/KJ4EBs+lVDR3veyJm+kXQ99b21/+jh5Xos1AnX5iItreGCc=';
+
+/// Same Windows-PKCS12-only reason as the GlobalSign pair above —
+/// generated the same way, from the same DER:
+///   openssl x509 -inform der -in assets/certs/pinned_root_ca_letsencrypt.cer -out le_root.pem
+///   openssl pkcs12 -export -nokeys -in le_root.pem -out le_root.p12 -passout pass:humsafar-sec29-isrg
+/// **Note for whoever regenerates this next:** reading a cert back out of
+/// the resulting .p12 to double-check it (`openssl pkcs12 -in le_root.p12
+/// -nokeys`) needs `-legacy -provider default` on OpenSSL 3.x, or it
+/// silently returns nothing instead of erroring — cost real time to find
+/// this session, so noting it here.
+const String _pinnedRootCaLetsEncryptPkcs12Base64 =
+    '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';
+
+const String _pinnedRootCaLetsEncryptPkcs12Password = 'humsafar-sec29-isrg';
+
+/// Builds a Dio adapter that only trusts certificate chains rooted at one
+/// of the two certificates documented above (GlobalSign ECC Root CA - R4,
+/// or — since 18 Dec 2026 — Let's Encrypt's ISRG Root X1). Each call to
+/// `setTrustedCertificatesBytes` ADDS to the context's trusted set rather
+/// than replacing it (Dart's own docs for the method: "Add a certificate
+/// to the set of trusted X509 certificates"), so calling it twice below
+/// trusts both roots at once — either provider's chain for our backend
+/// now verifies. Every other request-handling behavior (timeouts,
+/// redirects, etc.) is left at Dio/`HttpClient`'s own defaults.
 IOHttpClientAdapter buildPinnedHttpClientAdapter() {
   final context = SecurityContext(withTrustedRoots: false);
   if (Platform.isWindows) {
@@ -79,8 +138,13 @@ IOHttpClientAdapter buildPinnedHttpClientAdapter() {
       base64Decode(_pinnedRootCaPkcs12Base64),
       password: _pinnedRootCaPkcs12Password,
     );
+    context.setTrustedCertificatesBytes(
+      base64Decode(_pinnedRootCaLetsEncryptPkcs12Base64),
+      password: _pinnedRootCaLetsEncryptPkcs12Password,
+    );
   } else {
     context.setTrustedCertificatesBytes(base64Decode(_pinnedRootCaBase64));
+    context.setTrustedCertificatesBytes(base64Decode(_pinnedRootCaLetsEncryptBase64));
   }
   return IOHttpClientAdapter(createHttpClient: () => HttpClient(context: context));
 }
