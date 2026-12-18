@@ -8,6 +8,7 @@ import 'package:zego_express_engine/zego_express_engine.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
+import '../../../core/platform/secure_screen.dart';
 import '../../../core/theme/humsafar_colors.dart';
 import '../../../shared/widgets/accessibility_toggle_button.dart';
 import '../../../shared/widgets/language_switch_button.dart';
@@ -56,7 +57,19 @@ class CameraScreen extends ConsumerStatefulWidget {
   ConsumerState<CameraScreen> createState() => _CameraScreenState();
 }
 
-class _CameraScreenState extends ConsumerState<CameraScreen> {
+// SEC-15 follow-up (Talha, 18 Dec, found while re-checking FLAG_SECURE
+// coverage): steps 20-23 of this same day turned this screen from a
+// pairing-status-only view into one that renders the dependent's actual
+// live camera feed — exactly the kind of screenshot-sensitive content
+// secure_screen.dart's own doc comment is about, and this screen had no
+// coverage at all until now. Reached only by context.push('/guardian/
+// camera', ...) from dependent_detail_screen.dart and left by a pop
+// (back button / context.pop()), never by a context.go() stack reset —
+// same push/pop shape as the Vault/Vitals/records screens — so the plain
+// SecureScreenMixin is correct here, not VisibilityAwareSecureScreenMixin
+// (that one is only for a root/shell screen like Home/Chat/camera mode
+// that context.go() can tear down without a pop).
+class _CameraScreenState extends ConsumerState<CameraScreen> with SecureScreenMixin<CameraScreen> {
   // "renew every 30 s" per the written contract summary of Task 6.3.
   static const _renewInterval = Duration(seconds: 30);
 

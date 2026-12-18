@@ -11,7 +11,15 @@ import 'package:flutter/services.dart';
 /// phone's live pairing/viewer/clip status is exactly as screenshot-
 /// sensitive as the screens above, and (same reasoning as Home/Chat) it
 /// can be torn down by `context.go()` without a pop, so it uses
-/// [VisibilityAwareSecureScreenMixin] below, not the plain one. **Not yet
+/// [VisibilityAwareSecureScreenMixin] below, not the plain one. **Extended
+/// again 18 Dec (found while re-checking this list, not asked for by
+/// name): `camera_screen.dart`** — the Guardian-side viewer screen, which
+/// the same day's 6.10 steps 20-23 turned into one that renders the
+/// dependent's actual live camera feed. Reached only by a push/pop
+/// (`context.push('/guardian/camera', ...)` from
+/// `dependent_detail_screen.dart`, left by a normal pop), so this one
+/// uses the plain [SecureScreenMixin], not the visibility-aware one.
+/// **Not yet
 /// decided, named rather than silently skipped:** other screens that
 /// show PHI-adjacent content in some form — Analytics (vitals/adherence
 /// charts), a Dependent's live band readings, Chat, Alerts/Notices,
