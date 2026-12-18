@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
-import 'package:zego_express_engine/zego_express_engine.dart';
+// 18 Dec: see camera_mode_screen.dart's matching comment — switched to the
+// byte-identical zego_express_engine_for_uikit package (same API, same
+// native Android plugin class) so the app ships one native Zego engine
+// copy instead of two, fixing the real dex-merge build failure.
+import 'package:zego_express_engine_for_uikit/zego_express_engine.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';

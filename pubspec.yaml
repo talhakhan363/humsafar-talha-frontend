@@ -214,12 +214,29 @@ dependencies:
   # zego_uikit_prebuilt_call/file_picker (see their own comments
   # above), and a scanner package that pulled in its own
   # permission_handler range would risk the exact same thing against
-  # the `permission_handler: ^12.0.3` pin below. NOT YET run through a
-  # real `flutter pub get`/`analyze`/`test` as of this fix — same
-  # unverified-until-Talha's-real-build status as every other pin
-  # added without his own terminal output to confirm it, flagged here
-  # same as fl_chart's own two real-build fixes above.
-  mobile_scanner: ^7.4.2
+  # the `permission_handler: ^12.0.3` pin below.
+  #
+  # **Pinned down to 7.2.0, 18 Dec — a real build failure, not a guess.**
+  # The `^7.4.2` range above had floated up to 7.5.1, which hard-fails
+  # `flutter run`/`assembleDebug` (`:app:checkDebugAarMetadata`): confirmed
+  # via `./gradlew :app:dependencyInsight --dependency
+  # androidx.camera:camera-core` that `mobile_scanner` is the one plugin
+  # directly requesting `androidx.camera:camera-camera2:1.6.1` (every
+  # other camera-using plugin here, `camera_android_camerax`, only asks
+  # for a `1.5.0-beta01`/`1.5.x`-class version) — and 1.6.1's own AAR
+  # metadata hard-requires compileSdk 36, which this app isn't on.
+  # Checked each mobile_scanner release's actual `android/build.gradle`
+  # directly (not the changelog's prose, which doesn't name versions):
+  # 7.0.0-7.2.0 stay on CameraX 1.4.2-1.5.3; **7.3.0 is exactly where it
+  # jumps to 1.6.1** and every release through 7.5.1 stays there. 7.2.0
+  # is therefore the newest version that still builds against this
+  # project's current compileSdk 35 / AGP 8.7.3 — pinned exactly, not a
+  # caret range, so a future `pub get` can't silently float back past
+  # 7.3.0 and reintroduce this same failure. The real, durable fix is
+  # bumping compileSdk/AGP/NDK across the whole project (several other
+  # plugins already warn for the same compileSdk-36 reason) — this pin
+  # is the narrow, same-day unblock, not a replacement for that.
+  mobile_scanner: 7.2.0
 
   # Task 7.3 — Analytics dashboard. fl_chart draws the adherence bar
   # chart and the vitals trend line chart. Same "pure Dart, no platform
@@ -399,7 +416,38 @@ dependencies:
   # this is the first thing to suspect, not a red-herring elsewhere.
   # Version unverified against a real `flutter pub get` — same named risk
   # as every other first-use native pin in this file.
-  zego_express_engine: 3.22.1
+  #
+  # **Update 18 Dec, same night: version bump to 3.25.0 (tried first,
+  # see git history/above) did NOT fix it — confirmed on a real build.**
+  # `pub get` resolved 3.25.0 cleanly and `[ZEGO][PLUGIN]` even logged
+  # "Native version: 3.25.0.50976 ... already exists" (same native build
+  # as zego_express_engine_for_uikit), but `:app:mergeLibDexDebug` still
+  # failed on duplicate classes (`ZegoExpressEngineEventHandler$1`,
+  # `IZegoFlutterAudioMixingHandler`) — proving this was never a version
+  # mismatch. It's two separate pub.dev packages (zego_express_engine and
+  # zego_express_engine_for_uikit), each its own Gradle subproject, each
+  # bundling the identical native AAR — Gradle has no way to know they're
+  # "the same" just because the version number matches.
+  #
+  # **Real fix, same night: stopped depending on zego_express_engine
+  # entirely and switched to zego_express_engine_for_uikit instead —
+  # confirmed byte-for-byte the same package** (read both packages'
+  # pubspec.yaml/lib directly: identical `library zego_express_engine;`
+  # export file, identical Android `package: im.zego.zego_express_engine`
+  # / `pluginClass: ZegoExpressEnginePlugin`, just republished under a
+  # second pub.dev name so zego_uikit can pin it independently). This is
+  # the exact package zego_uikit_prebuilt_call already resolves, so the
+  # app now ships exactly ONE native Zego engine copy instead of two —
+  # no duplicate classes, no Gradle-level force, and camera_mode_screen.dart/
+  # camera_screen.dart needed zero logic changes (only their import line),
+  # since every class/method they call is identical under the new name.
+  # **Not yet confirmed against a real build — this is what to test now.**
+  # Known, narrower, non-build risk carried forward (not solved by this):
+  # ZegoCloud's own docs still warn against a second raw engine instance
+  # while a call is simultaneously active on the same device — watch for
+  # that specifically in the first real-device test, not a live call +
+  # camera viewing each alone.
+  zego_express_engine_for_uikit: 3.25.0+1
 
 dev_dependencies:
   flutter_test:

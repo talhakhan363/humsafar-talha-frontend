@@ -7,7 +7,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:humsafar_frontend/l10n/app_localizations.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:zego_express_engine/zego_express_engine.dart';
+// 18 Dec: switched from zego_express_engine to zego_express_engine_for_uikit
+// (byte-identical fork pub.dev package, same Android plugin class
+// im.zego.zego_express_engine.ZegoExpressEnginePlugin, same Dart API,
+// confirmed by reading both packages' pubspec.yaml/lib directly) — this is
+// the exact same package zego_uikit_prebuilt_call already pulls in, so the
+// app now ships ONE native Zego engine copy instead of two, fixing the real
+// `:app:mergeExtDexDebug` "defined multiple times" build failure (confirmed
+// on a real device: it still fired even after aligning both packages to the
+// same 3.25.0 version, proving it was never a version mismatch — it was
+// always two separate native AARs). No other code change needed; every
+// class/method this file calls (ZegoExpressEngine, ZegoRoomConfig, etc.) is
+// identical. Flagged, not hidden: ZegoCloud's own docs still warn against
+// running a second raw engine instance while a call (zego_uikit_prebuilt_call)
+// is simultaneously active on the SAME device — this fix removes the build
+// conflict, not that narrower runtime risk, so the first real-device test
+// pass should specifically try a live call and camera viewing at the same
+// time on one phone, not just each feature alone.
+import 'package:zego_express_engine_for_uikit/zego_express_engine.dart';
 
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/providers.dart';
