@@ -6,7 +6,20 @@ import 'package:flutter/services.dart';
 /// recording on some OEM skins) were unrestricted everywhere, including
 /// the screens that show real PHI — the medical vault, vitals history/
 /// entry, and the records screens (appointments, doctor links, record
-/// access, add record). Android's native `FLAG_SECURE` blocks both of
+/// access, add record). **Extended 17 Dec (SEC-27, Sarim's 16 Dec ask,
+/// "FLAG_SECURE on more screens"): `camera_mode_screen.dart`** — this
+/// phone's live pairing/viewer/clip status is exactly as screenshot-
+/// sensitive as the screens above, and (same reasoning as Home/Chat) it
+/// can be torn down by `context.go()` without a pop, so it uses
+/// [VisibilityAwareSecureScreenMixin] below, not the plain one. **Not yet
+/// decided, named rather than silently skipped:** other screens that
+/// show PHI-adjacent content in some form — Analytics (vitals/adherence
+/// charts), a Dependent's live band readings, Chat, Alerts/Notices,
+/// medication names on the dose-confirm/missed-dose screens — were not
+/// added in this pass. Whether any of those belong on this list is a
+/// scope call for the same person who drew the original line (Sarim),
+/// not something to guess at screen by screen. Android's native
+/// `FLAG_SECURE` blocks both of
 /// those for the whole activity window while it's set; there's no
 /// per-widget equivalent, so this talks to `MainActivity.kt` over a
 /// `MethodChannel` to flip it for the activity as a whole, and

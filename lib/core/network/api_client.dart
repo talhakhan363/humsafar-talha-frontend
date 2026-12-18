@@ -167,7 +167,27 @@ class ApiClient {
       if (envelope != null) {
         throw ApiException.fromJson(envelope, statusCode: statusCode);
       }
-      throw ApiException.unexpected(e.message ?? 'Network error', statusCode: statusCode);
+      // Bug fix (SEC-27, Sarim's 16 Dec ask, "a fixed network error text"):
+      // this used to pass `e.message` straight through — Dio's own raw
+      // exception text ("The request connection took longer than
+      // 0:00:00.000000...", "SocketException: Failed host lookup...", a
+      // raw TlsException string from SEC-29's own pinning check, etc.).
+      // F-21 (Sarim's 9 Nov report) only ever fixed the one screen that
+      // special-cased `code == 'unexpected_error'` itself — login_screen
+      // .dart — leaving every OTHER screen that just shows a caught
+      // ApiException's `.message` directly (camera_mode_screen.dart,
+      // my_band_screen.dart, directory_screen.dart, and most of the rest)
+      // still showing that same raw text whenever the failure was a
+      // connectivity problem rather than a real server answer. Fixing it
+      // once here, at the one place every such failure already passes
+      // through, means every call site is covered without having to find
+      // and special-case each one individually. Not localized (this layer
+      // has no `BuildContext`/`AppLocalizations`, same reason every other
+      // non-UI class in `core/` stays English-only) — still a plain,
+      // readable sentence instead of a stack-trace-shaped one, which is
+      // the actual problem this was asked to fix.
+      throw ApiException.unexpected('Can\'t reach the server. Check your connection and try again.',
+          statusCode: statusCode);
     }
   }
 
