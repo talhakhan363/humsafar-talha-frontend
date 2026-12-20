@@ -15,7 +15,22 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 /// before both sides have confirmed real traffic carries a valid token.
 Future<Map<String, String>> buildAppCheckHeaders() async {
   try {
-    final token = await FirebaseAppCheck.instance.getToken();
+    // Bug fix (F-33, Sarim's 20 Dec report: login does nothing on
+    // debug-apk-1.9.9 and release-apk-1.1, on every phone, every network
+    // condition, correct or wrong password — Render's own logs confirmed
+    // zero login requests ever arrive). Root cause: this `catch` only
+    // protects against `getToken()` THROWING — it does nothing if the
+    // call just never completes, and on a phone with no registered debug
+    // token (the debug provider) or no Play-attested install (Play
+    // Integrity, a sideloaded release APK), it hangs instead of failing.
+    // Dio's interceptor never calls `handler.next()` in that case, so
+    // EVERY request — including /auth/login — freezes before it ever
+    // reaches the network layer, with no exception, no timeout, no sign
+    // of anything happening. A short timeout turns that hang into a
+    // normal, already-handled failure (same `catch` below), matching
+    // this function's own existing best-effort intent: a missing/failed
+    // token must never block a real API call.
+    final token = await FirebaseAppCheck.instance.getToken().timeout(const Duration(seconds: 3));
     return token == null ? {} : {'X-Firebase-AppCheck': token};
   } catch (_) {
     return {};
