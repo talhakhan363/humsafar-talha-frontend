@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'api_config.dart';
 import 'api_exception.dart';
@@ -193,6 +194,33 @@ class ApiClient {
       // the actual problem this was asked to fix.
       throw ApiException.unexpected('Can\'t reach the server. Check your connection and try again.',
           statusCode: statusCode);
+    } catch (e) {
+      // Bug fix (F-33 follow-up, 21 Dec — Sarim's debug-apk-1.9.10 retest):
+      // the `on DioException` catch above only ever sees a DioException.
+      // Sarim's retest shows the login spinner running for the App
+      // Check interceptor's new ~3s timeout, then resetting with NO
+      // message at all — not even SEC-27's generic "can't reach the
+      // server" text just above, which every DioException already falls
+      // through to. That means whatever is actually failing here is
+      // throwing something that ISN'T a DioException (leading suspect:
+      // SEC-29's certificate-pinned SecurityContext rejecting the TLS
+      // handshake outright, which can surface as a raw
+      // TlsException/HandshakeException Dio's own adapter doesn't always
+      // wrap) — it was escaping this method entirely and vanishing as an
+      // unhandled Future error, logged to console but shown on screen
+      // nowhere, in both debug and release.
+      //
+      // This directly answers Abdullah's 21 Dec ask ("make a build that
+      // shows the real error text, tell me in one line which step
+      // fails") without guessing further or needing two separate
+      // deliberately-crippled test builds: surface the real exception's
+      // type and message on screen, in debug builds only. `kDebugMode`
+      // gates this off completely in release — a real user never sees
+      // raw exception text there, only the SEC-27 message below.
+      if (kDebugMode) {
+        throw ApiException.unexpected('[DEBUG] ${e.runtimeType}: $e');
+      }
+      throw ApiException.unexpected('Can\'t reach the server. Check your connection and try again.');
     }
   }
 
