@@ -43,7 +43,30 @@ class ApiClient {
         // a test's fake/mock client) gets the pinned adapter. Tests that
         // pass their own `dio` are untouched, since they never make a real
         // TLS connection for this to apply to in the first place.
-        _dio = dio ?? (Dio(BaseOptions(baseUrl: baseUrl))..httpClientAdapter = buildPinnedHttpClientAdapter()) {
+        //
+        // Bug fix (F-33 follow-up #2, 21 Dec — Talha's register-screen
+        // report, spinner stuck 1+ min with literally nothing on screen):
+        // `BaseOptions` never set `connectTimeout`/`receiveTimeout` before
+        // this. Dio's own default for both is null — wait forever. If the
+        // TCP/TLS connection never completes and never explicitly fails
+        // (a hung handshake, a dead/sleeping backend that never answers),
+        // Dio just sits there indefinitely: no DioException, no exception
+        // of any kind, so `_wrap`'s catch blocks below — including the
+        // `[DEBUG]` catch-all from 1.9.11 — never fire, because nothing
+        // has actually failed yet. That's why even the debug build showed
+        // nothing: there was no error to show. A bounded connect/receive
+        // timeout guarantees a real `DioException` within a fixed window
+        // instead, which `_wrap`'s existing `on DioException catch` below
+        // already handles. This does not by itself explain WHY the
+        // connection is slow/hung (backend vs. SEC-29 pinning vs. network)
+        // — it only guarantees the failure becomes visible instead of an
+        // infinite silent wait.
+        _dio = dio ??
+            (Dio(BaseOptions(
+              baseUrl: baseUrl,
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 30),
+            ))..httpClientAdapter = buildPinnedHttpClientAdapter()) {
     _dio.interceptors.add(AuthInterceptor(readAccessToken: readAccessToken));
     // SEC-30 (App Check / Play Integrity, Talha, 18 Dec) — see
     // app_check_interceptor.dart's own doc comment for why this is a
