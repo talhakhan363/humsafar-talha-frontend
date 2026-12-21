@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -165,8 +166,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         return l10n.genericValidationError;
       // Bug fix (F-21, Sarim's 9 Nov report): see login_screen.dart's
       // _messageFor doc comment.
+      //
+      // Bug fix (F-33 REAL blocker, 21 Dec): same fix as login_screen
+      // .dart — this was discarding every `[DEBUG] ...` message
+      // api_client.dart's `_wrap` throws, since they all carry this
+      // exact code. Debug builds now show the real message; release is
+      // unchanged.
       case 'unexpected_error':
-        return l10n.cantReachServerError;
+        return kDebugMode ? e.message : l10n.cantReachServerError;
       default:
         return e.message;
     }

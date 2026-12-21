@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -137,7 +138,36 @@ class ApiClient {
 
   Future<Response<T>> _wrap<T>(Future<Response<T>> Function() request, {bool isRetry = false}) async {
     try {
-      return await request();
+      // Bug fix (F-33 follow-up #3, 21 Dec — Talha's report: the
+      // connectTimeout/receiveTimeout added to BaseOptions had ZERO
+      // effect, same 1+ minute silent hang on both login and register).
+      // Root suspicion: `HttpClient.connectionTimeout` (what Dio's
+      // BaseOptions.connectTimeout is implemented on top of, even with
+      // our own custom pinned adapter from certificate_pinning.dart)
+      // only bounds the initial TCP connect step in dart:io — NOT the
+      // TLS handshake / certificate-trust negotiation that follows it.
+      // If SEC-29's pinned SecurityContext is the thing actually hanging
+      // (rather than failing fast), that hang happens entirely INSIDE
+      // the TLS upgrade step, after the TCP connect already succeeded —
+      // meaning the BaseOptions timeout never had a chance to fire.
+      // A raw `Future.timeout()` wrapped around the whole request, right
+      // here, does not depend on Dio or dart:io honoring anything: it
+      // simply stops waiting and throws after 20s no matter what the
+      // adapter is doing underneath (TCP, TLS handshake, anything else).
+      return await request().timeout(const Duration(seconds: 20));
+    } on TimeoutException catch (e) {
+      // This specific catch means the request function itself never
+      // completed within 20s AND never threw its own DioException either
+      // — i.e. a genuine hang below Dio, not a fast failure. In debug
+      // builds, say so explicitly rather than falling into the generic
+      // [DEBUG] catch-all below, since "it hung" and "it threw something
+      // weird" are different findings and worth telling apart on screen.
+      if (kDebugMode) {
+        throw ApiException.unexpected(
+            '[DEBUG] Hung >20s with no DioException and no other exception '
+            '(likely stuck in the TLS handshake / certificate check): $e');
+      }
+      throw ApiException.unexpected('Can\'t reach the server. Check your connection and try again.');
     } on DioException catch (e) {
       final data = e.response?.data;
       // Real envelope is { "error": { "code", "message", "details" } } —
@@ -215,6 +245,21 @@ class ApiClient {
       // non-UI class in `core/` stays English-only) — still a plain,
       // readable sentence instead of a stack-trace-shaped one, which is
       // the actual problem this was asked to fix.
+      //
+      // Bug fix (F-33 follow-up #4, 21 Dec — after the PEM fix stopped
+      // the synchronous pinning crash, login now throws a genuine
+      // DioException with no server error envelope, i.e. a connectivity-
+      // class failure, and this branch was swallowing ITS real type/
+      // message too, same blind spot the other kDebugMode additions
+      // already covered for every other path). Debug builds now show
+      // the real `e.type`/`e.message` here as well, so we can finally see
+      // whether this is still TLS-handshake-shaped (e.g. badCertificate,
+      // connectionError) or something else entirely — release behavior
+      // (the plain SEC-27 sentence) is unchanged.
+      if (kDebugMode) {
+        throw ApiException.unexpected('[DEBUG] DioException (no envelope): type=${e.type}, message=${e.message}, '
+            'error=${e.error}');
+      }
       throw ApiException.unexpected('Can\'t reach the server. Check your connection and try again.',
           statusCode: statusCode);
     } catch (e) {

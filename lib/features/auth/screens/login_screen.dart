@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -116,7 +117,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       // exception text ("The request connection took longer than
       // 0:00:00.000000...") verbatim.
       case 'unexpected_error':
-        return l10n.cantReachServerError;
+        // Bug fix (F-33 REAL blocker, 21 Dec — Talha's live debugging):
+        // this unconditionally discarded `e.message`, which is exactly
+        // where every `ApiException.unexpected(...)` call lands,
+        // INCLUDING the `[DEBUG] ...` diagnostic text api_client.dart's
+        // `_wrap` was built to surface. That text was being thrown
+        // correctly every single time — this screen just never showed
+        // it, debug or release, since this `case` existed (F-21, 9 Nov).
+        // In debug builds, show the real message now; release keeps the
+        // original F-21 behavior (never show raw text to a real user).
+        return kDebugMode ? e.message : l10n.cantReachServerError;
       default:
         return e.message;
     }

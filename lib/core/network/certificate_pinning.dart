@@ -131,6 +131,77 @@ const String _pinnedRootCaLetsEncryptPkcs12Password = 'humsafar-sec29-isrg';
 /// trusts both roots at once — either provider's chain for our backend
 /// now verifies. Every other request-handling behavior (timeouts,
 /// redirects, etc.) is left at Dio/`HttpClient`'s own defaults.
+/// Bug fix (F-33 REAL root cause #2, 21 Dec — Talha's live `openssl
+/// s_client -showcerts` run against the real host): the live chain
+/// Render presents now has rotated since the 17 Dec pin above was
+/// taken. The leaf (onrender.com) is issued by WE1; WE1 is issued by
+/// Google's own **GTS Root R4** — NOT "GlobalSign ECC Root CA - R4",
+/// the different, older certificate pinned above, which no longer
+/// appears anywhere in the live chain at all. This is a legitimate
+/// CA-side transition on Google's end (GTS Root R4 is Google's newer,
+/// independently-operated root; the chain Render sends cross-signs it
+/// down to the legacy GlobalSign Root CA purely for older clients'
+/// backward compatibility) — not an attack, and not anything either of
+/// us changed in this codebase. It's exactly why SEC-29 failed closed
+/// with `CERTIFICATE_VERIFY_FAILED: unable to get local issuer
+/// certificate`: our pinned root genuinely isn't part of this chain
+/// anymore. Captured directly from that real `-showcerts` output
+/// (certificate #2 in the printed chain) — not reconstructed or typed
+/// from memory. Added here alongside the original two pins (harmless
+/// if unused) rather than replacing them, in case either ever becomes
+/// current again.
+const String _pinnedRootCaGtsR4Pem = '''
+-----BEGIN CERTIFICATE-----
+MIIDejCCAmKgAwIBAgIQf+UwvzMTQ77dghYQST2KGzANBgkqhkiG9w0BAQsFADBX
+MQswCQYDVQQGEwJCRTEZMBcGA1UEChMQR2xvYmFsU2lnbiBudi1zYTEQMA4GA1UE
+CxMHUm9vdCBDQTEbMBkGA1UEAxMSR2xvYmFsU2lnbiBSb290IENBMB4XDTIzMTEx
+NTAzNDMyMVoXDTI4MDEyODAwMDA0MlowRzELMAkGA1UEBhMCVVMxIjAgBgNVBAoT
+GUdvb2dsZSBUcnVzdCBTZXJ2aWNlcyBMTEMxFDASBgNVBAMTC0dUUyBSb290IFI0
+MHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE83Rzp2iLYK5DuDXFgTB7S0md+8Fhzube
+Rr1r1WEYNa5A3XP3iZEwWus87oV8okB2O6nGuEfYKueSkWpz6bFyOZ8pn6KY019e
+WIZlD6GEZQbR3IvJx3PIjGov5cSr0R2Ko4H/MIH8MA4GA1UdDwEB/wQEAwIBhjAd
+BgNVHSUEFjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwDwYDVR0TAQH/BAUwAwEB/zAd
+BgNVHQ4EFgQUgEzW63T/STaj1dj8tT7FavCUHYwwHwYDVR0jBBgwFoAUYHtmGkUN
+l8qJUC99BM00qP/8/UswNgYIKwYBBQUHAQEEKjAoMCYGCCsGAQUFBzAChhpodHRw
+Oi8vaS5wa2kuZ29vZy9nc3IxLmNydDAtBgNVHR8EJjAkMCKgIKAehhxodHRwOi8v
+Yy5wa2kuZ29vZy9yL2dzcjEuY3JsMBMGA1UdIAQMMAowCAYGZ4EMAQIBMA0GCSqG
+SIb3DQEBCwUAA4IBAQAYQrsPBtYDh5bjP2OBDwmkoWhIDDkic574y04tfzHpn+cJ
+odI2D4SseesQ6bDrarZ7C30ddLibZatoKiws3UL9xnELz4ct92vID24FfVbiI1hY
++SW6FoVHkNeWIP0GCbaM4C6uVdF5dTUsMVs/ZbzNnIdCp5Gxmx5ejvEau8otR/Cs
+kGN+hr/W5GvT1tMBjgWKZ1i4//emhA1JG1BbPzoLJQvyEotc03lXjTaCzv8mEbep
+8RqZ7a2CPsgRbuvTPBwcOMBBmuFeU88+FSBX6+7iP0il8b4Z0QFqIwwMHfs/L6K1
+vepuoxtGzi4CZ68zJpiq1UvSqTbFJjtbD4seiMHl
+-----END CERTIFICATE-----
+''';
+
+/// Wraps raw base64-encoded DER certificate bytes as proper PEM text.
+///
+/// Bug fix (F-33 REAL root cause, 21 Dec — Talha's live `flutter run`
+/// stack trace, not a guess): on his test device/SDK,
+/// `setTrustedCertificatesBytes` throws `TlsException: Failure trusting
+/// builtin roots (BAD_PKCS12_DATA)` when given these raw DER bytes
+/// directly with no password — it falls through to a PKCS12 parse
+/// attempt as a last resort when the bytes aren't recognized as PEM
+/// text, and that attempt then fails too since they aren't PKCS12
+/// either. This throws SYNCHRONOUSLY inside `ApiClient`'s own
+/// constructor (via `buildPinnedHttpClientAdapter`, called from
+/// `apiClientProvider`), before any network call is ever made — which is
+/// exactly why none of the Dio-level fixes (App Check timeout,
+/// BaseOptions connect/receive timeout, the `_wrap` Future.timeout) ever
+/// had any visible effect: every one of them lives downstream of this
+/// throw, which happens the very first time the provider is read, on
+/// every single login/register tap. Converting to PEM (the one format
+/// Dart's own docs are unambiguous about) sidesteps the raw-DER
+/// auto-detection path that's failing here.
+String _pemFromDer(String base64Der) {
+  final lines = <String>[];
+  for (var i = 0; i < base64Der.length; i += 64) {
+    final end = i + 64 > base64Der.length ? base64Der.length : i + 64;
+    lines.add(base64Der.substring(i, end));
+  }
+  return '-----BEGIN CERTIFICATE-----\n${lines.join('\n')}\n-----END CERTIFICATE-----\n';
+}
+
 IOHttpClientAdapter buildPinnedHttpClientAdapter() {
   final context = SecurityContext(withTrustedRoots: false);
   if (Platform.isWindows) {
@@ -143,8 +214,9 @@ IOHttpClientAdapter buildPinnedHttpClientAdapter() {
       password: _pinnedRootCaLetsEncryptPkcs12Password,
     );
   } else {
-    context.setTrustedCertificatesBytes(base64Decode(_pinnedRootCaBase64));
-    context.setTrustedCertificatesBytes(base64Decode(_pinnedRootCaLetsEncryptBase64));
+    context.setTrustedCertificatesBytes(utf8.encode(_pemFromDer(_pinnedRootCaBase64)));
+    context.setTrustedCertificatesBytes(utf8.encode(_pemFromDer(_pinnedRootCaLetsEncryptBase64)));
+    context.setTrustedCertificatesBytes(utf8.encode(_pinnedRootCaGtsR4Pem));
   }
   return IOHttpClientAdapter(createHttpClient: () => HttpClient(context: context));
 }
